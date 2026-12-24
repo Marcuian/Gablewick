@@ -1,0 +1,262 @@
+
+/* ---------- 9. Editing ---------- */
+const snap=()=>JSON.stringify({lats:town.lats,cells:[...town.cells],paths:[...town.paths],lines:[...town.lines],height:[...town.height],items:town.items,nid});
+function load(j){const s=typeof j==='string'?JSON.parse(j):j;town={lats:{...newTown().lats,...s.lats},cells:new Map(s.cells),paths:new Map(s.paths),lines:new Map(s.lines),height:new Map(s.height||[]),items:s.items||[]};nid=s.nid||1}
+const mark=()=>{undo.push(snap());if(undo.length>120)undo.shift();redo=[]};
+function step(a,b){if(!a.length)return;b.push(snap());load(a.pop());quiet=true;rebuild();quiet=false}
+const pop=k=>{if(!still)pops.push({k,t:performance.now()})};
+let ac;function plop(up){if(!sound)return;try{ac=ac||new AudioContext();const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain(),f=up?300+Math.random()*160:170;o.type='sine';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(up?f*2.1:f*.5,t+.09);g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.17)}catch{}}
+const HINT={terrain:'Drag to shape the land. Land and Island make ground in the middle of water.',deck:'Drag out a deck on land or water, or click a wall. Decks that meet join up. Click a deck again to restyle it.',canopy:'Click a wall for an awning, or drag one out. Canopies that touch become one roof.',build:'Click to add a room. Some arrangements bring out surprises.',stairs:'Click a wall upstairs, a castle roof or a raised deck. Click again to turn it, or drag to send it in any direction.',bridge:'Click an upper wall to reach the building opposite, or drag between any two points, at any angle. Click a bridge to change it.',path:'Drag across the ground to draw.',decor:'Click to place. Press R to turn it.',copy:'Click a building to pick it up, then click the ground to place copies.',paint:'Click a room to change its style.',erase:'Click anything to remove it. Drag over paths to rub them out.'};
+let noteT;const notice=t=>{$('hint').textContent=t;clearTimeout(noteT);noteT=setTimeout(()=>$('hint').textContent=HINT[tool],4200)};
+function addItem(t){if(t.old)town.items=town.items.filter(i=>i!==t.old);const it={...t.item,id:nid++};if(it.th===undefined)it.th=theme;town.items.push(it);return'i'+it.id}
+function place(t){if(!t)return;if(t.why){notice(t.why);return}mark();const k=addItem(t);rebuild();if(!meshes.has(k)){load(undo.pop());rebuild();notice('That does not fit there.');return}pop(k);plop(true);if(t.say&&!justFound)notice(t.say)}
+function addRoom(t){if(!t||!t.ok){if(t)notice('No room there.');return}mark();if(t.lat)town.lats[t.l]=t.lat;const k=t.l+':'+t.x+','+t.y+','+t.z;town.cells.set(k,paint);rebuild();pop(k);plop(true)}
+const isLine=()=>tool==='path'&&variant.path>=5&&variant.path<8;
+function brush(x,z,del){ // paints or rubs out ground around one column
+  const w=del?size+1:isLine()?0:size;let c=false;
+  for(let i=-w;i<=w;i++)for(let j=-w;j<=w;j++){if(w&&Math.hypot(i,j)>w+.4)continue;const a=x+i,b=z+j,k=a+','+b;if(a<0||b<0||a>=WS||b>=WS)continue;
+    if(del){c=town.paths.delete(k)||c;c=town.lines.delete(k)||c}else if(isLine()){const v=variant.path+16*(size+(variant.path===5?1:0))+256*theme;if(town.lines.get(k)!==v){town.lines.set(k,v);c=true}}else{const v=variant.path===4||variant.path===8?variant.path:theme*100+variant.path;if(town.paths.get(k)!==v){town.paths.set(k,v);c=true}}}
+  return c;
+}
+let stroke=null;
+const eachIn=(x,z,r,fn)=>{for(let i=-r;i<=r;i++)for(let j=-r;j<=r;j++){const d=Math.hypot(i,j);if(d<=r+.3&&onMap(x+i,z+j))fn(x+i,z+j,d)}};
+const TR=()=>variant.terrain>4?[2,4,7][size]:[4,7,11][size];
+function shape(x,z){ // one touch of the terrain brush; a stroke never stacks up on itself
+  const v=variant.terrain,r=TR(),b=stroke.base,at=(x,z)=>b.get(x+','+z)||0,put=(k,h)=>{h=Math.max(0,Math.min(HMAX,Math.round(h)));if((town.height.get(k)||0)!==h){h?town.height.set(k,h):town.height.delete(k);stroke.changed=true}};
+  if(stroke.level===undefined)stroke.level=at(x,z);
+  eachIn(x,z,r,(X,Z,d)=>{const k=X+','+Z,h=at(X,Z),e=.5+.5*Math.cos(Math.PI*Math.min(1,d/(r+.5)));
+    if(v===0||v===1){const o=Math.max(stroke.off.get(k)||0,[2.4,3.6,5.6][size]*e);stroke.off.set(k,o);if(!v&&o>=.5&&town.paths.get(k)===4)town.paths.delete(k);put(k,h+(v?-o:o))}
+    else if(v===2)put(k,stroke.level);
+    else if(v===3){let t=0,n=0;for(let i=-2;i<3;i++)for(let j=-2;j<3;j++)if(onMap(X+i,Z+j)){t+=at(X+i,Z+j);n++}put(k,t/n)}
+    else if(v===4){if(d<r-.8+rnd(X>>1,3,Z>>1,70)*1.6){put(k,Math.max(h,stroke.level+[4,5,6][size]));if(town.paths.get(k)===4)town.paths.delete(k)}}
+    else if(v===6){if(d<r-.4+rnd(X>>1,5,Z>>1,72)*1.4&&town.paths.get(k)===4){town.paths.delete(k);stroke.changed=true;put(k,stroke.level)}}
+    else if(v===7){const w=r+[2,3,4][size],n=d+rnd(X>>1,6,Z>>1,73)*1.6;if(n<r+.8){if(town.paths.get(k)===4||town.paths.get(k)===8)town.paths.delete(k);if(n>r-1)town.paths.set(k,8);const o=Math.max(stroke.off.get(k)||0,[2,3,5][size]*Math.max(0,.5+.5*Math.cos(Math.PI*Math.min(1,d/(r-.5)))));stroke.off.set(k,o);stroke.changed=true;put(k,Math.max(town.height.get(k)||0,stroke.level+o))}}
+    else if(d<r-.4+rnd(X>>1,4,Z>>1,71)*1.2){put(k,stroke.level);town.lines.delete(k);if(town.paths.get(k)!==4){town.paths.set(k,4);stroke.changed=true}}});
+}
+function drawTo(hit,del){
+  if(!hit)return;const x=hit.ground?hit.x:Math.max(0,Math.min(WS-1,Math.floor(hit.h[0]))),z=hit.ground?hit.z:Math.max(0,Math.min(WS-1,Math.floor(hit.h[2])));let c=false,[a,b]=stroke.last||[x,z];
+  if(tool==='terrain'&&!del){if(!stroke.base){stroke.base=new Map(town.height);stroke.off=new Map()}const n=Math.max(1,Math.ceil(Math.hypot(x-a,z-b)/2));for(let i=stroke.last?1:n;i<=n;i++)shape(Math.round(a+(x-a)*i/n),Math.round(b+(z-b)*i/n));stroke.last=[x,z];if(stroke.changed)stale=true;return}
+  c=brush(a,b,del)||c;while(a!==x||b!==z){if(Math.abs(x-a)>=Math.abs(z-b))a+=Math.sign(x-a);else b+=Math.sign(z-b);c=brush(a,b,del)||c}
+  stroke.last=[x,z];if(c){stroke.changed=true;stale=true}
+}
+function erase(hit){
+  if(!hit||hit.ground)return false;mark();const e=hit.ent;if(e.cell)town.cells.delete(e.key);else town.items=town.items.filter(i=>i!==e.item);rebuild();plop(false);return true;
+}
+const TWO={stairs:stairTarget,bridge:bridgeTarget,deck:deckTarget,canopy:canopyTarget}; // tools that take a click or a drag
+function showLine(l,c){trail.visible=!!l;if(!l)return;ghost.visible=face.visible=false;trail.geometry.dispose();trail.geometry=new THREE.BufferGeometry().setFromPoints(l.map(p=>new THREE.Vector3(p[0]-HALF,p[1],p[2]-HALF)));trail.material.color.set(c)}
+function showBox(b,c){trail.visible=false;ghost.visible=face.visible=!!b;dirty=true;if(!b)return;for(const m of[ghost,face]){m.position.set(b[0]+b[3]/2-HALF,b[1]+b[4]/2,b[2]+b[5]/2-HALF);m.scale.set(b[3]+.1,b[4]+.1,b[5]+.1)}ghost.material.color.set(c);face.material.color.set(c)}
+function hover(e){
+  const h=e&&pick(e);tell(h);if(!h)return showBox(null);const cellBox=q=>[q.X,q.Y,q.Z,q.S,q.H,q.S];
+  if(tool==='build'){const t=roomTarget(h);return showBox(t?.box,t?.ok?'#ffffff':'#ff6a4d')}
+  if(TWO[tool]){const own=h.ent?.item?.t===tool;if(!stroke&&own&&meshes.has(h.ent.key)){const b=new THREE.Box3().setFromObject(meshes.get(h.ent.key));return showBox([b.min.x+HALF,b.min.y,b.min.z+HALF,b.max.x-b.min.x,b.max.y-b.min.y,b.max.z-b.min.z],'#ffd27a')}
+    const t=stroke?TWO[tool](stroke.from,h):(tool!=='bridge'&&tool!=='stairs')||!h.ground?TWO[tool](h):null;showBox(t?.box||(h.ground?[h.x,G.standAt(h.x,h.z),h.z,1,1,1]:null),t?.why?'#ff6a4d':'#ffffff');if(t?.line)showLine(t.line,'#ffffff');return}
+  if(tool==='terrain'){const r=TR(),x=Math.floor(h.h[0]),z=Math.floor(h.h[2]);return showBox([x-r,G.ht(x,z),z-r,2*r+1,.4,2*r+1],'#ffffff')}
+  if(tool==='copy')return showBox(...copyBox(h));
+  if(tool==='decor'){const t=decorTarget(h);return showBox(t?.box,'#ffffff')}
+  if(tool==='path'||(tool==='erase'&&h.ground)){const w=tool==='erase'?size+1:isLine()?0:size,x=Math.floor(h.h[0]),z=Math.floor(h.h[2]);return showBox([x-w,G.ht(x,z),z-w,2*w+1,.3,2*w+1],tool==='erase'?'#ff6a4d':'#ffffff')}
+  if(h.ent?.cell)return showBox(cellBox(h.ent),tool==='erase'?'#ff6a4d':'#ffffff');
+  showBox(tool==='erase'&&h.p?[...h.p,1,1,1]:null,'#ff6a4d');
+}
+function tell(h){ // names the block under the pointer
+  const at=!h?null:h.p||[h.x,Math.max(-1,G.ht(h.x,h.z)-1),h.z];let id=at?G.get(...at):0;if(h?.ground&&h.h[1]>G.ht(h.x,h.z)+.02){const y=Math.floor(h.h[1]-.01);id=G.get(h.x,y,h.z)||id}
+  $('blk').textContent=at?nice(id?REG[id].name:'grass_block'):'';$('blk').hidden=!at;
+}
+function act(e,del){
+  const h=pick(e);if(!h)return;
+  if(del||tool==='erase'){if(!erase(h)&&h.ground){stroke={};const s=snap();drawTo(h,true);if(stroke.changed){undo.push(s);redo=[];plop(false)}stroke=null}}
+  else if(tool==='build')addRoom(roomTarget(h));
+  else if(tool==='copy')copyAct(h);
+  else if(tool==='decor')place(decorTarget(h));
+  else if(tool==='paint'&&h.ent?.cell&&town.cells.get(h.ent.key)!==paint){mark();town.cells.set(h.ent.key,paint);rebuild();plop(true)}
+  if(e.pointerType!=='touch')hover(e);
+}
+const pts=new Map();let moved=0,pinch=null;
+const pan=(dx,dy)=>{const k=view.d/innerHeight*.62,c=Math.cos(view.t),s=Math.sin(view.t);view.x-=(dx*c+dy*s)*k;view.z-=(-dx*s+dy*c)*k};
+const draws=()=>tool==='path'||tool==='terrain'||tool==='erase'||!!TWO[tool];
+cv.addEventListener('pointerdown',e=>{
+  cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY,b:e.button});pinch=null;
+  if(pts.size>1){if(stroke?.changed&&stroke.before){load(stroke.before);stale=true}stroke=null;moved=99;return}
+  moved=0;stroke=null;
+  if(e.button===0&&!e.shiftKey&&draws()){const h=pick(e);if(tool==='erase'&&!h?.ground)return;if(!h)return;stroke={from:h,before:snap()};if(tool==='path'||tool==='terrain')drawTo(h)}
+});
+cv.addEventListener('pointermove',e=>{
+  const p=pts.get(e.pointerId);if(!p){if(e.pointerType!=='touch')hover(e);return}
+  const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);
+  if(pts.size===2){const[a,b]=[...pts.values()],n={d:Math.hypot(a.x-b.x,a.y-b.y),a:Math.atan2(b.y-a.y,b.x-a.x),m:[(a.x+b.x)/2,(a.y+b.y)/2]};if(pinch){view.d*=pinch.d/n.d;let k=n.a-pinch.a;if(k>3)k-=2*Math.PI;if(k<-3)k+=2*Math.PI;view.t+=k;pan(n.m[0]-pinch.m[0],n.m[1]-pinch.m[1])}pinch=n;aim();return}
+  if(stroke){if(TWO[tool])hover(e);else{drawTo(pick(e),tool==='erase');if(moved>6)hover(e)}return}
+  if(moved<6)return;ghost.visible=face.visible=false;if(p.b===1||e.shiftKey)pan(dx,dy);else{view.t-=dx*.006;view.p+=dy*.005}aim();
+});
+const end=e=>{
+  const p=pts.get(e.pointerId);if(!p)return;pts.delete(e.pointerId);pinch=null;const up=e.type==='pointerup';
+  if(stroke&&!pts.size){const s=stroke;
+    if(TWO[tool]){stroke=null;if(up){const t=TWO[tool](s.from,moved<6?null:pick(e));if(t&&!t.item&&!t.why)t.why='That does not fit there.';place(t);strip();ui()}if(e.pointerType!=='touch')hover(e)}
+    else{if(up&&moved<6&&tool!=='terrain')drawTo(pick(e),tool==='erase');stroke=null;if(s.changed){undo.push(s.before);redo=[];plop(tool!=='erase')}}
+    return}
+  if(up&&moved<6&&!pts.size&&p.b!==1)act(e,p.b===2);else if(!pts.size)store();
+};
+cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);cv.addEventListener('contextmenu',e=>e.preventDefault());
+cv.addEventListener('pointerleave',()=>{showBox(null);tell(null)});cv.addEventListener('wheel',e=>{e.preventDefault();view.d*=Math.exp(e.deltaY*(e.deltaMode?.03:.001));aim()},{passive:false});
+const KEYT={t:'terrain',b:'build',s:'stairs',g:'bridge',k:'deck',o:'canopy',p:'path',d:'decor',c:'paint',v:'copy',e:'erase'};
+const setTool=t=>{tool=t;stroke=null;showBox(null);grid.visible=t==='build';clearTimeout(noteT);$('hint').textContent=HINT[t];strip();ui()};
+addEventListener('keydown',e=>{
+  if(document.querySelector('dialog[open]')||e.target.matches('input,select'))return;const k=e.key.toLowerCase(),cmd=e.ctrlKey||e.metaKey;
+  if(cmd&&k==='z'){e.preventDefault();e.shiftKey?step(redo,undo):step(undo,redo)}else if(cmd&&k==='y'){e.preventDefault();step(redo,undo)}else if(cmd)return;
+  else if(k>='1'&&k<='9'){const b=$('strip').querySelectorAll('[role=radio]')[k-1];if(b)b.click()}
+  else if(k==='r'&&tool==='copy')turnClip();
+  else if(k==='f')startWalk();
+  else if(k==='r'){turn=(turn+1)&3;notice('Turned to face '+['south','west','north','east'][turn]+'.')}
+  else if(k==='['||k===']')setSize(Math.max(0,Math.min(2,size+(k===']'?1:-1))));
+  else if(KEYT[k])setTool(KEYT[k]);
+  else if(k.startsWith('arrow')&&e.target===cv){if(k==='arrowleft')view.t-=.12;if(k==='arrowright')view.t+=.12;if(k==='arrowup')view.p+=.08;if(k==='arrowdown')view.p-=.08;aim()}
+});
+
+/* ---------- 10. Controls, saving, export ---------- */
+const PICKS={terrain:[[0,'Raise'],[1,'Lower'],[2,'Flatten'],[3,'Smooth'],[4,'Cliff'],[5,'Water'],[6,'Land'],[7,'Island']],stairs:[[0,'Stone'],[1,'Timber'],[2,'Covered'],[3,'Zigzag'],[4,'Turret'],[5,'Grand'],[6,'Spiral'],[7,'Corner'],[8,'Angled'],[9,'Curved'],[10,'Double'],[11,'Ladder']],bridge:[[0,'Stone arches'],[1,'Timber'],[2,'Covered'],[3,'Rope'],[4,'Drawbridge'],[5,'Fortified'],[6,'Plank walk'],[7,'Garden'],[8,'Market'],[9,'Ruined']],
+  deck:[[0,'Timber'],[1,'Railed'],[2,'Stone quay'],[3,'Pontoon'],[4,'Round'],[5,'Garden terrace'],[6,'Fishing dock']],canopy:[[0,'Red cloth'],[1,'Blue cloth'],[2,'Shingle'],[3,'Pergola'],[4,'Green cloth'],[5,'Thatch'],[6,'Lantern strings']],path:[[1,'Gravel'],[2,'Cobble'],[3,'Dirt'],[9,'Paving'],[10,'Boardwalk'],[8,'Sand'],[4,'Stream'],[5,'Hedge'],[6,'Fence'],[7,'Low wall']],
+  decor:[]};
+const DECOR={all:[['tree','Tree'],['pine','Pine'],['lamp','Lamp post'],['lantern','Lantern'],['ivy','Ivy'],['banner','Banner'],['garden','Flower bed'],['fountain','Fountain'],['bench','Bench'],['boat','Boat'],['rocks','Rocks']],
+  0:[['well','Well'],['stall','Market stall'],['cart','Hay cart'],['crates','Crates'],['fire','Campfire'],['haystack','Haystack'],['woodpile','Woodpile'],['statue','Statue'],['gate','Garden gate'],['scarecrow','Scarecrow'],['graves','Graves']],
+  1:[['pool','Pool'],['sunbed','Sunbeds'],['streetlight','Street light'],['car','Car'],['sculpture','Sculpture'],['hedge','Planter']],
+  2:[['torii','Torii gate'],['toro','Stone lantern'],['koi','Koi pond'],['zen','Zen garden'],['bamboo','Bamboo'],['bonsai','Bonsai'],['gate','Garden gate'],['well','Well']],
+  3:[['palm','Palm'],['cactus','Cactus'],['tent','Tent'],['oasis','Oasis'],['rug','Rug seller'],['obelisk','Obelisk'],['well','Well'],['stall','Market stall'],['fire','Campfire']],
+  4:[['palm','Palm'],['umbrella','Beach umbrella'],['lighthouse','Lighthouse'],['icecream','Ice cream cart'],['surf','Surfboards'],['stall','Market stall'],['crates','Crates']],
+  5:[['neonsign','Neon sign'],['hologram','Hologram'],['vending','Vending machines'],['hovercar','Hover car'],['noodles','Noodle bar'],['pylon','Pylon'],['streetlight','Street light']]};
+const ALLDECOR=[...DECOR.all,...THEMES.flatMap((_,i)=>DECOR[i])];
+const setTheme=t=>{theme=t;PICKS.decor=[...DECOR[t],...DECOR.all];if(!PICKS.decor.some(p=>p[0]===variant.decor))variant.decor=PICKS.decor[0][0];if(STYLES[paint].t!==t)paint=STYLES.findIndex(q=>q&&q.t===t)};
+setTheme(0);
+$('themes').innerHTML=THEMES.map((n,i)=>`<button role="radio" data-t="${i}">${n}</button>`).join('');
+$('themes').onclick=e=>{const b=e.target.closest('button');if(!b)return;setTheme(+b.dataset.t);strip();ui();store()};
+const verOptions=()=>VERSIONS.map((v,i)=>new Option(v.n,i));
+function setVersion(i){ver=i;DATAV=Math.max(2586,VERSIONS[i].dv);$('ver').value=i;const old=VERSIONS[i].dv<2000;for(const f of['schem','litematic']){$('f-'+f).disabled=old;$('f-'+f).closest('label').style.opacity=old?.45:1;$('f-'+f).nextElementSibling.nextElementSibling.textContent=(f==='schem'?'WorldEdit and FAWE':'Litematica')+(old?', not made for 1.12':', Minecraft '+VERSIONS[i].n.split(' ')[0]+' or newer')}if(old)$('f-schematic').checked=true}
+$('ver').replaceChildren(...verOptions());$('sver').replaceChildren(...verOptions());
+$('ver').onchange=()=>{setVersion(+$('ver').value);rebuild(true);notice('Using only blocks from Minecraft '+VERSIONS[ver].n.split(' ')[0]+'.')};
+function strip(){
+  $('themes').hidden=tool==='terrain'||tool==='erase'||tool==='copy';
+  const s=$('strip');
+  if(PICKS[tool]){s.innerHTML=PICKS[tool].map(([v,n])=>`<button class="pick" role="radio" data-v="${v}">${n}</button>`).join('')+(tool==='decor'?'<button class="pick turn" id="turn">Turn</button>':'')}
+  else if(tool==='copy')s.innerHTML=clip?'<button class="pick" id="another">Pick another building</button><button class="pick turn" id="turn">Turn</button>':'';
+  else s.innerHTML=tool==='erase'?'':STYLES.map((q,i)=>q&&q.t===theme?`<button class="sw" role="radio" data-p="${i}" title="${q.name}" aria-label="${q.name}"><i style="background:${q.css[0]}"></i><i style="background:${q.css[1]}"></i></button>`:'').join('');
+  s.hidden=tool==='erase'||tool==='copy'&&!clip;
+}
+$('strip').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='another'){clip=null;strip();notice(HINT.copy)}else if(b.id==='turn'&&tool==='copy')turnClip();else if(b.id==='turn'){turn=(turn+1)&3;notice('Turned to face '+['south','west','north','east'][turn]+'.')}else if(b.dataset.p)paint=+b.dataset.p;else variant[tool]=tool==='decor'?b.dataset.v:+b.dataset.v;ui()};
+document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
+function ui(){
+  $('strip').querySelectorAll('[role=radio]').forEach(b=>b.setAttribute('aria-checked',b.dataset.p?+b.dataset.p===paint:b.dataset.v===String(variant[tool])));
+  document.querySelectorAll('[data-tool]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===tool));
+  document.querySelectorAll('#themes button').forEach(b=>b.setAttribute('aria-checked',+b.dataset.t===theme));
+  $('undo').disabled=!undo.length;$('redo').disabled=!redo.length;
+  const {S,H}=SIZES[size];$('dims').textContent=tool==='stairs'?(variant.stairs===6?[5,7,9][size]+' across':variant.stairs===4?'Stair tower':variant.stairs===11?'Ladder':[2,3,4][size]+' wide'):tool==='bridge'?([5,8].includes(variant.bridge)?[5,7,9]:variant.bridge===3?[3,3,5]:[3,5,7])[size]+' wide':tool==='terrain'?2*TR()+1+' across':tool==='deck'?[5,7,9][size]+' wide, or drag':tool==='canopy'?[3,4,5][size]+' high':tool==='erase'?'Rubs '+[3,5,7][size]+' wide':tool==='path'?(isLine()?(variant.path===6?'Fence':[1,2,3][size]+' high'):[1,3,5][size]+' wide'):tool==='copy'?(clip?clip.cells.length+(clip.cells.length>1?' rooms':' room'):'Pick a building'):tool==='decor'?'Next decoration':`${S} × ${S}, ${H} high`;
+  $('knob').style.transform=`rotate(${[-128,0,128][size]}deg)`;document.querySelectorAll('#dial [role=radio]').forEach((e,i)=>e.setAttribute('aria-checked',i===size));
+}
+const state=()=>({v:2,...JSON.parse(snap()),size,paint,theme,ver:VERSIONS[ver].dv,variant,night,sound,view:{...view},name:$('nm').value});
+let storeT;const store=()=>{clearTimeout(storeT);storeT=setTimeout(()=>{try{localStorage.setItem('gablewick',JSON.stringify(state()))}catch{}},250)};
+function restore(s){
+  if(!s||!Array.isArray(s.cells))return false;const int=Number.isInteger,t=newTown();let top=1;
+  if(s.v===2){
+    for(const l in s.lats||{}){const L=s.lats[l];if(/^[a-z0-9_-]+$/i.test(l)&&L&&[0,1,2].includes(L.s)&&int(L.ox)&&int(L.oy)&&int(L.oz))t.lats[l]={s:L.s,ox:L.ox,oy:L.oy,oz:L.oz}}
+    for(const e of s.cells){if(!Array.isArray(e)||typeof e[0]!=='string')continue;const[l,x,y,z]=parseKey(e[0]);if(!t.lats[l]||!int(x)||!int(y)||!int(z)||!STYLES[e[1]])continue;const b=boxOf(t.lats[l],x,y,z);if(b.X>=0&&b.Y>=0&&b.Z>=0&&b.X+b.S<=WS&&b.Z+b.S<=WS&&b.Y+b.H<=TOP)t.cells.set(e[0],e[1])}
+    for(const k of['paths','lines'])for(const e of s[k]||[])if(Array.isArray(e)&&/^\d+,\d+$/.test(e[0])&&int(e[1])&&e[1]>0&&e[1]<2000)t[k].set(e[0],e[1]);
+    for(const e of s.height||[])if(Array.isArray(e)&&/^\d+,\d+$/.test(e[0])&&int(e[1])&&e[1]>0&&e[1]<=HMAX)t.height.set(e[0],e[1]);
+    for(const i of s.items||[])if(i&&['stairs','bridge','deco','deck','canopy'].includes(i.t)&&(int(i.x)&&int(i.z)&&(!i.pts||Array.isArray(i.pts)&&i.pts.length>1&&i.pts.length<30&&i.pts.every(p=>Array.isArray(p)&&int(p[0])&&int(p[1])&&p[0]>-9&&p[0]<WS+9&&p[1]>-9&&p[1]<WS+9))||int(i.x0)&&int(i.z0)&&int(i.x1)&&int(i.z1)&&i.x1-i.x0<61&&i.z1-i.z0<61)&&int(i.id)&&(i.n??1)<160&&(i.Y??0)<TOP){t.items.push(i);top=Math.max(top,i.id+1)}
+  }else{ // a town from the first version: one scale for everything, on a 16 by 16 grid
+    const z=[0,1,2].includes(s.size)?s.size:1,off=Math.floor((WS/SIZES[z].S-16)/2);
+    for(let i=0;i+1<s.cells.length;i+=2){const k=s.cells[i],v=s.cells[i+1];if(int(k)&&k>=0&&k<3072&&STYLES[v])t.cells.set(`s${z}:${k%16+off},${Math.floor(k/256)},${Math.floor(k/16)%16+off}`,v)}
+  }
+  town=t;nid=top;if([0,1,2].includes(s.size))size=s.size;if(THEMES[s.theme])theme=s.theme;if(STYLES[s.paint])paint=s.paint;{const i=VERSIONS.findIndex(v=>v.dv===s.ver);setVersion(i<0?0:i)}if('night'in s)night=!!s.night;if('sound'in s)sound=!!s.sound;if(typeof s.name==='string')$('nm').value=s.name.slice(0,40);
+  if(s.view)for(const k in view)if(Number.isFinite(s.view[k]))view[k]=s.view[k];
+  if(s.variant)for(const k in variant)if((k==='decor'?ALLDECOR:PICKS[k]).some(p=>p[0]===s.variant[k]))variant[k]=s.variant[k];setTheme(theme);return true;
+}
+function setSize(s){size=s;fitGrid();showBox(null);ui();store()}
+document.querySelectorAll('#dial [role=radio]').forEach(g=>{g.onclick=()=>setSize(+g.dataset.s);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setSize(+g.dataset.s)}}});
+$('knob').onclick=()=>setSize((size+1)%3);
+$('cut').oninput=e=>{const v=+e.target.value;cutY=v>=50?1e9:v;$('cutv').textContent=v>=50?'Off':v+' high';rebuild(true)};
+$('undo').onclick=()=>step(undo,redo);$('redo').onclick=()=>step(redo,undo);
+$('more').onclick=()=>$('more').setAttribute('aria-expanded',document.querySelector('aside').classList.toggle('open'));
+let setupTheme=0;
+function openSetup(first){setupTheme=theme;$('sver').value=ver;$('setup').dataset.first=first?1:'';$('scancel').hidden=!!first;drawSetup();$('setup').showModal()}
+const drawSetup=()=>{$('sthemes').innerHTML=THEMES.map((n,i)=>`<button type="button" role="radio" aria-checked="${i===setupTheme}" data-t="${i}">${n}</button>`).join('')};
+$('sthemes').onclick=e=>{const b=e.target.closest('button');if(b){setupTheme=+b.dataset.t;drawSetup()}};$('scancel').onclick=()=>$('setup').close();
+const begin=example=>{setVersion(+$('sver').value);setTheme(setupTheme);if($('setup').dataset.first){undo=[];redo=[]}else if(town.cells.size||town.items.length||town.paths.size||town.height.size)mark();town=newTown();regen();if(example==='random')randomTown();else if(example)sample();$('setup').close();tool='build';refresh();notice(undo.length?'New town. Undo brings the old one back.':HINT[tool])};
+$('sempty').onclick=()=>begin(false);$('sexample').onclick=()=>begin(true);$('srandom').onclick=()=>begin('random');
+$('clear').onclick=()=>openSetup(false);
+$('night').onclick=()=>{night=!night;mood();store()};$('sound').onclick=()=>{sound=!sound;$('sound').setAttribute('aria-pressed',sound);store()};
+const app=window.gablewickApp||null, hosted=!app&&!!window.claude?.use, dl=hosted?window.claude.use('downloads').catch(()=>null):null;
+async function deliver(name,data){
+  if(app){const r=await app.saveAs(name,typeof data==='string'?data:new Uint8Array(data));if(!r)throw{code:'declined'};return r}
+  if(hosted){const d=await dl;if(!d)throw{message:'Downloads are not available in this view. Open the page while signed in to Claude.'};await d.save({filename:name,data});return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3);
+}
+const fname=()=>$('nm').value.trim().toLowerCase().replace(/[^\p{L}\d_-]+/gu,'_').replace(/^_+|_+$/g,'')||'my_town';
+$('save').onclick=()=>deliver(fname()+'.json',JSON.stringify(state())).then(()=>notice('Town saved.')).catch(e=>notice(e.code==='declined'?'Save cancelled.':e.message||'Could not save.'));
+$('open').onclick=()=>$('file').click();
+$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const before=snap();if(!restore(JSON.parse(await f.text())))throw 0;undo.push(before);redo=[];refresh();notice('Town opened.')}catch{notice('That file is not a saved Gablewick town.')}};
+const FM=['schem','litematic','schematic'], wanted=f=>$('f-'+f).checked&&!$('f-'+f).disabled;
+const swatch=n=>{const id=REG.findIndex(b=>b.name===n),bx=boxes(id),t=TILES[bx[0]?.[6]??tileFor(REG[id],0)];let r=0,g=0,b=0;for(let i=0;i<1024;i+=4){r+=t[i];g+=t[i+1];b+=t[i+2]}return`rgb(${r>>8},${g>>8},${b>>8})`};
+const tally=c=>{const m=new Map();if(c)for(const v of c.data)if(v){const n=REG[v].name;m.set(n,(m.get(n)||0)+1)}return[...m].sort((a,b)=>b[1]-a[1])};
+const stacks=k=>k<64?'':[Math.floor(k/64)+(k<128?' stack':' stacks'),k%64||''].filter(Boolean).join(' + ');
+function blockList(c){ // what the town is made of, counted the way a chest is
+  $('blocks').innerHTML=tally(c).map(([n,k])=>`<li><i style="background:${n==='light'?'none':swatch(n)}"></i><span>${nice(n)}${n==='light'?' (invisible)':''}<small>${stacks(k)}</small></span><b>${k.toLocaleString('en')}</b></li>`).join('');
+}
+function sum(){const c=crop(G,$('o-ground').checked);$('sum').textContent=c?`${c.w} × ${c.l} blocks, ${c.h} high. ${c.count.toLocaleString('en')} blocks in all.`:'The meadow is empty.';blockList(c);const n=FM.filter(wanted).length;$('go').disabled=!c||!n;$('go').textContent=app?'Export':hosted?'Download zip':n>1?`Download ${n} files`:'Download'}
+$('openExport').onclick=()=>{$('msg').textContent='';sum();if(app)targets();$('dlg').showModal()};$('close').onclick=()=>$('dlg').close();
+$('o-furn').onchange=$('o-inside').onchange=()=>{rebuild(true);sum()};for(const f of FM)$('f-'+f).onchange=sum;$('o-ground').onchange=sum;$('nm').onchange=store;
+async function files(){const c=crop(G,$('o-ground').checked),n=fname(),mk={schem:toSchem,litematic:toLitematic,schematic:toSchematic},o=[];for(const f of FM)if(wanted(f))o.push({name:n+'.'+f,data:await mk[f](c,n)});return o}
+// desktop app only: write straight into a Minecraft installation or a folder of your choice
+async function targets(pickIt){const t=await app.targets(),s=$('inst');s.replaceChildren(...t.list.map(x=>new Option(x.name,x.path)),new Option('Choose a folder…','?'));s.value=pickIt||(t.list.some(x=>x.path===t.last)?t.last:t.list[0]?.path??'?')}
+if(app){$('appbox').hidden=false;$('inst').onchange=async()=>{if($('inst').value==='?'){const p=await app.chooseFolder();await targets(p||undefined)}}}
+$('go').onclick=async()=>{
+  $('go').disabled=true;$('msg').textContent='Packing blocks…';
+  try{const fs=await files();
+    if(app){let to=$('inst').value;if(to==='?'){to=await app.chooseFolder();if(!to)throw{code:'declined'};await targets(to)}const r=await app.exportTo(to,fs);if(r.error)throw{message:r.error};$('msg').textContent='Saved to '+r.folders.join(' and ')+'.'}
+    else{if(hosted)await deliver(fname()+'.zip',zip(fs));else for(const f of fs){await deliver(f.name,f.data);await new Promise(r=>setTimeout(r,250))}$('msg').textContent=hosted?'Saved. Unzip it and put the file in your schematics folder.':'Saved.'}}
+  catch(e){$('msg').textContent=e.code==='declined'?'Export cancelled.':e.code==='rate_limited'?'Another download is still open. Try again in a moment.':e.message||'The export failed.'}
+  $('go').disabled=false;
+};
+function refresh(){fitGrid();mood();aim();$('sound').setAttribute('aria-pressed',sound);rebuild(true);setTool(tool)}
+function sample(){ // a small harbour under a castle hill
+  const mine=STYLES.map((q,i)=>q&&q.t===theme?i:0).filter(Boolean), keepV={...variant};
+  const at=(s,X,Y,Z,c0,n)=>{const c=theme?mine[c0===8?mine.length-1:(c0-1)%mine.length]:c0,t=gridFor(s,X,Y,Z);if(t.lat)town.lats[t.l]=t.lat;for(let y=t.y;y<t.y+n;y++)town.cells.set(`${t.l}:${t.x},${y},${t.z}`,c);return t.l+':'+t.x+','+t.y+','+t.z};
+  const up=(k,n)=>{const[l,x,y,z]=parseKey(k);return G.byKey.get(`${l}:${x},${y+n},${z}`)}, item=t=>{if(t?.item){addItem(t);regen()}};
+  // land and water
+  for(let x=70;x<150;x++)for(let z=26;z<84;z++){const d=Math.hypot((x-111)/1.45,z-53)+rnd(x>>2,1,z>>2,80)*1.6,h=d<17?7:d<27?Math.round(7*(27-d)/10):0;if(h>0)town.height.set(x+','+z,h)}
+  const pond=(cx,cz,rx,rz)=>{for(let x=cx-rx;x<=cx+rx;x++)for(let z=cz-rz;z<=cz+rz;z++)if(Math.hypot((x-cx)/rx,(z-cz)/rz)<.93+rnd(x>>1,2,z>>1,81)*.12){town.paths.set(x+','+z,4);town.height.delete(x+','+z)}};
+  pond(74,122,34,15);pond(52,112,16,14);
+  const line=(p,t,w)=>{for(let i=0;i+1<p.length;i++){let[x,z]=p[i];const[a,b]=p[i+1];for(;;){for(let u=-w;u<=w;u++)for(let v=-w;v<=w;v++)if(Math.hypot(u,v)<=w+.4&&!(town.paths.get((x+u)+','+(z+v))===4&&t!==4))town.paths.set((x+u)+','+(z+v),t===4?4:theme*100+t);if(x===a&&z===b)break;if(Math.abs(a-x)>=Math.abs(b-z))x+=Math.sign(a-x);else z+=Math.sign(b-z)}}};
+  line([[106,122],[122,118],[136,124],[152,118]],4,3);line([[84,106],[84,94],[88,86],[92,76],[99,66]],2,1);line([[84,95],[62,92]],1,1);line([[84,95],[112,98],[120,106]],1,1);line([[120,132],[120,142]],1,1);
+  // castle on the hill
+  const keep=at(2,103,7,44,8,4);at(2,94,7,44,8,2);at(0,105,31,46,2,2);const W=at(1,125,7,47,8,3);
+  // town
+  const A=at(1,63,0,76,1,2);at(1,63,0,83,1,2);at(1,70,0,83,1,2);at(0,58,0,77,5,1);
+  const B1=at(1,94,0,84,3,2);at(1,101,0,84,3,2);at(0,108,0,85,6,2);
+  const M=at(1,92,0,101,7,2);at(1,99,0,101,7,1);const S=at(0,55,2,110,4,2);at(0,50,2,110,4,1);const F=at(1,114,0,142,5,1);
+  regen();size=1;
+  {const q=up(W,1);variant.bridge=5;size=0;item(bridgeFrom(attach(q,3,[0,0,0])))}
+  variant.stairs=5;size=0;{const q=up(keep,0);item(stairTarget({ent:up(keep,1),h:[q.X+4,q.Y+8,q.Z+q.S],ax:2,sgn:1}))}
+  variant.stairs=2;{const q=up(B1,1);item(stairTarget({ent:q,h:[q.X,q.Y+2,q.Z+3]}))}
+  variant.stairs=4;{const q=up(A,1);item(stairTarget({ent:q,h:[q.X+3,q.Y+2,q.Z]}))}
+  size=1;variant.deck=0;item(deckTarget({ground:true,x:66,z:100,h:[66,0,100]},{ground:true,x:78,z:110,h:[78,0,110]}));
+  variant.deck=2;item(deckTarget({ground:true,x:84,z:109,h:[84,0,109]},{ground:true,x:102,z:115,h:[102,0,115]}));
+  variant.deck=1;{const q=G.byKey.get(S);item(deckTarget({ent:q,h:[q.X+3,3,q.Z+5]}))}
+  variant.canopy=0;item(canopyTarget({ground:true,x:68,z:102,h:[68,1,102]},{ground:true,x:74,z:106,h:[74,1,106]}));
+  variant.canopy=1;{const q=G.byKey.get(M);item(canopyTarget({ent:q,h:[q.X+3,q.Y+2,q.Z+q.S]}))}
+  {const w=(cx,cz,r,h)=>{for(let x=cx-r-2;x<=cx+r+2;x++)for(let z=cz-r-2;z<=cz+r+2;z++){const d=Math.hypot(x-cx,z-cz)+rnd(x>>1,6,z>>1,82)*1.2,k=x+','+z;if(d<r+1.2){town.paths.delete(k);if(d>r-.8)town.paths.set(k,8);const y=Math.round(h*Math.max(0,1-d/r));if(y)town.height.set(k,y)}}};w(62,126,7,3);regen();
+    variant.bridge=7;size=0;item(bridgeTarget({ground:true,x:67,z:123,h:[67,0,123]},{ground:true,x:84,z:140,h:[84,0,140]}))}
+  variant.canopy=3;{const q=G.byKey.get(F);item(canopyTarget({ent:q,h:[q.X+3,q.Y+2,q.Z]}))}
+  variant.bridge=4;size=1;item(bridgeTarget({ground:true,x:120,z:110,h:[120,0,110]},{ground:true,x:120,z:130,h:[120,0,130]}));
+  variant.bridge=3;size=0;{const d=town.items.find(i=>i.t==='deck'&&i.v===1);item(bridgeItem(d.x1+1,d.z0+2,1,Math.max(4,66-d.x1-1),d.y,0,{doors:[],needs:[d.id]},0,0))}
+  let swap=0;const deco=(k0,x,z,s,r=0)=>{const own=DECOR[theme],k=theme&&!DECOR.all.some(d=>d[0]===k0)?own[swap++%own.length][0]:k0;addItem({item:{t:'deco',k,g:1,x,y:0,z,s,r}})};
+  deco('tree',48,86,2);deco('tree',56,68,1);deco('pine',136,70,2);deco('pine',142,62,1);deco('pine',131,78,1);deco('pine',84,34,2);deco('pine',78,40,1);deco('tree',128,100,1);deco('well',79,90,0);deco('stall',105,95,1);deco('lamp',87,98,1,2);deco('lamp',81,104,1);deco('cart',72,97,0);deco('garden',57,86,0);deco('rocks',44,120,1);deco('rocks',98,132,2);deco('boat',84,124,2,1);deco('pine',62,126,0);deco('gate',84,144,1);deco('haystack',98,144,1);deco('statue',88,80,0);deco('lamp',118,108,1);deco('fire',104,136,1);
+  size=1;variant=keepV;
+}
+//@@EXTRAS
+function start(d){
+  readFound();  let s=d&&Array.isArray(d.cells)?d:null;if(!s)try{s=JSON.parse(localStorage.getItem('gablewick')||localStorage.getItem('hamlet'))}catch{}
+  const t=document.documentElement.dataset.theme;night=t?t==='dark':app?false:matchMedia('(prefers-color-scheme:dark)').matches;
+  const fresh=!restore(s);if(fresh){setVersion(0);regen();sample()}
+  fit();refresh();$('load').hidden=true;requestAnimationFrame(frame);if(fresh&&!window.__quiet)openSetup(true);
+}
+addEventListener('resize',fit);
+window.gablewick={startWalk,stopWalk,walkStep,randomTown,copyAct,turnClip,found,ALLDISC,get walker(){return walker},get clip(){return clip},held,setTheme(t){setTheme(t);strip();ui()},setVersion(i){setVersion(i);rebuild(true)},sample(){town=newTown();regen();sample();refresh()},setPaint(p){paint=p},files,state,restore,refresh,get G(){return G},get town(){return town},view,aim,setSize,setTool,pick,roomTarget,stairTarget,bridgeTarget,bridgeFrom,deckTarget,canopyTarget,restyle,checkTrack,anchor,attach,decorTarget,addRoom,place,rebuild,set(k,v){variant[k]=v},cam,cv};
+window.claude?.hot?.snapshot(()=>state());
+if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data);
+}

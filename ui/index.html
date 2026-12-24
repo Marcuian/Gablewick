@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Gablewick</title>
+<meta name="claude:search" content="A click-to-build town toy with medieval, modern, Japanese, desert, seaside and cyberpunk themes that turns into Minecraft schematics, in the manner of Townscaper. Rooms of three scales mix freely, and there are tools for outside stairs, bridges, paths, streams, hedges and decorations such as trees, wells and market stalls. The town exports as .schem, .litematic and .schematic files for WorldEdit and Litematica.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:"Grenze Gotisch";font-weight:600;src:url(fonts/grenze-gotisch-latin-600-normal.woff2)}
+@font-face{font-family:"Alegreya Sans";font-weight:500;src:url(fonts/alegreya-sans-latin-500-normal.woff2)}
+@font-face{font-family:"Alegreya Sans";font-weight:700;src:url(fonts/alegreya-sans-latin-700-normal.woff2)}
+</style>
+<style>
+:root{color-scheme:dark;--oak:#2c1b12;--oak2:#442b1c;--ink:#fbeedb;--dim:#d3b999;--tile:#d2492e;--sky:#bfdfe2}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:var(--sky);color:var(--ink);font:500 16px/1.4 "Alegreya Sans",system-ui,sans-serif}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;min-height:44px;border-radius:8px}
+:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#view{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block;cursor:crosshair}
+header{position:fixed;left:18px;top:12px;pointer-events:none;color:#2c1b12;max-width:min(330px,48vw)}
+header h1{font:600 clamp(32px,6vw,46px)/1 "Grenze Gotisch",serif;margin:0}
+header p{margin:4px 0 0;font-size:15px;line-height:1.3}
+.night header{color:#fbeedb}
+header #nav{opacity:.75;font-size:14px}@media(pointer:coarse){#nav{display:none}}
+#blk{position:fixed;left:18px;bottom:16px;background:var(--oak);border-radius:9px;padding:6px 12px;font-size:15px;pointer-events:none}
+@media(max-width:1500px){#blk{bottom:auto;top:132px}}@media(pointer:coarse){#blk{display:none}}
+#blocks{list-style:none;margin:6px 0;padding:0;max-height:260px;overflow:auto}#blocks li{display:flex;gap:10px;align-items:center;padding:4px 0;font-size:15px}#blocks i{width:20px;height:20px;border-radius:4px;flex:none}#blocks span{flex:1}
+#load{position:fixed;inset:auto 0 45% 0;text-align:center;color:#2c1b12;font-weight:700}
+</style>
+<canvas id="view" tabindex="0" aria-label="Town. Click to build, right-click to remove, drag to look around."></canvas>
+<header><h1>Gablewick</h1><p id="hint">Click to build. The dial sets the size of the next piece.</p><p id="nav">Right-click removes. Drag to look around, scroll to zoom.</p></header>
+<div id="blk" hidden></div>
+<div id="load">Loading the meadow…</div>
+
+<style>
+aside{position:fixed;right:14px;top:14px;width:176px;display:grid;gap:10px}
+.card{background:var(--oak);border-radius:14px;padding:12px}
+.primary{background:var(--tile);font-weight:700;font-size:17px;width:100%;color:#fff}
+.primary:hover{background:#b93c23}
+.primary:disabled{opacity:.55;cursor:default}
+#dial{display:block;width:100%;height:auto;margin:auto}
+#dial text{font:700 15px "Alegreya Sans",sans-serif;fill:var(--dim)}
+#dial g[role=radio]{cursor:pointer}
+#dial g[aria-checked=true] text{fill:#fff}
+#dial g[aria-checked=true] circle{fill:var(--tile)}
+#knob{transition:transform .25s cubic-bezier(.3,1.6,.6,1);transform-origin:80px 78px;cursor:pointer}
+#dims{text-align:center;font-size:14px;color:var(--dim);margin:2px 0 0}
+#cutbox label{display:flex;justify-content:space-between;font-size:15px}
+input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--tile)}
+#dock{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);display:grid;gap:7px;justify-items:center;width:max-content;max-width:calc(100vw - 16px);background:var(--oak);border-radius:16px;padding:8px 10px}
+#strip{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;max-width:min(980px,calc(100vw - 40px))}
+#strip .sw{width:44px;height:46px;border-radius:9px;padding:0;overflow:hidden;border:3px solid transparent;background-clip:padding-box;display:grid;grid-template-rows:17px 1fr}
+#strip .sw[aria-checked=true]{border-color:#fff}
+#strip i{display:block}
+#themes,#sthemes{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
+#themes button{min-height:34px;padding:0 12px;color:var(--dim);border-radius:17px}
+#themes button:hover{color:#fff}
+#themes button[aria-checked=true]{background:#fbeedb;color:#2c1b12;font-weight:700}
+#sthemes{justify-content:flex-start;margin:6px 0}
+#sthemes button{padding:0 14px;background:var(--oak2)}
+#sthemes button[aria-checked=true]{background:#fbeedb;color:#2c1b12;font-weight:700}
+.help{color:var(--dim);font-size:15px;margin:4px 0 12px}.help2{margin:8px 0 0}.alt{background:#5b3b27}.alt:hover{background:#704a32}
+#verbox select{min-height:40px;font-size:15px;margin:4px 0 0}#verbox label{font-size:15px}
+#strip .pick{padding:0 11px;background:#5b3b27}
+#strip .pick:hover{background:#704a32}
+#strip .pick[aria-checked=true]{background:var(--tile);color:#fff;font-weight:700}
+#strip .turn{background:none;box-shadow:inset 0 0 0 2px #7a553b}
+.gap{width:8px}
+.tools{display:flex;gap:4px}
+.tools button{padding:0 11px;background:var(--oak2)}
+.tools button:hover{background:#5b3b27}
+.tools button[aria-pressed=true]{background:#fbeedb;color:#2c1b12;font-weight:700}
+.tools button:disabled{opacity:.4;cursor:default}
+#more{display:none;background:var(--oak)}#extras{flex-wrap:wrap}claude-share{flex:1 1 40%;--claude-background:#442b1c;--claude-color:#fbeedb;--claude-radius:8px;--claude-height:44px}
+#extras button{flex:1 1 40%;padding:0 4px}#extras button.wide{flex-basis:100%}
+@media(min-width:661px) and (max-width:1340px){#dock{left:12px;transform:none;max-width:calc(100vw - 214px)}#dock .tools{flex-wrap:wrap;justify-content:center}}
+@media(max-width:660px){#dock{padding:7px;bottom:8px}#dock .tools{flex-wrap:wrap;justify-content:center}#dock .tools button{padding:0 9px}.gap{display:none}#themes{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;max-width:100%}#themes button{flex:none;min-height:40px}#verbox{display:none}aside.open #verbox{display:block}aside.open .card:not(#verbox){display:none}#strip{gap:3px;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;max-width:100%}#strip button{flex:none}#strip .sw{width:40px}
+aside{width:132px;right:8px;top:8px;gap:6px}.card{padding:8px}#more{display:block}aside:not(.open) #extras{display:none}header{left:12px}header p{font-size:14px}}
+@media(max-height:720px){#more{display:block}aside:not(.open) #extras{display:none}aside.open .card{display:none}}
+</style>
+<aside>
+  <button class="primary" id="openExport">Export</button>
+  <div class="card">
+    <svg id="dial" viewBox="0 0 160 124" role="radiogroup" aria-label="Size of the next piece">
+      <g role="radio" data-s="0" tabindex="0"><rect x="0" y="66" width="44" height="50" fill="transparent"/><circle cx="33" cy="97" r="4" fill="#7a553b"/><text x="4" y="118">Small</text></g>
+      <g role="radio" data-s="1" tabindex="0"><rect x="40" y="0" width="80" height="32" fill="transparent"/><circle cx="80" cy="25" r="4" fill="#7a553b"/><text x="80" y="14" text-anchor="middle">Medium</text></g>
+      <g role="radio" data-s="2" tabindex="0"><rect x="116" y="66" width="44" height="50" fill="transparent"/><circle cx="127" cy="97" r="4" fill="#7a553b"/><text x="156" y="118" text-anchor="end">Large</text></g>
+      <g id="knob"><circle cx="80" cy="78" r="38" fill="#7a553b"/><circle cx="80" cy="76" r="34" fill="#a87950"/><circle cx="80" cy="76" r="22" fill="#946642"/><path d="M80 45v22" stroke="#fff" stroke-width="6" stroke-linecap="round"/></g>
+    </svg>
+    <p id="dims"></p>
+  </div>
+  <div class="card" id="verbox"><label for="ver">Minecraft version</label><select id="ver"></select></div>
+  <div class="card" id="cutbox"><label for="cut"><span>Cutaway</span><span id="cutv">Off</span></label><input type="range" id="cut" min="3" max="50" value="50"></div>
+  <button id="more" aria-expanded="false" aria-controls="extras">More</button>
+  <div class="tools" id="extras">
+    <button id="walk" class="wide">Walk around</button><button id="finds" class="wide">Discoveries</button><button id="photo">Photo</button><button id="night" aria-pressed="false">Night</button>
+    <button id="save">Save</button><button id="open">Open</button><button id="sound" aria-pressed="true">Sound</button><button id="clear">New town</button>
+    
+    <input type="file" id="file" accept=".json" hidden>
+  </div>
+</aside>
+<div id="dock">
+  <div id="themes" role="radiogroup" aria-label="Theme of the next piece"></div>
+  <div id="strip" role="radiogroup" aria-label="Options for this tool"></div>
+  <div class="tools" role="group" aria-label="Tools">
+    <button data-tool="terrain">Terrain</button><button data-tool="build">Build</button><button data-tool="stairs">Stairs</button><button data-tool="bridge">Bridge</button><button data-tool="deck">Deck</button><button data-tool="canopy">Canopy</button><button data-tool="path">Path</button><button data-tool="decor">Decorate</button><button data-tool="paint">Paint</button><button data-tool="copy">Copy</button><button data-tool="erase">Erase</button>
+    <span class="gap"></span><button id="undo">Undo</button><button id="redo">Redo</button>
+  </div>
+</div>
+
+<style>
+dialog{border:0;border-radius:18px;background:var(--oak);color:var(--ink);padding:22px;width:min(460px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto}
+dialog::backdrop{background:#1a0f0999}
+dialog h2{font:600 34px/1 "Grenze Gotisch",serif;margin:0 0 12px}
+dialog label.f{display:grid;grid-template-columns:26px 1fr;gap:4px 8px;padding:7px 0;cursor:pointer}
+dialog label.f small{grid-column:2;color:var(--dim);font-size:14px}
+dialog input[type=checkbox]{width:20px;height:20px;accent-color:var(--tile);margin:2px 0}
+dialog input[type=text]{width:100%;min-height:44px;font-size:16px;background:var(--oak2);border:0;border-radius:8px;padding:0 12px;margin:4px 0 8px}
+select{width:100%;min-height:44px;font:inherit;color:inherit;background:var(--oak2);border:0;border-radius:8px;padding:0 10px;margin:4px 0}
+#sum{margin:10px 0;font-size:18px;font-weight:700}
+#msg{min-height:22px;margin:10px 0 0;color:#ffd9a0}
+#blocks small{display:block;color:var(--dim);font-size:13px}.line{background:var(--oak2);padding:0 16px;margin:4px 0 10px}
+#book h3{font-size:17px;margin:16px 0 4px}#book ul{list-style:none;margin:0;padding:0}#book li{padding:7px 10px;border-radius:8px;color:var(--dim);display:grid}#book li b{font-weight:700}#book li span{font-size:14px}#book li.got{background:#fbeedb;color:#2c1b12;margin:3px 0}#bookn{margin:0;color:#ffd9a0;font-weight:700}#bookdlg .row{position:sticky;bottom:-22px;background:var(--oak);padding:8px 0 14px}
+#walkpad{position:fixed;inset:0;cursor:crosshair;touch-action:none;outline:0}.walking header,.walking aside,.walking #dock,.walking #blk{display:none}
+#walkpad p{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);margin:0;background:var(--oak);padding:8px 14px;border-radius:9px;font-size:15px;pointer-events:none;width:max-content;max-width:calc(100vw - 24px);text-align:center}#walkpad button{position:absolute;background:var(--oak);padding:0 18px;touch-action:none;user-select:none}#walkexit{right:14px;top:14px}#walkpad .touch{display:none;bottom:74px;min-height:64px;min-width:64px}.touch2{display:none}@media(pointer:coarse){#walkpad .touch,.touch2{display:block}.keys{display:none}}
+details{margin-top:10px}summary{cursor:pointer;min-height:32px}
+details p{margin:4px 0 10px;font-size:15px}code{background:var(--oak2);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.row{display:flex;gap:8px;margin-top:8px}.row button:last-child:not(.primary){background:var(--oak2);padding:0 16px}
+</style>
+<dialog id="setup" aria-labelledby="st">
+  <h2 id="st">New town</h2>
+  <label for="sver">Minecraft version</label><select id="sver"></select>
+  <p class="help">Only blocks from this version are used. If you play on a server or with mods, match its version. You can change it later.</p>
+  <p class="help2">Starting theme</p>
+  <div id="sthemes" role="radiogroup" aria-label="Starting theme"></div>
+  <p class="help">Themes mix freely: switch at any time for the next piece.</p>
+  <div class="row"><button class="primary" id="sexample">Start with an example</button></div>
+  <div class="row"><button class="primary alt" id="srandom">Random town</button><button class="primary alt" id="sempty">Empty meadow</button></div>
+  <div class="row"><button id="scancel">Cancel</button></div>
+</dialog>
+<dialog id="bookdlg" aria-labelledby="bt">
+  <h2 id="bt">Discoveries</h2>
+  <p id="bookn"></p><p class="help">Designs that appear when you build in certain shapes.</p>
+  <div id="book"></div>
+  <div class="row"><button class="line" id="bookclose">Close</button></div>
+</dialog>
+<div id="walkpad" tabindex="-1" hidden>
+  <button id="walkexit">Back to building</button>
+  <button class="touch" data-hold="w" style="left:14px">Walk</button><button class="touch" data-hold=" " style="right:14px">Jump</button>
+  <p><span class="keys">W A S D to walk, mouse to look, Space to jump, Shift to run. Walk into ladders to climb. Esc to leave.</span><span class="touch2">Drag to look, hold Walk to move. Walk into ladders to climb.</span></p>
+</div>
+<dialog id="dlg" aria-labelledby="dt">
+  <h2 id="dt">Export to Minecraft</h2>
+  <label for="nm">Name</label><input type="text" id="nm" value="my town" maxlength="40">
+  <label class="f"><input type="checkbox" id="f-schem" checked><b>.schem</b><small>WorldEdit and FAWE, Minecraft 1.16 or newer</small></label>
+  <label class="f"><input type="checkbox" id="f-litematic" checked><b>.litematic</b><small>Litematica, Minecraft 1.16 or newer</small></label>
+  <label class="f"><input type="checkbox" id="f-schematic" checked><b>.schematic</b><small>Old WorldEdit and MCEdit, Minecraft 1.12</small></label>
+  <label class="f"><input type="checkbox" id="o-ground" checked><b>Include land, water and paths</b><small>Hills, lakes and what lies under the houses</small></label>
+  <label class="f"><input type="checkbox" id="o-furn" checked><b>Furniture</b><small>Beds, kitchens, shelves and tables inside every room</small></label>
+  <label class="f"><input type="checkbox" id="o-inside" checked><b>Ladders and lights</b><small>Also the invisible light blocks that make cyberpunk neon glow (1.17 and newer)</small></label>
+  <label id="appbox" hidden>Install into<select id="inst"></select></label>
+  <p id="sum"></p>
+  <div class="row"><button class="primary" id="go">Download</button><button id="close">Close</button></div>
+  <p id="msg" role="status"></p>
+  <details><summary>Blocks used</summary><ul id="blocks"></ul><button id="savelist" class="line">Save block list</button></details>
+  <details><summary>How to load it in the game</summary>
+    <p><b>WorldEdit:</b> put the file in <code>config/worldedit/schematics</code> (mod) or <code>plugins/WorldEdit/schematics</code> (server), then type <code>//schem load my_town</code> and <code>//paste -a</code>. FAWE uses its own folder, <code>plugins/FastAsyncWorldEdit/schematics</code>. The town lands beside you, with foundations level with the ground.</p>
+    <p><b>Litematica:</b> put the file in <code>.minecraft/schematics</code>, press M and choose Load Schematics.</p>
+    <p><b>Versions:</b> WorldEdit refuses files made for a newer Minecraft than the one it runs on, so match the version setting to your game.</p><p><b>In 1.12:</b> newer blocks are swapped for the closest old ones, lanterns become torches or glowstone, barrels become logs, campfires become magma blocks, and flower pots come out empty, because the newer blocks don't exist there.</p></details>
+</dialog>
+
+<script src="three.min.js"></script>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

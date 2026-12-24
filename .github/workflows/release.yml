@@ -1,0 +1,24 @@
+# Makes the Windows download whenever a version tag such as v1.1.0 is pushed
+name: Windows release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm test
+      - run: npm run package
+      - run: Compress-Archive -Path dist/Gablewick-win32-x64 -DestinationPath Gablewick-windows.zip
+        shell: pwsh
+      - run: gh release create "${{ github.ref_name }}" Gablewick-windows.zip --title "Gablewick ${{ github.ref_name }}" --generate-notes
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}

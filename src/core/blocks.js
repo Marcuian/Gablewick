@@ -1,0 +1,73 @@
+/* ---------- 1. Blocks: names, legacy ids, shapes, textures ---------- */
+const SIZES=[{S:5,H:4},{S:7,H:5},{S:9,H:6}], P=3;
+const DIRN=['north','east','south','west'], DV=[[0,-1],[1,0],[0,1],[-1,0]], opp=d=>(d+2)&3, ccw=d=>(d+3)&3, cw=d=>(d+1)&3;
+const REG=[{key:'minecraft:air',name:'air',p:{},kind:'air'}], KEYS={'minecraft:air':0};
+const PLANTS=['fern','poppy','dandelion','azure_bluet','allium','oxeye_daisy'];
+function kindOf(n){
+  if(n==='light')return'air'; if(n==='farmland')return n; if(n==='wheat'||n==='carrots'||n==='potatoes')return'crop';
+  if(n.endsWith('_bed'))return'bed'; if(n==='chest'||n==='cauldron')return n;
+  if(n.endsWith('_stairs'))return'stairs'; if(n.endsWith('_slab'))return'slab'; if(n.endsWith('trapdoor'))return'trapdoor';
+  if(n.endsWith('_button'))return'button'; if(n.endsWith('_door'))return'door'; if(n.endsWith('_fence'))return'fence'; if(n.endsWith('_wall'))return'wall';
+  if(n.endsWith('glass_pane')||n.endsWith('_bars'))return'pane'; if(n.endsWith('_rod'))return'rod'; if(n.endsWith('_carpet'))return'carpet'; if(n==='daylight_detector')return'detector'; if(n==='cactus'||n==='bamboo')return n; if(n==='copper_lantern')return'lantern'; if(n==='ladder'||n==='lantern'||n==='water'||n==='campfire'||n==='lily_pad'||n==='bell'||n==='sugar_cane')return n;
+  if(n==='carved_pumpkin')return'pumpkin'; if(n==='flower_pot'||n.startsWith('potted_'))return'pot'; if(PLANTS.includes(n))return'plant'; return'cube';
+}
+function B(name,p={}){
+  const ks=Object.keys(p).sort(), key='minecraft:'+name+(ks.length?'['+ks.map(k=>k+'='+p[k]).join(',')+']':'');
+  let id=KEYS[key]; if(id===undefined){id=KEYS[key]=REG.length;REG.push({key,name,p,kind:kindOf(name)})} return id;
+}
+const globalBlock=B, stairs=(m,f,half='bottom')=>B(m+'_stairs',{facing:DIRN[f],half}), slab=(m,type='bottom')=>B(m+'_slab',{type}), log=(m,axis='y')=>B(m,{axis});
+const STID={oak:53,cobblestone:67,brick:108,stone_brick:109,nether_brick:114,spruce:134,dark_oak:164,acacia:163,quartz:156,sandstone:128,red_sandstone:180,birch:135,jungle:136,purpur:203};
+const SLABS={acacia:[126,4],oak:[126,0],spruce:[126,1],birch:[126,2],jungle:[126,3],dark_oak:[126,5],cobblestone:[44,3],brick:[44,4],stone_brick:[44,5],nether_brick:[44,6],quartz:[44,7],sandstone:[44,1],red_sandstone:[182,0],purpur:[205,0]};
+const HUES=['white','orange','magenta','light_blue','yellow','lime','pink','gray','light_gray','cyan','purple','blue','brown','green','red','black'];
+const DYED={concrete:251,terracotta:159,wool:35,carpet:171,stained_glass:95,stained_glass_pane:160};
+const FENCEID={oak:85,spruce:188,birch:189,jungle:190,dark_oak:191,acacia:192}, DOORID={spruce:193,birch:194,jungle:195,acacia:196,dark_oak:197}, LOGID={oak:[17,0],spruce:[17,1],birch:[17,2],jungle:[17,3],acacia:[162,0],dark_oak:[162,1]};
+const CUBES={cauldron:[118,3],bookshelf:[47,0],crafting_table:[58,0],farmland:[60,7],wheat:[59,7],carrots:[141,7],potatoes:[142,7],terracotta:[172,0],sandstone:[24,0],red_sandstone:[179,0],cut_red_sandstone:[179,2],smooth_quartz:[155,0],smooth_sandstone:[24,2],polished_andesite:[1,6],acacia_planks:[5,4],jungle_planks:[5,3],red_nether_bricks:[215,0],prismarine:[168,0],prismarine_bricks:[168,1],dark_prismarine:[168,2],purpur_block:[201,0],sea_lantern:[169,0],glowstone:[89,0],iron_block:[42,0],gold_block:[41,0],daylight_detector:[151,0],cactus:[81,0],birch_leaves:[18,6],jungle_leaves:[18,7],acacia_leaves:[161,4],green_wool:[35,13],birch_planks:[5,2],lime_terracotta:[159,5],orange_terracotta:[159,1],carved_pumpkin:[86,0],dirt:[3,0],stone:[1,0],sand:[12,0],clay:[82,0],blue_wool:[35,11],lily_pad:[111,0],sugar_cane:[83,0],coarse_dirt:[3,1],campfire:[213,0],white_wool:[35,0],spruce_leaves:[18,5],andesite:[1,5],barrel:[17,1],hay_block:[170,0],fern:[31,2],quartz_block:[155,0],cut_sandstone:[24,2],yellow_terracotta:[159,4],pink_terracotta:[159,6],light_blue_terracotta:[159,3],bricks:[45,0],stone_bricks:[98,0],mossy_stone_bricks:[98,1],cracked_stone_bricks:[98,2],cobblestone:[4,0],mossy_cobblestone:[48,0],spruce_planks:[5,1],dark_oak_planks:[5,5],oak_planks:[5,0],nether_bricks:[112,0],gravel:[13,0],grass_block:[2,0],oak_leaves:[18,4],red_wool:[35,14],
+  water:[9,0],glass_pane:[102,0],iron_bars:[101,0],cobblestone_wall:[139,0],spruce_fence:[188,0],dark_oak_fence:[191,0],poppy:[38,0],dandelion:[37,0],azure_bluet:[38,3],allium:[38,2],oxeye_daisy:[38,8],flower_pot:[140,0]};
+function legacy(id){ // Minecraft 1.12 numeric id and data value
+  id=inVersion(id,1343); const b=REG[id], p=b.p, n=b.name, f=DIRN.indexOf(p.facing), pre=k=>n.slice(0,-k.length-1);
+  switch(b.kind){
+    case'air':return[0,0];
+    case'stairs':return[STID[pre('stairs')],[3,0,2,1][f]+(p.half==='top'?4:0)];
+    case'slab':{const s=SLABS[pre('slab')];return[s[0],s[1]+(p.type==='top'?8:0)]}
+    case'trapdoor':return[n[0]==='i'?167:96,[0,3,1,2][f]+(p.open==='true'?4:0)+(p.half==='top'?8:0)];
+    case'door':return[DOORID[pre('door')],p.half==='upper'?8+(p.hinge==='right'?1:0):[3,0,1,2][f]];
+    case'button':return[143,[4,1,3,2][f]];
+    case'ladder':return[65,[2,5,3,4][f]];
+    case'rod':return[198,{down:0,up:1,north:2,south:3,west:4,east:5}[p.facing]];
+    case'lantern':return p.hanging==='true'?[89,0]:[50,5];
+    case'pot':return[140,0];
+    case'bed':return[26,[2,3,0,1][f]+(p.part==='head'?8:0)];
+    case'chest':return[54,[2,5,3,4][f]];
+    case'pumpkin':return[86,[2,3,0,1][f]];
+    case'fence':return[FENCEID[pre('fence')],0];
+    case'wall':return[139,n[0]==='m'?1:0];
+  }
+  if(n.endsWith('_log')){const l=LOGID[n.replace('stripped_','').slice(0,-4)];return[l[0],l[1]+{y:0,x:4,z:8}[p.axis]]}
+  if(n==='furnace')return[61,[2,5,3,4][f]];
+  if(n==='quartz_pillar')return[155,{y:2,x:3,z:4}[p.axis]];
+  for(const k in DYED)if(n.endsWith('_'+k)){const h=HUES.indexOf(pre(k));if(h>=0)return[DYED[k],h]}
+  return CUBES[n];
+}
+const cube=id=>REG[id].kind==='cube', opaque=[]; // opaque[id]: hides neighbouring faces
+const isOp=id=>opaque[id]??(opaque[id]=cube(id)&&!REG[id].name.endsWith('_leaves'));
+
+/* ---------- 2. House styles ---------- */
+const COB=[[.62,'cobblestone'],[.75,'andesite'],[.84,'stone_bricks'],[1,'mossy_cobblestone']], SB=[[.72,'stone_bricks'],[.78,'andesite'],[.88,'cracked_stone_bricks'],[1,'mossy_stone_bricks']];
+const STYLES=[null,
+ {name:'Limewash',wall:'quartz_block',frame:'dark_oak_log',base:COB,roof:'brick',trim:'dark_oak',css:['#a4553f','#ece6dc']},
+ {name:'Straw',wall:'cut_sandstone',frame:'spruce_log',base:COB,roof:'dark_oak',trim:'spruce',css:['#4a2f19','#dccf9f']},
+ {name:'Ochre',wall:'yellow_terracotta',frame:'dark_oak_log',base:SB,roof:'spruce',trim:'dark_oak',css:['#7b5836','#c78f32']},
+ {name:'Rose',wall:'pink_terracotta',frame:'spruce_log',base:COB,roof:'stone_brick',trim:'spruce',css:['#7d7f80','#b35d5a']},
+ {name:'Slate',wall:'light_blue_terracotta',frame:'dark_oak_log',base:SB,roof:'nether_brick',trim:'dark_oak',css:['#472027','#7b7598']},
+ {name:'Timber',wall:'spruce_planks',frame:'spruce_log',base:COB,roof:'dark_oak',trim:'stone_brick',css:['#3f2813','#83603b']},
+ {name:'Brick',wall:'bricks',frame:'spruce_log',base:SB,roof:'stone_brick',trim:'dark_oak',css:['#77797a','#a0604f']},
+ {name:'Castle',wall:'stone_bricks',frame:'stone_bricks',base:SB,roof:'stone_brick',trim:'stone_brick',castle:true,css:['#8c8f8f','#a5a7a6']},
+ {name:'Birch',wall:'birch_planks',frame:'spruce_log',base:COB,roof:'spruce',trim:'dark_oak',css:['#7b5836','#cdbd85']},
+ {name:'Olive',wall:'lime_terracotta',frame:'dark_oak_log',base:SB,roof:'brick',trim:'spruce',css:['#a4553f','#6f7d3c']},
+ {name:'Clay',wall:'orange_terracotta',frame:'spruce_log',base:COB,roof:'nether_brick',trim:'spruce',css:['#472027','#a95a2b']},
+ {name:'Cobble',wall:'cobblestone',frame:'spruce_log',base:COB,roof:'spruce',trim:'dark_oak',css:['#7b5836','#8a8a88']}];
+// a roof gets a few tiles of a second, similar material so it looks repaired and weathered
+const WORN={brick:['acacia',.06],stone_brick:['cobblestone',.12],nether_brick:['dark_oak',.12],spruce:['dark_oak',.13],dark_oak:['spruce',.1]};
+const FULL={brick:'bricks',stone_brick:'stone_bricks',nether_brick:'nether_bricks',spruce:'spruce_planks',dark_oak:'dark_oak_planks'};
+function rnd(a,b,c,d=0){let h=Math.imul(a+101,374761393)^Math.imul(b+57,668265263)^Math.imul(c+31,2147483647-90)^Math.imul(d+7,1274126177);h=Math.imul(h^h>>>13,1274126177);h^=h>>>16;h=Math.imul(h,2246822519);return((h^h>>>15)>>>0)/4294967296}
+

@@ -1,0 +1,59 @@
+/* ---------- 4. File formats ---------- */
+class W{ // big-endian NBT writer
+  constructor(){this.b=new Uint8Array(1<<16);this.v=new DataView(this.b.buffer);this.n=0}
+  room(k){if(this.n+k>this.b.length){const b=new Uint8Array(Math.max(this.b.length*2,this.n+k));b.set(this.b);this.b=b;this.v=new DataView(b.buffer)}}
+  u1(x){this.room(1);this.b[this.n++]=x}
+  s2(x){this.room(2);this.v.setInt16(this.n,x);this.n+=2}
+  i4(x){this.room(4);this.v.setInt32(this.n,x);this.n+=4}
+  l8(x){this.i4(Math.floor(x/4294967296));this.i4(x>>>0===x?x|0:(x%4294967296)|0)}
+  str(s){const e=new TextEncoder().encode(s);this.s2(e.length);this.raw(e)}
+  raw(a){this.room(a.length);this.b.set(a,this.n);this.n+=a.length}
+  val([t,x]){
+    if(t===1)this.u1(x);else if(t===2)this.s2(x);else if(t===3)this.i4(x);else if(t===4)this.l8(x);
+    else if(t===7){this.i4(x.length);this.raw(x)}else if(t===8)this.str(x);
+    else if(t===9){this.u1(x.length?x[0][0]:10);this.i4(x.length);x.forEach(e=>this.val(e))}
+    else if(t===10){for(const k in x){this.u1(x[k][0]);this.str(k);this.val(x[k])}this.u1(0)}
+    else if(t===11){this.i4(x.length);x.forEach(e=>this.i4(e))}
+    else if(t===12){this.i4(x.length/8);this.raw(x)}
+  }
+}
+const Sh=x=>[2,x<<16>>16],In=x=>[3,x],Lo=x=>[4,x],BA=x=>[7,x],Str=x=>[8,x],Li=x=>[9,x],Co=x=>[10,x],IA=x=>[11,x],LA=x=>[12,x];
+async function gz(name,root){const w=new W();w.u1(10);w.str(name);w.val(Co(root));return new Uint8Array(await new Response(new Blob([w.b.subarray(0,w.n)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer())}
+function crop(g,ground){
+  let a=[1e9,1e9,1e9],b=[-1,-1,-1],count=0;const {vox}=g;
+  for(const i of g.touched){if(!vox[i])continue;const x=i%DX,z=Math.floor(i/DX)%DZ,y=Math.floor(i/(DX*DZ));if(!ground&&g.ents[g.own[i]].ground)continue;count++;a=[Math.min(a[0],x),Math.min(a[1],y),Math.min(a[2],z)];b=[Math.max(b[0],x),Math.max(b[1],y),Math.max(b[2],z)]}
+  if(!count)return null;
+  const w=b[0]-a[0]+1,h=b[1]-a[1]+1,l=b[2]-a[2]+1,data=new Uint16Array(w*h*l);let n=0;
+  for(let y=0;y<h;y++)for(let z=0;z<l;z++)for(let x=0;x<w;x++)data[n++]=vox[x+a[0]+DX*(z+a[2]+DZ*(y+a[1]))];
+  return{w,h,l,data,count,dy:a[1]-YB};
+}
+let DATAV=5141; // data version of the chosen Minecraft version
+const LITEV=()=>DATAV>=3837?7:DATAV>=2860?6:5;
+function paletteOf(data){const map=new Map([[0,0]]),pal=[0],ids=new Uint16Array(data.length);data.forEach((v,i)=>{let k=map.get(v);if(k===undefined){k=pal.length;map.set(v,k);pal.push(v)}ids[i]=k});return{pal,ids}}
+function toSchem(c,name){
+  const {pal,ids}=paletteOf(c.data),out=[];for(let v of ids){while(v>127){out.push(v&127|128);v>>=7}out.push(v)}
+  const p={};pal.forEach((id,i)=>p[REG[id].key]=In(i));
+  return gz('Schematic',{Version:In(2),DataVersion:In(DATAV),Metadata:Co({Name:Str(name),WEOffsetX:In(2),WEOffsetY:In(c.dy),WEOffsetZ:In(2)}),Width:Sh(c.w),Height:Sh(c.h),Length:Sh(c.l),Offset:IA([0,0,0]),PaletteMax:In(pal.length),Palette:Co(p),BlockData:BA(Uint8Array.from(out)),BlockEntities:Li([]),Entities:Li([])});
+}
+function toLitematic(c,name){
+  const {pal,ids}=paletteOf(c.data),bits=Math.max(2,Math.ceil(Math.log2(pal.length))),longs=Math.ceil(ids.length*bits/64),le=new Uint8Array(longs*8);
+  let o=0;for(const v of ids)for(let b=0;b<bits;b++,o++)if(v>>b&1)le[o>>3]|=1<<(o&7);
+  for(let i=0;i<le.length;i+=8)le.subarray(i,i+8).reverse();
+  const xyz=(x,y,z)=>Co({x:In(x),y:In(y),z:In(z)}),now=Date.now();
+  return gz('',{MinecraftDataVersion:In(DATAV),Version:In(LITEV()),SubVersion:In(1),Metadata:Co({Name:Str(name),Author:Str('Gablewick'),Description:Str('Built with Gablewick'),RegionCount:In(1),TotalVolume:In(c.data.length),TotalBlocks:In(c.count),TimeCreated:Lo(now),TimeModified:Lo(now),EnclosingSize:xyz(c.w,c.h,c.l)}),
+    Regions:Co({[name]:Co({Position:xyz(0,0,0),Size:xyz(c.w,c.h,c.l),BlockStatePalette:Li(pal.map(id=>{const b=REG[id],q={Name:Str('minecraft:'+b.name)},ks=Object.keys(b.p);if(ks.length)q.Properties=Co(Object.fromEntries(ks.map(k=>[k,Str(b.p[k])])));return Co(q)})),BlockStates:LA(le),Entities:Li([]),TileEntities:Li([]),PendingBlockTicks:Li([]),PendingFluidTicks:Li([])})})});
+}
+function toSchematic(c){
+  const b=new Uint8Array(c.data.length),d=new Uint8Array(c.data.length),L=[];c.data.forEach((v,i)=>{const q=L[v]||(L[v]=legacy(v));b[i]=q[0];d[i]=q[1]});
+  return gz('Schematic',{Width:Sh(c.w),Height:Sh(c.h),Length:Sh(c.l),Materials:Str('Alpha'),Blocks:BA(b),Data:BA(d),Entities:Li([]),TileEntities:Li([]),WEOffsetX:In(2),WEOffsetY:In(c.dy),WEOffsetZ:In(2),WEOriginX:In(0),WEOriginY:In(0),WEOriginZ:In(0)});
+}
+function zip(files){ // stored entries: the schematics are already compressed
+  const T=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^n>>>1:n>>>1;return n>>>0}),crc=a=>{let c=-1;for(const x of a)c=T[(c^x)&255]^c>>>8;return~c>>>0};
+  const parts=[],cen=[];let off=0,cl=0;
+  for(const f of files){
+    const n=new TextEncoder().encode(f.name),c=crc(f.data),mk=(sig,len,o)=>{const h=new Uint8Array(len+n.length),v=new DataView(h.buffer);v.setUint32(0,sig,true);let p=4;if(o>=0){v.setUint16(p,20,true);p+=2}v.setUint16(p,20,true);v.setUint16(p+2,2048,true);v.setUint16(p+8,33,true);v.setUint32(p+10,c,true);v.setUint32(p+14,f.data.length,true);v.setUint32(p+18,f.data.length,true);v.setUint16(p+22,n.length,true);if(o>=0)v.setUint32(42,o,true);h.set(n,len);return h};
+    const h=mk(0x04034b50,30,-1),e=mk(0x02014b50,46,off);parts.push(h,f.data);cen.push(e);cl+=e.length;off+=h.length+f.data.length;
+  }
+  const e=new Uint8Array(22),v=new DataView(e.buffer);v.setUint32(0,0x06054b50,true);v.setUint16(8,files.length,true);v.setUint16(10,files.length,true);v.setUint32(12,cl,true);v.setUint32(16,off,true);
+  return new Blob([...parts,...cen,e]);
+}
