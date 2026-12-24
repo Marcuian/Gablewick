@@ -9,14 +9,16 @@ Every click adds a room, and the walls, roofs, doors and furniture sort themselv
 | | |
 |---|---|
 | ![A Japanese town](docs/japanese.png) | ![A cyberpunk town at night](docs/cyberpunk.png) |
+| ![A Nordic village](docs/nordic.png) | ![A steampunk town](docs/steampunk.png) |
 | ![Inside a furnished building](docs/inside.png) | ![A desert town](docs/desert.png) |
 
 ## What it does
 
-- **Six themes** that mix freely: medieval, modern, Japanese, desert, seaside and cyberpunk
+- **Eight themes** that mix freely: medieval, modern, Japanese, desert, seaside, cyberpunk, Nordic and steampunk
+- **Landmarks**: whole buildings in one click, from a cottage or castle to a pyramid, Ferris wheel, clock hall or airship dock
 - **Three room sizes** that join up into one building
 - **Tools** for terrain, water, stairs, bridges at any angle, decks, canopies, paths and decorations
-- **52 discoveries**: designs that appear only when you build in certain shapes, such as a town gate between two towers
+- **56 discoveries**: designs that appear only when you build in certain shapes, such as a town gate between two towers
 - **Furnished rooms**, with a cutaway to look inside and a mode for walking around on foot
 - **Copy** whole buildings, or start from a **random town**
 - **Minecraft 1.12.2 to 26.4.1**: only blocks from the version you pick are used
@@ -46,11 +48,11 @@ npm start
 | Wheel | Zoom |
 | `[` `]` | Size of the next piece |
 | `1` to `9` | Pick an option |
-| `R` | Turn a decoration or a copy |
+| `R` | Turn a decoration, landmark or copy |
 | `F` | Walk around |
 | `Ctrl+Z`, `Ctrl+Y` | Undo, redo |
 
-Tools: `T` terrain, `B` build, `S` stairs, `G` bridge, `K` deck, `O` canopy, `P` path, `D` decorate, `C` paint, `V` copy, `E` erase.
+Tools: `T` terrain, `B` build, `L` landmarks, `S` stairs, `G` bridge, `K` deck, `O` canopy, `P` path, `D` decorate, `C` paint, `V` copy, `E` erase.
 
 ## Load a town in Minecraft
 

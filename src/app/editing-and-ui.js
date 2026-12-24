@@ -6,7 +6,7 @@ const mark=()=>{undo.push(snap());if(undo.length>120)undo.shift();redo=[]};
 function step(a,b){if(!a.length)return;b.push(snap());load(a.pop());quiet=true;rebuild();quiet=false}
 const pop=k=>{if(!still)pops.push({k,t:performance.now()})};
 let ac;function plop(up){if(!sound)return;try{ac=ac||new AudioContext();const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain(),f=up?300+Math.random()*160:170;o.type='sine';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(up?f*2.1:f*.5,t+.09);g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.17)}catch{}}
-const HINT={terrain:'Drag to shape the land. Land and Island make ground in the middle of water.',deck:'Drag out a deck on land or water, or click a wall. Decks that meet join up. Click a deck again to restyle it.',canopy:'Click a wall for an awning, or drag one out. Canopies that touch become one roof.',build:'Click to add a room. Some arrangements bring out surprises.',stairs:'Click a wall upstairs, a castle roof or a raised deck. Click again to turn it, or drag to send it in any direction.',bridge:'Click an upper wall to reach the building opposite, or drag between any two points, at any angle. Click a bridge to change it.',path:'Drag across the ground to draw.',decor:'Click to place. Press R to turn it.',copy:'Click a building to pick it up, then click the ground to place copies.',paint:'Click a room to change its style.',erase:'Click anything to remove it. Drag over paths to rub them out.'};
+const HINT={terrain:'Drag to shape the land. Land and Island make ground in the middle of water.',deck:'Drag out a deck on land or water, or click a wall. Decks that meet join up. Click a deck again to restyle it.',canopy:'Click a wall for an awning, or drag one out. Canopies that touch become one roof.',build:'Click to add a room. Some arrangements bring out surprises.',stairs:'Click a wall upstairs, a castle roof or a raised deck. Click again to turn it, or drag to send it in any direction.',bridge:'Click an upper wall to reach the building opposite, or drag between any two points, at any angle. Click a bridge to change it.',path:'Drag across the ground to draw.',decor:'Click to place. Press R to turn it.',landmark:'Click the ground to place a whole building. R turns it, and the dial sets its size.',copy:'Click a building to pick it up, then click the ground to place copies.',paint:'Click a room to change its style.',erase:'Click anything to remove it. Drag over paths to rub them out.'};
 let noteT;const notice=t=>{$('hint').textContent=t;clearTimeout(noteT);noteT=setTimeout(()=>$('hint').textContent=HINT[tool],4200)};
 function addItem(t){if(t.old)town.items=town.items.filter(i=>i!==t.old);const it={...t.item,id:nid++};if(it.th===undefined)it.th=theme;town.items.push(it);return'i'+it.id}
 function place(t){if(!t)return;if(t.why){notice(t.why);return}mark();const k=addItem(t);rebuild();if(!meshes.has(k)){load(undo.pop());rebuild();notice('That does not fit there.');return}pop(k);plop(true);if(t.say&&!justFound)notice(t.say)}
@@ -52,6 +52,7 @@ function hover(e){
     const t=stroke?TWO[tool](stroke.from,h):(tool!=='bridge'&&tool!=='stairs')||!h.ground?TWO[tool](h):null;showBox(t?.box||(h.ground?[h.x,G.standAt(h.x,h.z),h.z,1,1,1]:null),t?.why?'#ff6a4d':'#ffffff');if(t?.line)showLine(t.line,'#ffffff');return}
   if(tool==='terrain'){const r=TR(),x=Math.floor(h.h[0]),z=Math.floor(h.h[2]);return showBox([x-r,G.ht(x,z),z-r,2*r+1,.4,2*r+1],'#ffffff')}
   if(tool==='copy')return showBox(...copyBox(h));
+  if(tool==='landmark'){const t=markTarget(h);return showBox(t?.box,t?.ok?'#ffffff':'#ff6a4d')}
   if(tool==='decor'){const t=decorTarget(h);return showBox(t?.box,'#ffffff')}
   if(tool==='path'||(tool==='erase'&&h.ground)){const w=tool==='erase'?size+1:isLine()?0:size,x=Math.floor(h.h[0]),z=Math.floor(h.h[2]);return showBox([x-w,G.ht(x,z),z-w,2*w+1,.3,2*w+1],tool==='erase'?'#ff6a4d':'#ffffff')}
   if(h.ent?.cell)return showBox(cellBox(h.ent),tool==='erase'?'#ff6a4d':'#ffffff');
@@ -66,6 +67,7 @@ function act(e,del){
   if(del||tool==='erase'){if(!erase(h)&&h.ground){stroke={};const s=snap();drawTo(h,true);if(stroke.changed){undo.push(s);redo=[];plop(false)}stroke=null}}
   else if(tool==='build')addRoom(roomTarget(h));
   else if(tool==='copy')copyAct(h);
+  else if(tool==='landmark')markAct(h);
   else if(tool==='decor')place(decorTarget(h));
   else if(tool==='paint'&&h.ent?.cell&&town.cells.get(h.ent.key)!==paint){mark();town.cells.set(h.ent.key,paint);rebuild();plop(true)}
   if(e.pointerType!=='touch')hover(e);
@@ -96,7 +98,7 @@ const end=e=>{
 };
 cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);cv.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('pointerleave',()=>{showBox(null);tell(null)});cv.addEventListener('wheel',e=>{e.preventDefault();view.d*=Math.exp(e.deltaY*(e.deltaMode?.03:.001));aim()},{passive:false});
-const KEYT={t:'terrain',b:'build',s:'stairs',g:'bridge',k:'deck',o:'canopy',p:'path',d:'decor',c:'paint',v:'copy',e:'erase'};
+const KEYT={t:'terrain',b:'build',s:'stairs',g:'bridge',k:'deck',o:'canopy',p:'path',d:'decor',c:'paint',v:'copy',l:'landmark',e:'erase'};
 const setTool=t=>{tool=t;stroke=null;showBox(null);grid.visible=t==='build';clearTimeout(noteT);$('hint').textContent=HINT[t];strip();ui()};
 addEventListener('keydown',e=>{
   if(document.querySelector('dialog[open]')||e.target.matches('input,select'))return;const k=e.key.toLowerCase(),cmd=e.ctrlKey||e.metaKey;
@@ -120,9 +122,16 @@ const DECOR={all:[['tree','Tree'],['pine','Pine'],['lamp','Lamp post'],['lantern
   2:[['torii','Torii gate'],['toro','Stone lantern'],['koi','Koi pond'],['zen','Zen garden'],['bamboo','Bamboo'],['bonsai','Bonsai'],['gate','Garden gate'],['well','Well']],
   3:[['palm','Palm'],['cactus','Cactus'],['tent','Tent'],['oasis','Oasis'],['rug','Rug seller'],['obelisk','Obelisk'],['well','Well'],['stall','Market stall'],['fire','Campfire']],
   4:[['palm','Palm'],['umbrella','Beach umbrella'],['lighthouse','Lighthouse'],['icecream','Ice cream cart'],['surf','Surfboards'],['stall','Market stall'],['crates','Crates']],
+  6:[['runestone','Runestone'],['firepit','Fire pit'],['longship','Longship'],['dryrack','Drying rack'],['snowman','Snowman'],['sled','Sled'],['woodpile','Woodpile'],['well','Well']],
+  7:[['gears','Gears'],['boiler','Boiler'],['steamlamp','Steam lamp'],['pipes','Pipes'],['engine','Steam engine'],['clockpost','Street clock'],['crane','Crane'],['tesla','Tesla coil'],['crates','Crates'],['statue','Statue']],
   5:[['neonsign','Neon sign'],['hologram','Hologram'],['vending','Vending machines'],['hovercar','Hover car'],['noodles','Noodle bar'],['pylon','Pylon'],['streetlight','Street light']]};
+// landmarks: ready-made arrangements of rooms (x, z, floors), and special buildings that belong to one theme
+const PLANS={cottage:['Cottage',[[0,0,1],[1,0,2]]],rows:['Row houses',[[0,0,2],[1,0,1],[2,0,2],[3,0,1],[4,0,2]]],inn:['Inn',[[0,0,2],[1,0,3],[2,0,2],[0,1,1],[1,1,1]]],church:['Church',[[0,0,4],[1,0,2],[2,0,2],[3,0,2]]],manor:['Manor',[[0,0,2],[1,0,2],[2,0,2],[0,1,1],[2,1,1]]],hall:['Great hall',[[1,0,1],[0,1,1],[1,1,2],[2,1,1],[1,2,1]]],cloister:['Cloister',[[0,0,2],[1,0,1],[2,0,2],[0,1,1],[2,1,1],[0,2,2],[1,2,1],[2,2,2]]],tower:['Tall tower',[[0,0,6]]],gate:['Gatehouse',[[0,0,3],[2,0,3]]],twins:['Twin towers',[[0,0,5],[2,0,5]]],quad:['Four towers',[[0,0,3],[2,0,3],[0,2,3],[2,2,3]]],
+  castle:['Castle',[[0,0,4],[1,0,2],[2,0,2],[3,0,4],[0,1,2],[3,1,2],[0,2,2],[3,2,2],[0,3,4],[1,3,2],[2,3,2],[3,3,4]]],palace:['Palace',[[0,0,2],[1,0,1],[2,0,1],[3,0,1],[4,0,2],[0,1,1],[1,1,2],[2,1,3],[3,1,2],[4,1,1],[1,2,1],[2,2,1],[3,2,1]]],steps:['Stepped hall',[...Array(25)].map((_,n)=>{const x=n%5,z=n/5|0;return[x,z,1+Math.min(x,z,4-x,4-z)]})]};
+const SPECIAL={0:[['chapel','Chapel'],['barn','Barn']],1:[['greenhouse','Greenhouse']],2:[['teahouse','Tea house']],3:[['pyramid','Pyramid']],4:[['ferris','Ferris wheel'],['lighthouse','Lighthouse']],5:[['reactor','Reactor']],6:[['stave','Stave church']],7:[['clockhall','Clock hall'],['factory','Factory'],['airdock','Airship dock']]};
+const ALLMARKS=[...Object.keys(PLANS),...Object.values(SPECIAL).flat().map(d=>d[0])].map(k=>[k]);
 const ALLDECOR=[...DECOR.all,...THEMES.flatMap((_,i)=>DECOR[i])];
-const setTheme=t=>{theme=t;PICKS.decor=[...DECOR[t],...DECOR.all];if(!PICKS.decor.some(p=>p[0]===variant.decor))variant.decor=PICKS.decor[0][0];if(STYLES[paint].t!==t)paint=STYLES.findIndex(q=>q&&q.t===t)};
+const setTheme=t=>{theme=t;PICKS.decor=[...DECOR[t],...DECOR.all];PICKS.landmark=[...SPECIAL[t],...Object.entries(PLANS).map(([k,v])=>[k,v[0]])];if(!PICKS.landmark.some(p=>p[0]===variant.landmark))variant.landmark=PICKS.landmark[0][0];if(!PICKS.decor.some(p=>p[0]===variant.decor))variant.decor=PICKS.decor[0][0];if(STYLES[paint].t!==t)paint=STYLES.findIndex(q=>q&&q.t===t)};
 setTheme(0);
 $('themes').innerHTML=THEMES.map((n,i)=>`<button role="radio" data-t="${i}">${n}</button>`).join('');
 $('themes').onclick=e=>{const b=e.target.closest('button');if(!b)return;setTheme(+b.dataset.t);strip();ui();store()};
@@ -132,20 +141,20 @@ $('ver').replaceChildren(...verOptions());$('sver').replaceChildren(...verOption
 $('ver').onchange=()=>{setVersion(+$('ver').value);rebuild(true);notice('Using only blocks from Minecraft '+VERSIONS[ver].n.split(' ')[0]+'.')};
 function strip(){
   $('themes').hidden=tool==='terrain'||tool==='erase'||tool==='copy';
-  const s=$('strip');
-  if(PICKS[tool]){s.innerHTML=PICKS[tool].map(([v,n])=>`<button class="pick" role="radio" data-v="${v}">${n}</button>`).join('')+(tool==='decor'?'<button class="pick turn" id="turn">Turn</button>':'')}
+  const s=$('strip'),sw=()=>STYLES.map((q,i)=>q&&q.t===theme?`<button class="sw" role="radio" data-p="${i}" title="${q.name}" aria-label="${q.name}"><i style="background:${q.css[0]}"></i><i style="background:${q.css[1]}"></i></button>`:'').join('');
+  if(PICKS[tool]){s.innerHTML=PICKS[tool].map(([v,n])=>`<button class="pick" role="radio" data-v="${v}">${tool==='path'&&v===3&&theme===6?'Snow':n}</button>`).join('')+(tool==='landmark'?'<button class="pick turn" id="turn">Turn</button><span class="cut"></span>'+sw():tool==='decor'?'<button class="pick turn" id="turn">Turn</button>':'')}
   else if(tool==='copy')s.innerHTML=clip?'<button class="pick" id="another">Pick another building</button><button class="pick turn" id="turn">Turn</button>':'';
-  else s.innerHTML=tool==='erase'?'':STYLES.map((q,i)=>q&&q.t===theme?`<button class="sw" role="radio" data-p="${i}" title="${q.name}" aria-label="${q.name}"><i style="background:${q.css[0]}"></i><i style="background:${q.css[1]}"></i></button>`:'').join('');
-  s.hidden=tool==='erase'||tool==='copy'&&!clip;
+  else s.innerHTML=tool==='erase'?'':sw();
+  s.classList.toggle('many',tool==='landmark');s.hidden=tool==='erase'||tool==='copy'&&!clip;
 }
-$('strip').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='another'){clip=null;strip();notice(HINT.copy)}else if(b.id==='turn'&&tool==='copy')turnClip();else if(b.id==='turn'){turn=(turn+1)&3;notice('Turned to face '+['south','west','north','east'][turn]+'.')}else if(b.dataset.p)paint=+b.dataset.p;else variant[tool]=tool==='decor'?b.dataset.v:+b.dataset.v;ui()};
+$('strip').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='another'){clip=null;strip();notice(HINT.copy)}else if(b.id==='turn'&&tool==='copy')turnClip();else if(b.id==='turn'){turn=(turn+1)&3;notice('Turned to face '+['south','west','north','east'][turn]+'.')}else if(b.dataset.p)paint=+b.dataset.p;else variant[tool]=tool==='decor'||tool==='landmark'?b.dataset.v:+b.dataset.v;ui()};
 document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
 function ui(){
   $('strip').querySelectorAll('[role=radio]').forEach(b=>b.setAttribute('aria-checked',b.dataset.p?+b.dataset.p===paint:b.dataset.v===String(variant[tool])));
   document.querySelectorAll('[data-tool]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===tool));
   document.querySelectorAll('#themes button').forEach(b=>b.setAttribute('aria-checked',+b.dataset.t===theme));
   $('undo').disabled=!undo.length;$('redo').disabled=!redo.length;
-  const {S,H}=SIZES[size];$('dims').textContent=tool==='stairs'?(variant.stairs===6?[5,7,9][size]+' across':variant.stairs===4?'Stair tower':variant.stairs===11?'Ladder':[2,3,4][size]+' wide'):tool==='bridge'?([5,8].includes(variant.bridge)?[5,7,9]:variant.bridge===3?[3,3,5]:[3,5,7])[size]+' wide':tool==='terrain'?2*TR()+1+' across':tool==='deck'?[5,7,9][size]+' wide, or drag':tool==='canopy'?[3,4,5][size]+' high':tool==='erase'?'Rubs '+[3,5,7][size]+' wide':tool==='path'?(isLine()?(variant.path===6?'Fence':[1,2,3][size]+' high'):[1,3,5][size]+' wide'):tool==='copy'?(clip?clip.cells.length+(clip.cells.length>1?' rooms':' room'):'Pick a building'):tool==='decor'?'Next decoration':`${S} × ${S}, ${H} high`;
+  const {S,H}=SIZES[size];$('dims').textContent=tool==='stairs'?(variant.stairs===6?[5,7,9][size]+' across':variant.stairs===4?'Stair tower':variant.stairs===11?'Ladder':[2,3,4][size]+' wide'):tool==='bridge'?([5,8].includes(variant.bridge)?[5,7,9]:variant.bridge===3?[3,3,5]:[3,5,7])[size]+' wide':tool==='terrain'?2*TR()+1+' across':tool==='deck'?[5,7,9][size]+' wide, or drag':tool==='canopy'?[3,4,5][size]+' high':tool==='erase'?'Rubs '+[3,5,7][size]+' wide':tool==='path'?(isLine()?(variant.path===6?'Fence':[1,2,3][size]+' high'):[1,3,5][size]+' wide'):tool==='copy'?(clip?clip.cells.length+(clip.cells.length>1?' rooms':' room'):'Pick a building'):tool==='landmark'?'Next building':tool==='decor'?'Next decoration':`${S} × ${S}, ${H} high`;
   $('knob').style.transform=`rotate(${[-128,0,128][size]}deg)`;document.querySelectorAll('#dial [role=radio]').forEach((e,i)=>e.setAttribute('aria-checked',i===size));
 }
 const state=()=>({v:2,...JSON.parse(snap()),size,paint,theme,ver:VERSIONS[ver].dv,variant,night,sound,view:{...view},name:$('nm').value});
@@ -164,7 +173,7 @@ function restore(s){
   }
   town=t;nid=top;if([0,1,2].includes(s.size))size=s.size;if(THEMES[s.theme])theme=s.theme;if(STYLES[s.paint])paint=s.paint;{const i=VERSIONS.findIndex(v=>v.dv===s.ver);setVersion(i<0?0:i)}if('night'in s)night=!!s.night;if('sound'in s)sound=!!s.sound;if(typeof s.name==='string')$('nm').value=s.name.slice(0,40);
   if(s.view)for(const k in view)if(Number.isFinite(s.view[k]))view[k]=s.view[k];
-  if(s.variant)for(const k in variant)if((k==='decor'?ALLDECOR:PICKS[k]).some(p=>p[0]===s.variant[k]))variant[k]=s.variant[k];setTheme(theme);return true;
+  if(s.variant)for(const k in variant)if((k==='decor'?ALLDECOR:k==='landmark'?ALLMARKS:PICKS[k]).some(p=>p[0]===s.variant[k]))variant[k]=s.variant[k];setTheme(theme);return true;
 }
 function setSize(s){size=s;fitGrid();showBox(null);ui();store()}
 document.querySelectorAll('#dial [role=radio]').forEach(g=>{g.onclick=()=>setSize(+g.dataset.s);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setSize(+g.dataset.s)}}});
@@ -256,7 +265,7 @@ function start(d){
   fit();refresh();$('load').hidden=true;requestAnimationFrame(frame);if(fresh&&!window.__quiet)openSetup(true);
 }
 addEventListener('resize',fit);
-window.gablewick={startWalk,stopWalk,walkStep,randomTown,copyAct,turnClip,found,ALLDISC,get walker(){return walker},get clip(){return clip},held,setTheme(t){setTheme(t);strip();ui()},setVersion(i){setVersion(i);rebuild(true)},sample(){town=newTown();regen();sample();refresh()},setPaint(p){paint=p},files,state,restore,refresh,get G(){return G},get town(){return town},view,aim,setSize,setTool,pick,roomTarget,stairTarget,bridgeTarget,bridgeFrom,deckTarget,canopyTarget,restyle,checkTrack,anchor,attach,decorTarget,addRoom,place,rebuild,set(k,v){variant[k]=v},cam,cv};
+window.gablewick={markAct,markTarget,startWalk,stopWalk,walkStep,randomTown,copyAct,turnClip,found,ALLDISC,get walker(){return walker},get clip(){return clip},held,setTheme(t){setTheme(t);strip();ui()},setVersion(i){setVersion(i);rebuild(true)},sample(){town=newTown();regen();sample();refresh()},setPaint(p){paint=p},files,state,restore,refresh,get G(){return G},get town(){return town},view,aim,setSize,setTool,pick,roomTarget,stairTarget,bridgeTarget,bridgeFrom,deckTarget,canopyTarget,restyle,checkTrack,anchor,attach,decorTarget,addRoom,place,rebuild,set(k,v){variant[k]=v},cam,cv};
 window.claude?.hot?.snapshot(()=>state());
 if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data);
 }

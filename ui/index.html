@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Gablewick</title>
-<meta name="claude:search" content="A click-to-build town toy with medieval, modern, Japanese, desert, seaside and cyberpunk themes that turns into Minecraft schematics, in the manner of Townscaper. Rooms of three scales mix freely, and there are tools for outside stairs, bridges, paths, streams, hedges and decorations such as trees, wells and market stalls. The town exports as .schem, .litematic and .schematic files for WorldEdit and Litematica.">
+<meta name="claude:search" content="A click-to-build town toy with medieval, modern, Japanese, desert, seaside, cyberpunk, Nordic and steampunk themes that turns into Minecraft schematics, in the manner of Townscaper. Rooms of three scales mix freely, and there are tools for outside stairs, bridges, paths, streams, hedges and decorations such as trees, wells and market stalls. The town exports as .schem, .litematic and .schematic files for WorldEdit and Litematica.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 @font-face{font-family:"Grenze Gotisch";font-weight:600;src:url(fonts/grenze-gotisch-latin-600-normal.woff2)}
@@ -31,7 +31,7 @@ header p{margin:4px 0 0;font-size:15px;line-height:1.3}
 .night header{color:#fbeedb}
 header #nav{opacity:.75;font-size:14px}@media(pointer:coarse){#nav{display:none}}
 #blk{position:fixed;left:18px;bottom:16px;background:var(--oak);border-radius:9px;padding:6px 12px;font-size:15px;pointer-events:none}
-@media(max-width:1500px){#blk{bottom:auto;top:132px}}@media(pointer:coarse){#blk{display:none}}
+@media(max-width:1500px){#blk{bottom:auto;top:146px}}@media(pointer:coarse){#blk{display:none}}
 #blocks{list-style:none;margin:6px 0;padding:0;max-height:260px;overflow:auto}#blocks li{display:flex;gap:10px;align-items:center;padding:4px 0;font-size:15px}#blocks i{width:20px;height:20px;border-radius:4px;flex:none}#blocks span{flex:1}
 #load{position:fixed;inset:auto 0 45% 0;text-align:center;color:#2c1b12;font-weight:700}
 </style>
@@ -72,7 +72,7 @@ input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--tile)}
 #strip .pick{padding:0 11px;background:#5b3b27}
 #strip .pick:hover{background:#704a32}
 #strip .pick[aria-checked=true]{background:var(--tile);color:#fff;font-weight:700}
-#strip .turn{background:none;box-shadow:inset 0 0 0 2px #7a553b}
+#strip .cut{flex-basis:100%;height:0}#strip.many .pick{min-height:36px;padding:0 9px;font-size:15px}#strip.many .sw{height:38px;grid-template-rows:13px 1fr}#strip .turn{background:none;box-shadow:inset 0 0 0 2px #7a553b}
 .gap{width:8px}
 .tools{display:flex;gap:4px}
 .tools button{padding:0 11px;background:var(--oak2)}
@@ -81,7 +81,7 @@ input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--tile)}
 .tools button:disabled{opacity:.4;cursor:default}
 #more{display:none;background:var(--oak)}#extras{flex-wrap:wrap}claude-share{flex:1 1 40%;--claude-background:#442b1c;--claude-color:#fbeedb;--claude-radius:8px;--claude-height:44px}
 #extras button{flex:1 1 40%;padding:0 4px}#extras button.wide{flex-basis:100%}
-@media(min-width:661px) and (max-width:1340px){#dock{left:12px;transform:none;max-width:calc(100vw - 214px)}#dock .tools{flex-wrap:wrap;justify-content:center}}
+@media(min-width:661px) and (max-width:1340px){#dock{left:12px;transform:none;max-width:calc(100vw - 214px)}#dock .tools{flex-wrap:wrap;justify-content:center}#dock .tools button{padding:0 8px}.gap{width:0}}
 @media(max-width:660px){#dock{padding:7px;bottom:8px}#dock .tools{flex-wrap:wrap;justify-content:center}#dock .tools button{padding:0 9px}.gap{display:none}#themes{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;max-width:100%}#themes button{flex:none;min-height:40px}#verbox{display:none}aside.open #verbox{display:block}aside.open .card:not(#verbox){display:none}#strip{gap:3px;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;max-width:100%}#strip button{flex:none}#strip .sw{width:40px}
 aside{width:132px;right:8px;top:8px;gap:6px}.card{padding:8px}#more{display:block}aside:not(.open) #extras{display:none}header{left:12px}header p{font-size:14px}}
 @media(max-height:720px){#more{display:block}aside:not(.open) #extras{display:none}aside.open .card{display:none}}
@@ -111,7 +111,7 @@ aside{width:132px;right:8px;top:8px;gap:6px}.card{padding:8px}#more{display:bloc
   <div id="themes" role="radiogroup" aria-label="Theme of the next piece"></div>
   <div id="strip" role="radiogroup" aria-label="Options for this tool"></div>
   <div class="tools" role="group" aria-label="Tools">
-    <button data-tool="terrain">Terrain</button><button data-tool="build">Build</button><button data-tool="stairs">Stairs</button><button data-tool="bridge">Bridge</button><button data-tool="deck">Deck</button><button data-tool="canopy">Canopy</button><button data-tool="path">Path</button><button data-tool="decor">Decorate</button><button data-tool="paint">Paint</button><button data-tool="copy">Copy</button><button data-tool="erase">Erase</button>
+    <button data-tool="terrain">Terrain</button><button data-tool="build">Build</button><button data-tool="landmark">Landmarks</button><button data-tool="stairs">Stairs</button><button data-tool="bridge">Bridge</button><button data-tool="deck">Deck</button><button data-tool="canopy">Canopy</button><button data-tool="path">Path</button><button data-tool="decor">Decorate</button><button data-tool="paint">Paint</button><button data-tool="copy">Copy</button><button data-tool="erase">Erase</button>
     <span class="gap"></span><button id="undo">Undo</button><button id="redo">Redo</button>
   </div>
 </div>

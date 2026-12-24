@@ -17,6 +17,9 @@ test('arrangements bring out their designs',()=>{
     has([[5,5,3,c],[7,5,3,c]],'Town gate');has([[5,5,3,c],[7,5,3,c],[5,7,3,c]],'Three-tower crossing');has([[5,5,3,c],[7,5,3,c],[5,7,3,c],[7,7,3,c]],'Four-tower crossing');
     has([[5,5,4,c],[7,5,4,c]],'Skywalk');has([[5,5,2,c],[6,6,2,c]],'Corner balcony');has([[3,5,3,c],[10,5,3,c]],'Cable car');has([[3,5,1,c],[7,5,1,c]],'Secret tunnel')});
 });
+test('every landmark is drawn',()=>{
+  for(const k of ['barn','chapel','greenhouse','teahouse','pyramid','ferris','reactor','stave','factory','airdock','clockhall'])for(let s=0;s<3;s++){const t=T.newTown();t.items.push({t:'deco',k,s,r:s,g:1,x:96,y:0,z:96,th:0,id:1});const c=T.crop(T.generate(t,opt),true);assert.ok(c&&c.count>100,k+' is empty')}
+});
 test('older versions only get blocks they know',()=>{
   const c=styleOf(5);for(const v of T.VERSIONS){const g=T.generate(town([[5,5,5,c],[8,5,2,c]]),{...opt,dv:v.dv});
     for(const i of g.touched){const id=g.vox[i];if(!id)continue;assert.equal(T.inVersion(id,v.dv),id,T.REG[id].name+' is too new for '+v.n);const l=T.legacy(id);assert.ok(l&&l[0]>=0&&l[1]>=0&&l[1]<16,'no 1.12 id for '+T.REG[id].name)}}

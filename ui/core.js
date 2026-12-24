@@ -21,7 +21,7 @@ const SLABS={acacia:[126,4],oak:[126,0],spruce:[126,1],birch:[126,2],jungle:[126
 const HUES=['white','orange','magenta','light_blue','yellow','lime','pink','gray','light_gray','cyan','purple','blue','brown','green','red','black'];
 const DYED={concrete:251,terracotta:159,wool:35,carpet:171,stained_glass:95,stained_glass_pane:160};
 const FENCEID={oak:85,spruce:188,birch:189,jungle:190,dark_oak:191,acacia:192}, DOORID={spruce:193,birch:194,jungle:195,acacia:196,dark_oak:197}, LOGID={oak:[17,0],spruce:[17,1],birch:[17,2],jungle:[17,3],acacia:[162,0],dark_oak:[162,1]};
-const CUBES={cauldron:[118,3],bookshelf:[47,0],crafting_table:[58,0],farmland:[60,7],wheat:[59,7],carrots:[141,7],potatoes:[142,7],terracotta:[172,0],sandstone:[24,0],red_sandstone:[179,0],cut_red_sandstone:[179,2],smooth_quartz:[155,0],smooth_sandstone:[24,2],polished_andesite:[1,6],acacia_planks:[5,4],jungle_planks:[5,3],red_nether_bricks:[215,0],prismarine:[168,0],prismarine_bricks:[168,1],dark_prismarine:[168,2],purpur_block:[201,0],sea_lantern:[169,0],glowstone:[89,0],iron_block:[42,0],gold_block:[41,0],daylight_detector:[151,0],cactus:[81,0],birch_leaves:[18,6],jungle_leaves:[18,7],acacia_leaves:[161,4],green_wool:[35,13],birch_planks:[5,2],lime_terracotta:[159,5],orange_terracotta:[159,1],carved_pumpkin:[86,0],dirt:[3,0],stone:[1,0],sand:[12,0],clay:[82,0],blue_wool:[35,11],lily_pad:[111,0],sugar_cane:[83,0],coarse_dirt:[3,1],campfire:[213,0],white_wool:[35,0],spruce_leaves:[18,5],andesite:[1,5],barrel:[17,1],hay_block:[170,0],fern:[31,2],quartz_block:[155,0],cut_sandstone:[24,2],yellow_terracotta:[159,4],pink_terracotta:[159,6],light_blue_terracotta:[159,3],bricks:[45,0],stone_bricks:[98,0],mossy_stone_bricks:[98,1],cracked_stone_bricks:[98,2],cobblestone:[4,0],mossy_cobblestone:[48,0],spruce_planks:[5,1],dark_oak_planks:[5,5],oak_planks:[5,0],nether_bricks:[112,0],gravel:[13,0],grass_block:[2,0],oak_leaves:[18,4],red_wool:[35,14],
+const CUBES={snow_block:[80,0],cauldron:[118,3],bookshelf:[47,0],crafting_table:[58,0],farmland:[60,7],wheat:[59,7],carrots:[141,7],potatoes:[142,7],terracotta:[172,0],sandstone:[24,0],red_sandstone:[179,0],cut_red_sandstone:[179,2],smooth_quartz:[155,0],smooth_sandstone:[24,2],polished_andesite:[1,6],acacia_planks:[5,4],jungle_planks:[5,3],red_nether_bricks:[215,0],prismarine:[168,0],prismarine_bricks:[168,1],dark_prismarine:[168,2],purpur_block:[201,0],sea_lantern:[169,0],glowstone:[89,0],iron_block:[42,0],gold_block:[41,0],daylight_detector:[151,0],cactus:[81,0],birch_leaves:[18,6],jungle_leaves:[18,7],acacia_leaves:[161,4],green_wool:[35,13],birch_planks:[5,2],lime_terracotta:[159,5],orange_terracotta:[159,1],carved_pumpkin:[86,0],dirt:[3,0],stone:[1,0],sand:[12,0],clay:[82,0],blue_wool:[35,11],lily_pad:[111,0],sugar_cane:[83,0],coarse_dirt:[3,1],campfire:[213,0],white_wool:[35,0],spruce_leaves:[18,5],andesite:[1,5],barrel:[17,1],hay_block:[170,0],fern:[31,2],quartz_block:[155,0],cut_sandstone:[24,2],yellow_terracotta:[159,4],pink_terracotta:[159,6],light_blue_terracotta:[159,3],bricks:[45,0],stone_bricks:[98,0],mossy_stone_bricks:[98,1],cracked_stone_bricks:[98,2],cobblestone:[4,0],mossy_cobblestone:[48,0],spruce_planks:[5,1],dark_oak_planks:[5,5],oak_planks:[5,0],nether_bricks:[112,0],gravel:[13,0],grass_block:[2,0],oak_leaves:[18,4],red_wool:[35,14],
   water:[9,0],glass_pane:[102,0],iron_bars:[101,0],cobblestone_wall:[139,0],spruce_fence:[188,0],dark_oak_fence:[191,0],poppy:[38,0],dandelion:[37,0],azure_bluet:[38,3],allium:[38,2],oxeye_daisy:[38,8],flower_pot:[140,0]};
 function legacy(id){ // Minecraft 1.12 numeric id and data value
   id=inVersion(id,1343); const b=REG[id], p=b.p, n=b.name, f=DIRN.indexOf(p.facing), pre=k=>n.slice(0,-k.length-1);
@@ -75,7 +75,7 @@ function rnd(a,b,c,d=0){let h=Math.imul(a+101,374761393)^Math.imul(b+57,66826526
 const VERSIONS=[{n:'26.4.1 (newest)',dv:5141},{n:'1.21.11',dv:4671},{n:'1.21.4',dv:4189},{n:'1.20.4',dv:3700},{n:'1.20.1',dv:3465},{n:'1.19.4',dv:3337},{n:'1.18.2',dv:2975},{n:'1.16.5',dv:2586},{n:'1.12.2',dv:1343}];
 const SINCE={}, WOODS=['stairs','slab','fence','door','trapdoor'];
 const since=(dv,s)=>s.trim().split(/\s+/).forEach(e=>{const[a,b]=e.split('>');SINCE[a]=[dv,b]}), family=(dv,a,b,parts)=>parts.forEach(p=>SINCE[a+'_'+p]=[dv,b+'_'+p]);
-since(2586,`bell>gold_block smooth_quartz_stairs>quartz_stairs smooth_quartz_slab>quartz_slab smooth_sandstone>cut_sandstone smooth_sandstone_stairs>sandstone_stairs smooth_sandstone_slab>sandstone_slab sandstone_wall>cobblestone_wall
+since(2586,`brick_wall>cobblestone_wall mossy_cobblestone_stairs>cobblestone_stairs mossy_cobblestone_slab>cobblestone_slab bell>gold_block smooth_quartz_stairs>quartz_stairs smooth_quartz_slab>quartz_slab smooth_sandstone>cut_sandstone smooth_sandstone_stairs>sandstone_stairs smooth_sandstone_slab>sandstone_slab sandstone_wall>cobblestone_wall
  polished_andesite_stairs>stone_brick_stairs polished_andesite_slab>stone_brick_slab smooth_stone>polished_andesite stone_brick_wall>cobblestone_wall diorite_wall>cobblestone_wall red_nether_brick_stairs>nether_brick_stairs red_nether_brick_slab>nether_brick_slab
  polished_blackstone_bricks>nether_bricks polished_blackstone_brick_stairs>nether_brick_stairs polished_blackstone_brick_slab>nether_brick_slab polished_blackstone_brick_wall>cobblestone_wall
  dark_prismarine_stairs>stone_brick_stairs dark_prismarine_slab>stone_brick_slab prismarine_brick_stairs>stone_brick_stairs prismarine_brick_slab>stone_brick_slab
@@ -100,7 +100,7 @@ function inVersion(id,dv){
   if(n==='air')return 0;if(/_(log|stem)$/.test(n)&&!p.axis)p.axis='y';if(n==='end_rod'&&!p.facing)p.facing='up';if(n.endsWith('_leaves'))p.persistent='true';return B(n,p);
 }
 /* ---------- Themes: the look of every tool ---------- */
-const THEMES=['Medieval','Modern','Japanese','Desert','Seaside','Cyberpunk'];
+const THEMES=['Medieval','Modern','Japanese','Desert','Seaside','Cyberpunk','Nordic','Steampunk'];
 const wood=(a,b)=>Object.fromEntries(['planks','stairs','slab','fence','trapdoor'].map(p=>[a+'_'+p,b+'_'+p]));
 const rocks=(a,b,c)=>({cobblestone:a,mossy_cobblestone:b||a,andesite:c||a,stone_bricks:a,mossy_stone_bricks:b||a,cracked_stone_bricks:c||a});
 const rod=p=>['end_rod',{facing:p.hanging==='true'?'down':'up'}];
@@ -109,14 +109,16 @@ const SKINS=[null,
  {...wood('spruce','mangrove'),spruce_log:'mangrove_log',cobblestone_wall:'stone_brick_wall',cobblestone:'stone_bricks',mossy_cobblestone:'mossy_stone_bricks',dark_oak_slab:'deepslate_tile_slab',dark_oak_stairs:'deepslate_tile_stairs',cobblestone_stairs:'stone_brick_stairs',blue_wool:'light_blue_wool',green_wool:'pink_wool',hay_block:'bamboo_planks',spruce_trapdoor:'cherry_trapdoor'},
  {...wood('spruce','acacia'),...rocks('smooth_sandstone','sandstone','cut_sandstone'),dark_oak_planks:'spruce_planks',dark_oak_stairs:'sandstone_stairs',dark_oak_slab:'smooth_sandstone_slab',dark_oak_fence:'acacia_fence',spruce_log:'stripped_spruce_log',dark_oak_log:'stripped_spruce_log',stone_brick_stairs:'smooth_sandstone_stairs',stone_brick_slab:'smooth_sandstone_slab',cobblestone_stairs:'sandstone_stairs',cobblestone_wall:'sandstone_wall',red_wool:'orange_wool',blue_wool:'cyan_wool',green_wool:'yellow_wool',gravel:'smooth_sandstone',coarse_dirt:'sand',stone:'sandstone'},
  {...wood('spruce','birch'),...rocks('smooth_sandstone','sandstone','quartz_block'),dark_oak_planks:'white_concrete',dark_oak_stairs:'quartz_stairs',dark_oak_slab:'quartz_slab',dark_oak_fence:'birch_fence',spruce_log:'stripped_birch_log',dark_oak_log:'stripped_birch_log',stone_brick_stairs:'quartz_stairs',stone_brick_slab:'quartz_slab',cobblestone_stairs:'sandstone_stairs',cobblestone_wall:'diorite_wall',red_wool:'red_wool',blue_wool:'light_blue_wool',green_wool:'yellow_wool',gravel:'smooth_sandstone',coarse_dirt:'sand',spruce_trapdoor:'warped_trapdoor'},
- {...rocks('deepslate_tiles','cyan_terracotta','polished_blackstone_bricks'),spruce_planks:'gray_concrete',dark_oak_planks:'black_concrete',spruce_stairs:'deepslate_tile_stairs',spruce_slab:'deepslate_tile_slab',dark_oak_stairs:'polished_blackstone_brick_stairs',dark_oak_slab:'polished_blackstone_brick_slab',stone_brick_stairs:'deepslate_tile_stairs',stone_brick_slab:'deepslate_tile_slab',cobblestone_stairs:'polished_blackstone_brick_stairs',cobblestone_wall:'copper_bars',spruce_fence:'iron_bars',dark_oak_fence:'iron_bars',spruce_log:'polished_blackstone_bricks',dark_oak_log:'polished_blackstone_bricks',lantern:p=>[p.hanging==='true'?'pearlescent_froglight':'verdant_froglight',{axis:'y'}],red_wool:'magenta_stained_glass',blue_wool:'cyan_stained_glass',green_wool:'lime_stained_glass',white_wool:'black_concrete',spruce_trapdoor:'iron_trapdoor',gravel:'gray_concrete',coarse_dirt:'black_concrete',stone:'gray_concrete',oak_planks:'gray_concrete'}];
+ {...rocks('deepslate_tiles','cyan_terracotta','polished_blackstone_bricks'),spruce_planks:'gray_concrete',dark_oak_planks:'black_concrete',spruce_stairs:'deepslate_tile_stairs',spruce_slab:'deepslate_tile_slab',dark_oak_stairs:'polished_blackstone_brick_stairs',dark_oak_slab:'polished_blackstone_brick_slab',stone_brick_stairs:'deepslate_tile_stairs',stone_brick_slab:'deepslate_tile_slab',cobblestone_stairs:'polished_blackstone_brick_stairs',cobblestone_wall:'copper_bars',spruce_fence:'iron_bars',dark_oak_fence:'iron_bars',spruce_log:'polished_blackstone_bricks',dark_oak_log:'polished_blackstone_bricks',lantern:p=>[p.hanging==='true'?'pearlescent_froglight':'verdant_froglight',{axis:'y'}],red_wool:'magenta_stained_glass',blue_wool:'cyan_stained_glass',green_wool:'lime_stained_glass',white_wool:'black_concrete',spruce_trapdoor:'iron_trapdoor',gravel:'gray_concrete',coarse_dirt:'black_concrete',stone:'gray_concrete',oak_planks:'gray_concrete'},
+ {red_wool:'light_blue_wool',blue_wool:'red_wool',green_wool:'white_wool',oak_planks:'spruce_planks',spruce_stairs:'dark_oak_stairs',cobblestone_stairs:'stone_brick_stairs'},
+ {...rocks('bricks','waxed_oxidized_cut_copper','polished_andesite'),spruce_stairs:'waxed_cut_copper_stairs',spruce_slab:'waxed_cut_copper_slab',stone_brick_stairs:'polished_andesite_stairs',stone_brick_slab:'polished_andesite_slab',cobblestone_stairs:'brick_stairs',cobblestone_wall:'brick_wall',dark_oak_fence:'iron_bars',dark_oak_log:'waxed_cut_copper',spruce_log:'stripped_spruce_log',blue_wool:'brown_wool',green_wool:'orange_wool',gravel:'polished_andesite',spruce_trapdoor:'iron_trapdoor'}];
 const skinMemo=SKINS.map(()=>[]);
 function skinned(id,t){
   if(!t)return id;const m=skinMemo[t];if(m[id]!==undefined)return m[id];const b=REG[id],to=SKINS[t][b.name];if(!to)return m[id]=id;
   if(typeof to==='function'){const[n,p]=to(b.p);return m[id]=B(n,p)}
   const p={};for(const k of KEEP[propKind(to)]||[])if(b.p[k]!==undefined)p[k]=b.p[k];if(propKind(to)==='log'&&!p.axis)p.axis='y';return m[id]=B(to,p);
 }
-Object.assign(FULL,{quartz:'quartz_block',smooth_quartz:'smooth_quartz',polished_andesite:'polished_andesite',sandstone:'sandstone',smooth_sandstone:'smooth_sandstone',red_sandstone:'red_sandstone',mud_brick:'mud_bricks',deepslate_tile:'deepslate_tiles',polished_blackstone_brick:'polished_blackstone_bricks',dark_prismarine:'dark_prismarine',birch:'birch_planks',acacia:'acacia_planks',cherry:'cherry_planks',purpur:'purpur_block',red_nether_brick:'red_nether_bricks',waxed_cut_copper:'waxed_cut_copper',waxed_oxidized_cut_copper:'waxed_oxidized_cut_copper',brick:'bricks'});
+Object.assign(FULL,{mossy_cobblestone:'mossy_cobblestone',quartz:'quartz_block',smooth_quartz:'smooth_quartz',polished_andesite:'polished_andesite',sandstone:'sandstone',smooth_sandstone:'smooth_sandstone',red_sandstone:'red_sandstone',mud_brick:'mud_bricks',deepslate_tile:'deepslate_tiles',polished_blackstone_brick:'polished_blackstone_bricks',dark_prismarine:'dark_prismarine',birch:'birch_planks',acacia:'acacia_planks',cherry:'cherry_planks',purpur:'purpur_block',red_nether_brick:'red_nether_bricks',waxed_cut_copper:'waxed_cut_copper',waxed_oxidized_cut_copper:'waxed_oxidized_cut_copper',brick:'bricks'});
 const solid=n=>[[1,n]];
 STYLES.forEach((s,i)=>{if(s)s.t=0});
 const addStyles=(t,look,list)=>list.forEach(s=>STYLES.push({t,look,...s}));
@@ -155,6 +157,19 @@ addStyles(5,'cyber',[
  {name:'Violet',wall:'purple_terracotta',panel:'black_concrete',neon:'purple',neon2:'pink',css:['#a53df0','#4d3a49']},
  {name:'Toxic',wall:'deepslate_tiles',panel:'green_terracotta',neon:'lime',neon2:'yellow',css:['#86e02c','#37383c']},
  {name:'Rust',wall:'waxed_cut_copper',panel:'brown_terracotta',neon:'orange',neon2:'red',css:['#ff8a1f','#b8694a']}].map(s=>({frame:'polished_blackstone_bricks',base:solid('polished_blackstone_bricks'),roof:'deepslate_tile',trim:'polished_blackstone_brick',flat:1,floor:'gray_concrete',door:'warped',lamp:'pearlescent_froglight',...s})));
+addStyles(6,undefined,[
+ {name:'Pine hall',wall:'spruce_planks',roof:'deepslate_tile',css:['#3b3c40','#7d5a36']},
+ {name:'Barn red',wall:'red_terracotta',frame:'white_concrete',roof:'dark_oak',trim:'quartz',css:['#4a2f19','#8f3d2f']},
+ {name:'Turf roof',wall:'dark_oak_planks',roof:'mossy_cobblestone',css:['#64814a','#4b3019']},
+ {name:'Birch lodge',wall:'birch_planks',roof:'spruce',css:['#7b5836','#c8b77a']},
+ {name:'Fjord blue',wall:'light_blue_terracotta',frame:'white_concrete',roof:'deepslate_tile',trim:'quartz',css:['#3b3c40','#716d8a']},
+ {name:'Frost',wall:'snow_block',roof:'dark_prismarine',css:['#335e4d','#f3f8f8']}].map(s=>({frame:'dark_oak_log',base:COB,trim:'dark_oak',door:'spruce',shutter:'dark_oak',plain:1,steep:1,snow:1,floor:'spruce_planks',...s})));
+addStyles(7,'steam',[
+ {name:'Foundry',wall:'bricks',metal:'waxed_cut_copper',css:['#c26c4e','#a4553f']},
+ {name:'Verdigris',wall:'mud_bricks',metal:'waxed_oxidized_cut_copper',trim:'waxed_oxidized_cut_copper',css:['#4fa183','#8d6b51']},
+ {name:'Ironworks',wall:'deepslate_tiles',metal:'waxed_cut_copper',css:['#c26c4e','#3b3c40']},
+ {name:'Brass',wall:'brown_terracotta',metal:'gold_block',trim:'smooth_sandstone',css:['#f6d23d','#4d3324']},
+ {name:'Walnut',wall:'dark_oak_planks',metal:'waxed_cut_copper',css:['#c26c4e','#4b3019']}].map(s=>({frame:'stripped_spruce_log',base:solid('polished_andesite'),trim:'waxed_cut_copper',flat:1,floor:'spruce_planks',door:'dark_oak',lamp:'shroomlight',alt:s.metal==='waxed_cut_copper'?'waxed_oxidized_cut_copper':'waxed_cut_copper',...s,roof:s.trim||'waxed_cut_copper'})));
 /* ---------- 3. The town and its generator ----------
    town.lats   grids of rooms; each has a size (0 small, 1 medium, 2 large) and an origin in blocks
    town.cells  "grid:x,y,z" -> style number
@@ -167,7 +182,8 @@ const DX=WS+2*P, DZ=DX, DY=YB+TOP+32, VOL=DX*DY*DZ;
 const ix=(x,y,z)=>x+P+DX*(z+P+DZ*(y+YB)), inb=(x,y,z)=>x>=-P&&z>=-P&&x<DX-P&&z<DZ-P&&y>=-YB&&y<DY-YB;
 const LEAF=n=>B((n||'oak')+'_leaves',{persistent:'true'});
 let BUF=null, BUFT=[];
-const THEMED=new Set('pool sunbed streetlight car sculpture hedge torii toro koi zen bamboo bonsai palm cactus tent oasis rug obelisk umbrella lighthouse icecream surf neonsign hologram vending hovercar noodles pylon'.split(' '));
+const THEMED=new Set('pool sunbed streetlight car sculpture hedge torii toro koi zen bamboo bonsai palm cactus tent oasis rug obelisk umbrella lighthouse icecream surf neonsign hologram vending hovercar noodles pylon runestone firepit dryrack snowman sled longship gears boiler steamlamp pipes engine barn chapel greenhouse teahouse pyramid ferris reactor stave factory airdock clockpost crane tesla clockhall'.split(' '));
+const NORTH=new Set('runestone firepit dryrack snowman sled longship gears boiler steamlamp pipes engine barn chapel greenhouse teahouse pyramid ferris reactor stave factory airdock clockpost crane tesla clockhall'.split(' '));
 const parseKey=k=>{const i=k.indexOf(':'),a=k.slice(i+1).split(',');return[k.slice(0,i),+a[0],+a[1],+a[2]]};
 const boxOf=(L,x,y,z)=>{const {S,H}=SIZES[L.s];return{X:L.ox+x*S,Y:L.oy+y*H,Z:L.oz+z*S,S,H}};
 
@@ -420,7 +436,7 @@ function generate(town,opt){
     for(const[x0,z0,x1,z1]of rects){
       const X0=L.ox+x0*S,X1=L.ox+x1*S+S-1,Z0=L.oz+z0*S,Z1=L.oz+z1*S+S-1,W=x1-x0,D=z1-z0, one=!W&&!D;
       let under=0;if(one)for(;;under++){const v=C(l,x0,y-1-under,z0);if(v>0)continue;if(v===-1)under+=2;break}
-      const spire=one&&under>=2, alongZ=W<D||(W===D&&R(x0,y,z0,6)<.5);
+      const spire=one&&under>=2, steep=m.steep&&!spire&&Math.min(W,D)===0, alongZ=W<D||(W===D&&R(x0,y,z0,6)<.5);
       for(let bx=X0-1;bx<=X1+1;bx++)for(let bz=Z0-1;bz<=Z1+1;bz++){
         const inside=bx>=X0&&bx<=X1&&bz>=Z0&&bz<=Z1, cx=fx(bx), cz=fz(bz);
         if(!inside&&!mask(cx,cz)&&!free(bx,bz,T))continue;
@@ -428,21 +444,23 @@ function generate(town,opt){
         if(spire){t=Math.min(a,r,u,w);f=t===u?2:t===w?0:t===a?1:3;h=t*2;if(a===r&&u===w)f=-1}
         else if(alongZ){t=Math.min(a,r);f=a===r?-1:a<r?1:3;h=t;rake=u<0||w<0}
         else{t=Math.min(u,w);f=u===w?-1:u<w?2:0;h=t;rake=a<0||r<0}
+        if(steep&&h>0)h*=2; const crest=spire?M*2:steep?M*2:Math.floor((Math.min(W,D)+1)*S/2), out=!rake?0:alongZ?(u<0?0:2):a<0?3:1;
         const key=bx+','+bz, to=inside?hm:eaves, old=to.get(key);
-        if(!old||h>old.h||(h===old.h&&old.rake&&!rake)){const e=tset.get(Math.min(Math.max(cx,x0),x1)+','+Math.min(Math.max(cz,z0),z1));to.set(key,{bx,bz,h,f,rake,spire,inside,o:e.o})}
+        if(!old||h>old.h||(h===old.h&&old.rake&&!rake)){const e=tset.get(Math.min(Math.max(cx,x0),x1)+','+Math.min(Math.max(cz,z0),z1));to.set(key,{bx,bz,h,f,rake,spire,steep,crest,out,inside,o:e.o})}
       }
     }
     const H0=(x,z)=>{const k=x+','+z,a=hm.get(k),b=eaves.get(k);return a&&b?(b.h>a.h?b:a):a||b}, H1=(x,z)=>hm.get(x+','+z);
     for(const[k,e]of eaves)if(hm.has(k)&&e.h<=hm.get(k).h+1)eaves.delete(k);
     for(const e of[...hm.values(),...eaves.values()]){
-      const {bx,bz,h,f,o}=e, put=(r,id)=>{if(!cellAt(bx,T+r,bz)&&(!get(bx,T+r,bz)||e.inside))set(bx,T+r,bz,id,o)}, mat=e.rake?m.trim:m.roof;
+      const {bx,bz,h,f,o}=e, put=(r,id)=>{if(!cellAt(bx,T+r,bz)&&(!get(bx,T+r,bz)||e.inside))set(bx,T+r,bz,id,o)}, white=m.snow&&!e.rake&&(h>=e.crest*.5+rnd(bx,T,bz,196)*e.crest*.35||h<0&&rnd(bx,T,bz,197)<.45), mat=e.rake?m.trim:white?'smooth_quartz':m.roof;
       if(e.spire){
         if(f<0){put(h,B(FULL[mat]));put(h+1,B(FULL[mat]));put(h+2,B('dark_oak_fence'));put(h+3,B('dark_oak_fence'))}
         else{put(h,h<0?stairs(mat,f):B(FULL[mat]));if(h>=0)put(h+1,stairs(worn(mat,bx,T+h,bz),f))}
         continue;
       }
-      const wm=e.rake?mat:worn(mat,bx,T+h,bz);put(h,f<0?(e.rake?B(FULL[mat]):slab(wm)):stairs(wm,f));
-      if(f<0&&e.rake&&!e.inside){if(!cellAt(bx,T+h+1,bz))put(h+1,B(mat==='stone_brick'?'cobblestone_wall':'dark_oak_fence'));if(h>1&&rnd(bx,T,bz,24)<.5)put(h-1,B('lantern',{hanging:'true'}))}
+      const wm=e.rake||white?mat:worn(mat,bx,T+h,bz);if(e.steep&&h>=0){put(h,B(white?'snow_block':FULL[mat]));put(h+1,f<0?slab(wm):stairs(wm,f))}else put(h,f<0?(e.rake?B(FULL[mat]):slab(wm)):stairs(wm,f));
+      if(f<0&&e.rake&&!e.inside&&e.steep&&m.t===6){const[ox,oz]=DV[e.out],top=T+h+1;if(!cellAt(bx,top,bz)&&!cellAt(bx+ox,top,bz+oz)){set(bx,top,bz,B(FULL[mat]),o);add(bx+ox,top,bz+oz,stairs(mat,opp(e.out),'top'),o);add(bx+ox,top+1,bz+oz,B('dark_oak_fence'),o)}if(h>2)put(h-1,B('lantern',{hanging:'true'}))}
+      else if(f<0&&e.rake&&!e.inside){if(!cellAt(bx,T+h+1,bz))put(h+1,B(mat==='stone_brick'?'cobblestone_wall':'dark_oak_fence'));if(h>1&&rnd(bx,T,bz,24)<.5)put(h-1,B('lantern',{hanging:'true'}))}
       if(!e.inside)continue;
       const cx=fx(bx),cz=fz(bz),i=bx-L.ox-cx*S,k=bz-L.oz-cz*S; let lowest=h;
       if((i===0&&!mask(cx-1,cz))||(i===S-1&&!mask(cx+1,cz))||(k===0&&!mask(cx,cz-1))||(k===S-1&&!mask(cx,cz+1)))lowest=-1;
@@ -516,8 +534,8 @@ function generate(town,opt){
   function pathAt(x,z){const t=town.paths.get(x+','+z);return t&&t!==4}
   const pathAt0=(x,z)=>{const t=town.paths.get(x+','+z);return t&&t!==4};
   for(const[k,t0]of town.paths){
-    const t=t0%100;if(t===4)continue;skin(Math.floor(t0/100));const[x,z]=num(k),h=ht(x,z); if(!inWorld(x,z)||cellAt(x,h,z)||cellAt(x,h-1,z))continue; const r=rnd(x,5,z,30);
-    set(x,h-1,z,B(t===1?(r<.7?'gravel':r<.9?'coarse_dirt':'andesite'):t===2?(r<.6?'cobblestone':r<.75?'andesite':r<.9?'stone_bricks':'mossy_cobblestone'):t===8?(r<.93?'sand':'gravel'):t===9?((x+z)%2?(r<.85?'stone_bricks':'cracked_stone_bricks'):(r<.6?'andesite':'stone')):t===10?((x+z*3)%7===0?'dark_oak_planks':'spruce_planks'):r<.72?'coarse_dirt':r<.9?'gravel':'grass_block'),GR);
+    const t=t0%100;if(t===4)continue;const snowy=t===3&&t0>=600&&t0<700;skin(Math.floor(t0/100));const[x,z]=num(k),h=ht(x,z); if(!inWorld(x,z)||cellAt(x,h,z)||cellAt(x,h-1,z))continue; const r=rnd(x,5,z,30);
+    set(x,h-1,z,B(snowy?'snow_block':t===1?(r<.7?'gravel':r<.9?'coarse_dirt':'andesite'):t===2?(r<.6?'cobblestone':r<.75?'andesite':r<.9?'stone_bricks':'mossy_cobblestone'):t===8?(r<.93?'sand':'gravel'):t===9?((x+z)%2?(r<.85?'stone_bricks':'cracked_stone_bricks'):(r<.6?'andesite':'stone')):t===10?((x+z*3)%7===0?'dark_oak_planks':'spruce_planks'):r<.72?'coarse_dirt':r<.9?'gravel':'grass_block'),GR);
     for(let d=0;d<4;d++)if(pathAt(x+DV[d][0],z+DV[d][1])&&ht(x+DV[d][0],z+DV[d][1])===h+1){add(x,h,z,stairs(t===2?'cobblestone':t===1||t===9?'stone_brick':'spruce',d),GR);break} // paths climb slopes as steps
   }
   skin(0);
@@ -1001,7 +1019,7 @@ function generate(town,opt){
   }
   // ---- buildings of the other themes
   function mixAt(t,x,y,z){const r=rnd(x,y,z,9);return B(t.find(m=>r<=m[0])[1])}
-  function neon(c){return B(c+'_stained_glass')}
+  function neon(c){return B(c==='white'?'sea_lantern':c+'_concrete')}
   function beam(m,ax='y'){return/_(log|stem)$/.test(m.frame)?log(m.frame,ax):B(m.frame)}
   function doorSteps(q,d,M,sm,fill){const Y=q.Y,f=opp(d);for(let k=0;k<9;k++){const[bx,bz]=at(q,d,M,1+k);if(Y-k<standAt(bx,bz))break;for(const a of k||Y>standAt(...at(q,d,M,1))?[M-1,M,M+1]:[M]){const[cx,cz]=at(q,d,a,1+k);if(Y-k<standAt(cx,cz))continue;add(cx,Y-k,cz,stairs(sm,f),q.o);for(let by=Y-k-1;by>=standAt(cx,cz);by--)add(cx,by,cz,mixAt(fill,cx,by,cz),q.o)}}}
   function themeShell(q){
@@ -1013,6 +1031,7 @@ function generate(town,opt){
       for(let r=0;r<H;r++){let id;
         if(T==='modern')id=B(m.wall);
         else if(T==='japanese')id=g&&r===0?mixAt(SB,px,Y,pz):post?beam(m):r===0||r===H-1?beam(m,ax):B(m.wall);
+        else if(T==='steam')id=r===0||r===H-1?B(m.metal):g&&r===1?B('polished_andesite'):log(m.frame);
         else if(T==='desert')id=r===H-1?B(m.band):mixAt(m.mix,px,Y+r,pz);
         else id=post&&!a&&!b&&(i+x+z)%2===0&&r>0&&r<H-1?neon(m.neon):B(r===0?m.frame:m.wall);
         set(px,Y+r,pz,id,o)}
@@ -1021,6 +1040,7 @@ function generate(town,opt){
   function themeSide(q,d,e){
     const {m,x,y,z,Y,S,H,o,g,sd}=q,{M,n,door,openAir,balcony,bury,shore,base,f,ax,deck,shop,onDeck,roofed,end}=e,T=m.look,R=(a,b,c,k)=>rnd(a+sd,b,c,k),v=R(x,y*7+d,z,1),v2=R(x,y*3+d,z,2);
     const out=(a,r,id,k=1)=>{const[bx,bz]=at(q,d,a,k);add(bx,Y+r,bz,id,o)}, top=H-2, live=openAir&&!door&&!balcony, isDoor=door||balcony;
+    const along=a=>{const[x0,z0]=at(q,d,a,0),[x1,z1]=at(q,d,a<M?a-1:a+1,0);return DV.findIndex(([u,w])=>u===x1-x0&&w===z1-z0)}; // direction along the wall, away from its middle
     const pane=T==='modern'?B(m.glazed?'light_blue_stained_glass':'glass_pane'):0;
     const block=(a,r,bx,by,bz)=>{
       if(isDoor&&a===M&&(r===1||r===2))return B(m.door+'_door',{facing:DIRN[f],half:r===1?'lower':'upper',hinge:'left',open:'false'});
@@ -1039,10 +1059,19 @@ function generate(town,opt){
         if(v<.45&&S>5&&Math.abs(a-M)<2&&r>=2&&r<=Math.max(3,top))return a===M?(r===Math.max(3,top)?slab(m.trim,'top'):B('acacia_fence')):r===Math.max(3,top)?stairs(m.trim,(a<M)===(d===0||d===2)?3:1,'top'):B('acacia_fence');
         if(v<.8&&(S>5?a===2||a===S-3:a===M)&&r>=2&&r<=Math.min(3,top))return B('acacia_fence'); return w;
       }
+      if(T==='steam'){
+        const off=Math.abs(a-M),w=S>5?2:1,rib=S>7&&(a===1||a===S-2); if(r===H-1)return B(a%3===1?m.alt:m.metal); if(r===0)return B(g?'polished_andesite':m.metal);
+        if(isDoor)return off===1?(r>2?stairs(m.trim,along(a),'top'):B('glass_pane')):off===2&&S>7?B(m.metal):rib?log(m.frame):B(m.wall); if(!live||bury>r)return a%3===0?log(m.frame):B(m.wall);
+        if(v<.32)return off<w&&r<=top?(r===top&&off===1?stairs(m.trim,along(a),'top'):B('glass_pane')):off===w?B(r===2?m.alt:m.metal):B(m.wall); // a tall arched window
+        if(v<.5)return r>=2&&r<=top?((a-M)&1&&S>5?log(m.frame):B('glass_pane')):B(r===1?'polished_andesite':m.metal); // a row of workshop windows
+        if(v<.66){const d=Math.max(off,Math.abs(r-2));return S>5&&H>4?(off+Math.abs(r-2)<2?B('glass_pane'):d<=1?stairs(m.trim,along(a),r>2?'top':'bottom'):rib?log(m.frame):B(m.wall)):off===0?B(r===2?'glass_pane':m.metal):B(m.wall)} // a porthole
+        if(v<.8)return r>=2&&r<=top&&(S>5?a===2||a===S-3:a===M)?B('glass_pane'):r===1&&S>5?log(m.frame,ax):B(m.wall);
+        return rib?log(m.frame):S>5&&off===2?B('polished_andesite'):B(m.wall);
+      }
       // cyberpunk
       if(r===0)return B((y&1)&&openAir?m.frame:m.frame); if(isDoor)return Math.abs(a-M)===1?B(r>0&&r<=top?m.neon2+'_stained_glass_pane':m.frame):B(m.wall); if(!live||bury>r)return B(a%3===0?m.panel:m.wall);
       // one tint per window, set in a dark frame, with light tubes only as an accent
-      const tint=[m.neon,m.neon2,'light_blue','gray','black'][Math.floor(R(x,y*11+d,z,120)*5)],gl=B(tint+'_stained_glass_pane'),tube=B(m.neon+'_stained_glass'),w=S>5?2:1,off=Math.abs(a-M);
+      const tint=[m.neon,m.neon2,'light_blue','gray','black'][Math.floor(R(x,y*11+d,z,120)*5)],gl=B(tint+'_stained_glass_pane'),tube=neon(m.neon),w=S>5?2:1,off=Math.abs(a-M);
       if(v<.36)return r>=2&&r<=top?(S>7&&off===2?B(m.frame):gl):B(r===1?m.panel:m.frame); // a ribbon along the whole wall
       if(v<.62)return off<w&&r>=1&&r<=top?(S>5||r>1?gl:B(m.panel)):off===w&&S>5?B(m.frame):B(r===H-1?m.frame:m.wall); // a tall bay
       if(v<.84)return r===top&&S>4?(off<=w?tube:B(m.frame)):r>=2&&r<top&&off<w?gl:B(off===w?m.frame:m.panel); // a window under a light tube
@@ -1075,6 +1104,23 @@ function generate(town,opt){
       if(door&&!roofed){const c=['orange_wool','cyan_wool','red_wool','yellow_wool'][Math.floor(v2*4)];for(const a of[M-1,M,M+1])out(a,3,B(a===M?'white_wool':c));out(M+1,2,B('lantern',{hanging:'true'}))}
       if(!g&&live&&!q.up===false&&v>.8&&S>5)for(const a of[M-1,M,M+1]){out(a,0,slab('acacia','top'));for(const r of[1,2])out(a,r,B(r===1?'acacia_trapdoor':'acacia_fence',r===1?{facing:DIRN[d],half:'bottom',open:'true'}:{}));out(a,3,slab('acacia'))}
       if(g&&!door&&low!==null&&low<=0&&v2<.4){out(1,low,B('barrel',{facing:'up',open:'false'}));out(2,low,B('potted_cactus'))}
+    }else if(T==='steam'){
+      const rod=B('lightning_rod',{facing:'up'}),lie=B('lightning_rod',{facing:d&1?'south':'east'}),btn=B('stone_button',{face:'wall',facing:DIRN[d],powered:'false'}),bottom=g?Math.min(0,low??0):0;
+      if(!g&&!balcony)for(let a=rng[0];a<rng[1];a++)out(a,0,slab(m.trim,'bottom'));
+      for(let a=1;a<S-1;a+=2)if(!(door||balcony)||Math.abs(a-M)>1)out(a,H-1,stairs(m.trim,f,'top')); // brackets under the cornice
+      if(door&&!roofed){for(const a of[M-1,M,M+1])out(a,3,stairs(m.trim,f));for(const a of[M-1,M+1])out(a,2,B('lantern',{hanging:'true'}));if(H>4)out(M,4,B('gold_block'))}
+      if(balcony)for(const a of[M-2,M+2])out(a,2,B('lantern',{hanging:'false'}),2);
+      if(live&&v>=.8&&H>4){ // a blank wall gets machinery
+        if(v2<.3&&S>5){gearAt((a,b,id)=>out(M+a,2+b,id),1,B(m.metal),B('iron_block'));out(M+2,H-2,B(m.alt));out(M-2,1,B(m.alt))}
+        else if(v2<.55){for(let a=-1;a<2;a++)for(const r of[1,2,3])out(M+a,r,B(a||r!==2?(a&&r!==2?m.metal:m.alt):'white_concrete'));out(M,2,btn,2);out(M,4,rod);out(M,0,rod)} // a pressure gauge
+        else if(v2<.8&&S>5){for(let a=-1;a<2;a++){out(M+a,2,B(a?m.metal:m.alt));out(M+a,3,B(a?m.alt:m.metal))}for(const a of[-1,1]){out(M+a,1,stairs(m.trim,f,'top'));for(let r=4;r<H;r++)out(M+a,r,rod)}out(M,1,B('campfire',{facing:DIRN[d],lit:'true',signal_fire:'false'}))} // a boiler on the wall
+        else for(let a=-1;a<2;a++)for(const r of[2,3])out(M+a,r,B('iron_trapdoor',{facing:DIRN[d],half:r===2?'bottom':'top',open:'true'})); // a vent
+      }else if(live&&v2<.55){ // pipes with valves, and a run across the top
+        const a=v<.5?S-2:1,s=a===1?1:-1;for(let r=bottom;r<H-1;r++)out(a,r,r===2||r===H-2?B(m.alt):rod);if(v2<.3&&S>5&&H>5){for(let k=1;k<S-3;k++)out(a+s*k,H-2,lie);out(a+s*(S-3),H-2,B(m.alt))}out(a,2,btn,2);
+      }else if(live&&!g&&q.up===0&&v2>.72){ // a hoist under the roof
+        for(const k of[1,2])out(M,H-1,B('stripped_spruce_log',{axis:ax==='x'?'z':'x'}),k);for(let r=2;r<H-1;r++)out(M,r,B('iron_bars'),2);out(M,1,B('barrel',{facing:'up',open:'false'}),2);
+      }
+      if(g&&!door&&low!==null&&low<=0&&v2>.55){out(1,low,B('barrel',{facing:'up',open:'false'}));out(2,low,B(m.metal));out(2,low+1,rod);if(S>7){out(3,low,B(m.alt));out(S-2,low,B('barrel',{facing:DIRN[d],open:'false'}))}}
     }else{
       if(!g&&!balcony)for(let a=rng[0];a<rng[1];a++)out(a,0,(y&1)?slab(m.trim,'bottom'):v2<.5?slab(m.trim,'top'):0);
       if(door&&!roofed)for(const a of[M-1,M,M+1])out(a,3,a===M?neon(m.neon2):neon(m.neon));
@@ -1088,13 +1134,14 @@ function generate(town,opt){
     const m=flats[0].m,L=m.look,S=flats[0].S,M=S>>1, mine=(x,z)=>{const o=cellAt(x,T-1,z);return o&&ents[o].c===flats[0].c&&ents[o].flat&&ents[o].Y+ents[o].H===T};
     for(const q of flats){
       const o=q.o,R=k=>rnd(q.X,T,q.Z,k),put=(i,r,k,id)=>{const x=q.X+i,z=q.Z+k;if(!cellAt(x,T+r,z)&&(r===0||kindAt(x,T+r,z)==='air'))set(x,T+r,z,id,o)}, lad=(i,k)=>kindAt(q.X+i,T,q.Z+k)==='ladder';
-      for(let i=0;i<S;i++)for(let k=0;k<S;k++)if(!lad(i,k))put(i,0,k,B(L==='desert'||L==='japanese'?m.floor:L==='modern'?m.top:(i+k)%4===0?m.panel:m.frame));
+      for(let i=0;i<S;i++)for(let k=0;k<S;k++)if(!lad(i,k))put(i,0,k,B(L==='desert'||L==='japanese'?m.floor:L==='modern'?m.top:L==='steam'?'dark_oak_planks':(i+k)%4===0?m.panel:m.frame));
       const edge=(i,k)=>DV.some(([a,b])=>!mine(q.X+i+a,q.Z+k+b)&&!cellAt(q.X+i+a,T,q.Z+k+b)), cor=(i,k)=>DV.filter(([a,b])=>!mine(q.X+i+a,q.Z+k+b)).length>1;
       const glassRail=R(130)<.55;
       for(let i=0;i<S;i++)for(let k=0;k<S;k++)if(edge(i,k)){
         if(L==='japanese')put(i,1,k,B(m.trim+'_fence'));
         else if(L==='modern')put(i,1,k,glassRail?B('glass_pane'):slab(m.trim));
         else if(L==='desert'){put(i,1,k,B(m.wall));if(cor(i,k)){put(i,2,k,B(m.wall));put(i,3,k,slab(m.trim))}else if((q.X+i+q.Z+k)&1)put(i,2,k,slab(m.trim))}
+        else if(L==='steam'){const d=DV.findIndex(([a,b])=>!mine(q.X+i+a,q.Z+k+b));put(i,1,k,d<0?B(m.metal):stairs(m.trim,opp(d)));if(cor(i,k)){put(i,1,k,B(m.metal));put(i,2,k,B('lightning_rod',{facing:'up'}))}else put(i,2,k,B('iron_bars'))} // a low mansard edge
         else{put(i,1,k,cor(i,k)?B(m.wall):B('iron_bars'));if(cor(i,k))put(i,2,k,neon(m.neon))}
       }
       if(q.up!==0||L==='japanese')continue; const p=R(131), lone=[0,1,2,3].every(d=>!nb(q,d)), clear=(a,b)=>!lad(a,b)&&kindAt(q.X+a,T+1,q.Z+b)==='air';
@@ -1108,6 +1155,16 @@ function generate(town,opt){
         if(p<.32&&S>5){for(const i of[M-1,M+1])for(const k of[M-1,M+1])for(const r of[1,2])put(i,r,k,B('acacia_fence'));for(let i=M-1;i<=M+1;i++)for(let k=M-1;k<=M+1;k++)put(i,3,k,B(i&1?'orange_wool':'white_wool'));put(M,1,M,B('red_carpet'))}
         else if(p<.6){put(M,1,M,B('barrel',{facing:'up',open:'false'}));put(M,2,M,B('potted_cactus'));put(M+1,1,M,B('hay_block',{axis:'y'}))}
         else if(p<.75)for(let i=M-1;i<=M+1;i++)put(i,1,M,B('orange_carpet'));
+      }else if(L==='steam'){
+        const smoke=B('campfire',{facing:'north',lit:'true',signal_fire:lone?'true':'false'}),stack=(i,k,h)=>{for(let r=1;r<=h;r++)put(i,r,k,B(r===h||r===2?m.metal:'bricks'));put(i,h+1,k,smoke)}, all=(a,b,c,d)=>{for(let i=a;i<=c;i++)for(let k=b;k<=d;k++)if(!clear(i,k))return false;return true};
+        if(p<.3){const h=(lone?5:3)+(S>5?1:0),a=M+(lad(M,M)?1:0);stack(a,M,h);if(S>5){stack(a,M+2<S-1?M+2:M+1,h-2);for(let k=M+1;k<M+2;k++)put(a,2,k,B('lightning_rod',{facing:'south'}))}}
+        else if(p<.5&&S>5&&all(M-2,M-2,M+2,M+2)){ // a glass dome on copper ribs
+          for(let i=-2;i<3;i++)for(let k=-2;k<3;k++){const d=Math.hypot(i,k);if(d>2.4)continue;const e=Math.max(Math.abs(i),Math.abs(k)),h=e===2?1:e===1?2:3;for(let r=h;r>=(e===2?1:h);r--)put(M+i,r,M+k,!i||!k?B(m.metal):B('yellow_stained_glass'));if(e===2)put(M+i,2,M+k,!i||!k?stairs(m.trim,Math.abs(i)>Math.abs(k)?(i>0?3:1):k>0?0:2):0)}
+          for(const i of[-1,1])for(const k of[-1,1])put(M+i,1,M+k,B('yellow_stained_glass'));put(M,4,M,B('lightning_rod',{facing:'up'}))}
+        else if(p<.66&&S>5&&all(M-1,M-1,M+1,M+1)){for(const i of[M-1,M+1])for(const k of[M-1,M+1])for(const r of[1,2])put(i,r,k,B('iron_bars'));for(let i=M-1;i<=M+1;i++)for(let k=M-1;k<=M+1;k++){for(const r of[3,4,5])put(i,r,k,B(r===4?m.alt:'spruce_planks'));put(i,6,k,slab(m.trim))}put(M,2,M,B('lightning_rod',{facing:'up'}));put(M,1,M,B('lightning_rod',{facing:'up'}))} // water tank
+        else if(p<.8){put(M,1,M,B('polished_andesite'));put(M,2,M,B('iron_bars'));put(M,3,M,B(m.metal));for(const[a,b,e]of[[1,0,0],[-1,0,0],[0,1,1],[0,-1,1]])for(const w of[1,2])if(S>5||w<2)put(M+a*w,3,M+b*w,slab(e?'dark_oak':m.trim,'top'));put(M,4,M,B('lightning_rod',{facing:'up'}))} // a wind rotor
+        else if(p<.9&&S>5){put(M,1,M,B('polished_andesite'));put(M,2,M,B(m.metal));for(let e=0;e<3;e++)put(M+e,3+(e>>1),M,B(e===2?m.alt:m.metal));put(M+3,4,M,B('light_blue_concrete'));put(M-1,2,M,B('lantern',{hanging:'false'}));put(M-1,1,M,stairs('dark_oak',3))} // a telescope
+        else{put(M,1,M,B(m.metal));put(M+1,1,M,B(m.alt));put(M-1,1,M,B(m.alt));put(M,2,M,B('lightning_rod',{facing:'up'}));put(M+1,2,M,smoke)}
       }else{
         const h=lone?S+3:3;
         if(p<.35){for(let r=1;r<=h;r++)put(M,r,M,r>h-2?B('lightning_rod',{facing:'up'}):B('iron_bars'));for(const[a,b]of DV)put(M+a,h-2,M+b,B('iron_bars'));put(M,h+1,M,neon('red'))}
@@ -1147,6 +1204,7 @@ function generate(town,opt){
     for(const q of tops){const M=S>>1,e=hm.get((q.X+M)+','+(q.Z+M));if(e&&e.flat&&[0,1,2,3].every(d=>!nb(q,d))){for(const r of[1,2])set(q.X+M,T+e.t+r,q.Z+M,r===1?B('gold_block'):B('lightning_rod',{facing:'up'}),q.o)}}
   }
   function themedDeco(k,h){
+    if(NORTH.has(k))return northDeco(k,h);
     const {p,F,AX,s,x,y,z,o,r}=h, FE=n=>B(n+'_fence'), lampBlock=h.th===5?B('pearlescent_froglight',{axis:'y'}):B('sea_lantern'), box=(a,b,c,d,e,f,id)=>{for(let i=a;i<=d;i++)for(let j=b;j<=e;j++)for(let q=c;q<=f;q++)p(i,j,q,typeof id==='function'?id(i,j,q):id)};
     switch(k){
       // modern
@@ -1176,7 +1234,7 @@ function generate(town,opt){
       case'surf':for(let n=0;n<=s+1;n++){const c=['red','yellow','light_blue','lime','orange'][n%5]+'_concrete';for(const q of[0,1,2])p(n,q,0,B(q===1?'white_concrete':c))}p(-1,0,0,FE('birch'));p(-1,1,0,FE('birch'));p(s+2,0,0,FE('birch'));p(s+2,1,0,FE('birch'));break;
       // cyberpunk
       case'neonsign':{const h2=[4,6,9][s],c=['magenta','cyan','lime','orange'][Math.floor(rnd(x,1,z,155)*4)];for(let q=0;q<h2+2;q++)p(0,q,0,B(q<1?'polished_blackstone_bricks':'iron_bars'));for(let q=2;q<h2+2;q++)for(let i=1;i<=1+(s>0);i++)p(i,q,0,(q+i)%3===0?B('black_concrete'):neon(q%2?c:'white'));break}
-      case'hologram':{const n=[1,2,3][s];for(let i=-n;i<=n;i++)for(let j=-n;j<=n;j++)if(Math.hypot(i,j)<=n+.3)p(i,0,j,B(Math.hypot(i,j)>n-.7?'black_concrete':'sea_lantern'));for(let q=2;q<=2+n*2;q++)for(let i=-n;i<=n;i++)for(let j=-n;j<=n;j++){const d=Math.hypot(i,j,q-2-n);if(d<=n+.2&&d>n-.8)p(i,q,j,neon((i+j+q)%2?'cyan':'light_blue'))}break}
+      case'hologram':{const n=[1,2,3][s];for(let i=-n;i<=n;i++)for(let j=-n;j<=n;j++)if(Math.hypot(i,j)<=n+.3)p(i,0,j,B(Math.hypot(i,j)>n-.7?'black_concrete':'sea_lantern'));for(let q=2;q<=2+n*2;q++)for(let i=-n;i<=n;i++)for(let j=-n;j<=n;j++){const d=Math.hypot(i,j,q-2-n);if(d<=n+.2&&d>n-.8)p(i,q,j,B(((i+j+q)%2?'cyan':'light_blue')+'_stained_glass'))}break}
       case'vending':for(let n=0;n<=s;n++){const c=['magenta','cyan','lime'][n%3];p(n,0,0,B(c+'_concrete'));p(n,1,0,neon(c));p(n,2,0,slab('polished_blackstone_brick'))}break;
       case'hovercar':{const c=['cyan','magenta','yellow'][Math.floor(rnd(x,1,z,156)*3)],L=2+(s>1);box(-L,2,0,L,2,2,B('gray_concrete'));box(-L+1,1,0,L-1,1,2,(i,j,q)=>q===1?0:neon(c));box(-L+1,3,0,L-1,3,2,(i)=>neon(i>0?'light_blue':'black'));p(L+1,2,1,neon('white'));p(-L-1,2,0,neon('red'));p(-L-1,2,2,neon('red'));break}
       case'noodles':{const w=1+s;box(-w,0,0,w,0,0,B('black_concrete'));box(-w,1,0,w,1,0,slab('deepslate_tile'));for(const i of[-w,w])for(let q=0;q<4;q++)p(i,q,-2,B('iron_bars'));box(-w,4,-2,w,4,1,(i)=>neon((i+9)%2?'red':'orange'));box(-w,0,-3,w,3,-3,B('purple_concrete'));for(let i=-w+1;i<w;i++)p(i,3,1,B('lantern',{hanging:'true'}));for(let i=-w;i<=w;i++)p(i,0,2,slab('polished_blackstone_brick'));p(0,5,1,neon('magenta'));break}
@@ -1257,6 +1315,7 @@ function generate(town,opt){
       // 1. a slim tower of five storeys or more
       if(q.up===0&&q.y>=4&&[0,1,2].every(k=>{const r=byKey.get(q.l+':'+q.x+','+(q.y-k)+','+q.z);return r&&lone(r)})){
         if(m.castle){for(const[a,b]of[[0,0],[S-1,0],[0,S-1],[S-1,S-1]]){set(X+a,T+1,Z+b,B('stone_bricks'),o);set(X+a,T+2,Z+b,B('campfire',{facing:'north',lit:'true',signal_fire:'true'}),o)}finds.add('Beacon tower')}
+        else if(m.t===6)northernLights(q,T);
         else if(!m.look){ // clock faces below an open belfry
           const c=byKey.get(q.l+':'+q.x+','+(q.y-1)+','+q.z),R=S>5?2:1,cy=c.Y+2;
           for(let d=0;d<4;d++){
@@ -1273,6 +1332,9 @@ function generate(town,opt){
         }else if(m.look==='desert'){
           for(let i=-1;i<=S;i++)for(let k=-1;k<=S;k++)if((i<0||k<0||i===S||k===S)){over(X+i,Y,Z+k,B(m.band),o);over(X+i,Y+1,Z+k,B('acacia_fence'),o);add(X+i,Y-1,Z+k,stairs(m.trim,k<0?2:k===S?0:i<0?1:3,'top'),o)}
           let y=T+S+4;while(y>T&&!get(X+M,y,Z+M))y--;for(const r of[1,2])set(X+M,y+r,Z+M,B(r===2?'gold_block':'acacia_fence'),o);finds.add('Minaret');
+        }else if(m.look==='steam'){
+          const c=byKey.get(q.l+':'+q.x+','+(q.y-1)+','+q.z),G2=S>5?2:1,cy=c.Y+2;for(let d=0;d<4;d++){for(let a=-G2-1;a<=G2+1;a++)for(let b=-G2-1;b<=G2+1;b++){const[x1,z1]=at(c,d,M+a,1);over(x1,cy+b,z1,0,o)}gearAt((a,b,id)=>{const[x1,z1]=at(c,d,M+a,1);over(x1,cy+b,z1,id,o)},G2,B(m.metal),B('gold_block'))}
+          for(let r=1;r<6;r++)for(const i of[1,S-2]){over(X+i,T+r,Z+1,B(r===5?m.metal:'bricks'),o)}for(const i of[1,S-2])over(X+i,T+6,Z+1,B('campfire',{facing:'north',lit:'true',signal_fire:'true'}),o);finds.add('Clockwork tower');
         }else{
           const R=M+2.4;for(let i=-3;i<S+3;i++)for(let k=-3;k<S+3;k++){const e=Math.hypot(i-M,k-M);if(e<=R+.5&&e>R-.6)for(const[y,c]of[[Y+2,m.neon],[Y-2,m.neon2]])add(X+i,y,Z+k,neon(c),o)}
           for(let r=1;r<14;r++)set(X+M,T+r,Z+M,r===1?B('sea_lantern'):neon(r%3?m.neon2:'white'),o);finds.add('Neon halo');
@@ -1294,7 +1356,7 @@ function generate(town,opt){
         for(let k=1;k<=S;k++){const[x,z]=at(q,d,M,k),h=rnd(x,y,z,171);
           if(t===3){for(const a of[-1,0,1]){const[p,r]=at(q,d,M+a,k);over(p,y+1,r,B(a?'white_wool':k&1?'orange_wool':'cyan_wool'),o)}}
           else if(t===5){over(x,y+1,z,B((k&1?m.neon:m.neon2)+'_stained_glass_pane'),o)}
-          else{over(x,y+1,z,B(t===1?'iron_bars':t===2?'spruce_fence':'dark_oak_fence'),o);if(t===2||t===1){if(k%2===0)over(x,y,z,B(t===1?'sea_lantern':'lantern',t===1?{}:{hanging:'true'}),o)}else if(k>1&&k<S&&h<.8)over(x,y,z,B(cols[Math.floor(h*7.4)%6]+'_stained_glass_pane'),o)}
+          else{over(x,y+1,z,B(t===1?'iron_bars':t===2?'spruce_fence':'dark_oak_fence'),o);if(t===2||t===1||t>5){if(k%2===0)over(x,y,z,B(t===1?'sea_lantern':'lantern',t===1?{}:{hanging:'true'}),o)}else if(k>1&&k<S&&h<.8)over(x,y,z,B(cols[Math.floor(h*7.4)%6]+'_stained_glass_pane'),o)}
         }
         finds.add(t===0||t===4?'Washing line':t===3?'Shaded lane':'Lights over the lane');
       }
@@ -1302,7 +1364,7 @@ function generate(town,opt){
       if(!q.g&&!C(q.l,q.x,q.y-1,q.z))for(const d of[0,1])if(nb(q,d,-1)&&nb(q,opp(d),-1)){
         let road=false;for(let a=0;a<S;a++)if(pathAt(X+a,Z+M)||pathAt(X+M,Z+a))road=true;if(!road)continue;
         add(X+M,Y-1,Z+M,B('lantern',{hanging:'true'}),o);
-        for(const s of[cw(d),ccw(d)])for(const a of[M-1,M,M+1]){const[x,z]=at(q,s,a,0);if(m.castle){for(const r of[1,2])add(x,Y-r,z,B('iron_bars'),o)}else if(a!==M){const[x1,z1]=at(q,s,a,1);add(x1,Y,z1,B(m.look==='cyber'?m.neon+'_stained_glass':'red_wool'),o);add(x1,Y-1,z1,B(m.look==='cyber'?m.neon2+'_stained_glass_pane':'red_wool'),o)}}
+        for(const s of[cw(d),ccw(d)])for(const a of[M-1,M,M+1]){const[x,z]=at(q,s,a,0);if(m.castle){for(const r of[1,2])add(x,Y-r,z,B('iron_bars'),o)}else if(a!==M){const[x1,z1]=at(q,s,a,1);add(x1,Y,z1,m.look==='cyber'?neon(m.neon):B('red_wool'),o);add(x1,Y-1,z1,B(m.look==='cyber'?m.neon2+'_stained_glass_pane':'red_wool'),o)}}
         finds.add('Gateway');
       }
     }
@@ -1380,6 +1442,8 @@ function generate(town,opt){
       for(let i=-3;i<=3;i++)for(let k=-1;k<2;k++){put(x+i,y,z+k,Math.abs(k)?g:l);if(Math.abs(i)<3)put(x+i,y+1,z+k,g)}for(let i=0;i<6;i++)put(x-4-i,y+(i>3?1:0),z,g);
       for(let i=0;i<4;i++){put(x+3+(i>>1),y+1+i,z,g);if(i)put(x+2+(i>>1),y+2+i,z,B('orange_concrete'))}for(let i=4;i<8;i++)for(let k=i<6?-1:0;k<=(i<6?1:0);k++){put(x+i,y+5,z+k,g);if(i<7)put(x+i,y+6,z+k,g)}for(const k of[-1,1])put(x+5,y+6,z+k,B('yellow_concrete'));put(x+8,y+5,z,B('orange_stained_glass'));put(x+9,y+5,z,B('yellow_stained_glass'));
       for(const s of[-1,1])for(let e=2;e<9;e++)for(let i=-2+(e>>2);i<=2-(e>>1)+1;i++)put(x+i,y+1+(e<6?e>>1:5-(e>>1)+1),z+s*e,i===2-(e>>1)+1?g:w);finds.add('A dragon');
+    }else if(t===6){longship((a,b,c,id)=>put(X+M+a,T+S+4+b,Z+S+7+c,id),8);finds.add('Flying longship')
+    }else if(t===7){airship((a,b,c,id)=>put(X+M+a,T+3+b,Z+S+7+c,id),4,12,(i,j)=>B(Math.abs(j)<1?'orange_wool':'brown_wool'),o);finds.add('Airship')
     }else if(t===0||t===4){ // hot-air balloon
       const x=X+S+7,z=Z+M,y=T+4,R=4,c=t===4?['yellow_wool','orange_wool']:['red_wool','white_wool'];
       for(let i=-R;i<=R;i++)for(let j=-R;j<=R;j++)for(let k=-R;k<=R;k++){const d=Math.hypot(i,j*.85,k);if(d<=R+.3&&d>R-.9&&j>-R)put(x+i,y+6+j,z+k,B(c[Math.floor((Math.atan2(k,i)+Math.PI)/(Math.PI/4))%2]))}
@@ -1393,7 +1457,7 @@ function generate(town,opt){
   }
   function glowReal(){ // coloured glass gives no light in the game, so invisible light blocks stand next to the neon
     const id=B('light',{level:'15'}),cells=[];
-    for(const i of touched){const n=REG[vox[i]].name;if(!n.endsWith('_stained_glass')&&!n.endsWith('_stained_glass_pane')||n[0]==='b'&&n[1]==='l'&&n[2]==='a')continue;const e=ents[own[i]],th=e?.m?e.m.t:e?.item?.th;if(th===5)cells.push(i)}
+    for(const i of touched){const n=REG[vox[i]].name;const tubeL=/^(purple|cyan|lime|orange|magenta|yellow|red|light_blue)_concrete$/.test(n);if(!tubeL&&!n.endsWith('_stained_glass')&&!n.endsWith('_stained_glass_pane')||n[0]==='b'&&n[1]==='l'&&n[2]==='a')continue;const e=ents[own[i]],th=e?.m?e.m.t:e?.item?.th;if(th===5||!tubeL&&th===6&&!n.startsWith('white'))cells.push(i)}
     const grid2=new Map(),gk=(x,y,z)=>(x>>2)+','+(y>>2)+','+(z>>2);
     for(const i of cells){const x=i%DX-P,z=Math.floor(i/DX)%DZ-P,y=Math.floor(i/(DX*DZ))-YB;let ok=false;
       for(let a=-1;a<2&&!ok;a++)for(let b=-1;b<2&&!ok;b++)for(let c=-1;c<2&&!ok;c++)for(const l of grid2.get(gk(x+a*4,y+b*4,z+c*4))||[])if(Math.abs(l[0]-x)+Math.abs(l[1]-y)+Math.abs(l[2]-z)<4){ok=true;break}
@@ -1401,7 +1465,7 @@ function generate(town,opt){
       if(!spots.length)continue;const s=spots[0],k=gk(...s);set(...s,id,own[i]);if(!grid2.has(k))grid2.set(k,[]);grid2.get(k).push(s)}
   }
   // ---- links between buildings: town gates, crossings, skywalks, corner balconies, cable cars, tunnels, arcades
-  function look(m){return{mat:m.castle?'stone_brick':FULL[m.trim]?m.trim:'stone_brick',full:B(FULL[m.castle?'stone_brick':m.trim]||'stone_bricks'),rail:m.castle?B('stone_bricks'):m.look==='modern'?B('glass_pane'):m.look==='cyber'?B(m.neon+'_stained_glass_pane'):m.look==='desert'?B('sandstone_wall'):B(m.t===4?'birch_fence':'dark_oak_fence'),lamp:B(m.lamp||'lantern',m.lamp?(m.lamp.endsWith('froglight')?{axis:'y'}:{}):{hanging:'true'}),glass:m.look==='cyber'?m.neon2:m.look==='modern'?'light_blue':'white'}}
+  function look(m){return{mat:m.castle?'stone_brick':FULL[m.trim]?m.trim:'stone_brick',full:B(FULL[m.castle?'stone_brick':m.trim]||'stone_bricks'),rail:m.castle?B('stone_bricks'):m.look==='modern'?B('glass_pane'):m.look==='cyber'?B(m.neon+'_stained_glass_pane'):m.look==='desert'?B('sandstone_wall'):m.look==='steam'?B('iron_bars'):B(m.t===4?'birch_fence':'dark_oak_fence'),lamp:B(m.lamp||'lantern',m.lamp?(m.lamp.endsWith('froglight')?{axis:'y'}:{}):{hanging:'true'}),glass:m.look==='cyber'?m.neon2:m.look==='modern'?'light_blue':'white'}}
   function alone(q){return[0,1,2,3].every(d=>!nb(q,d))}
   function claim(q,d){return!forced.has(q.o*4+d)}
   function planGates(){
@@ -1478,7 +1542,7 @@ function generate(town,opt){
     for(let k=1;k<=L;k++){const t=(k-1)/(L-1),[x,z]=at(q,d,M,k),y=Math.round(y0+(y1-y0)*t-Math.sin(Math.PI*t)*Math.min(5,L/9));if(cellAt(x,y,z)||cellAt(x,y-5,z)||y-6<ht(x,z))return;line.push([x,y,z])}
     const rope=B(m.t===1||m.t===5?'iron_bars':'dark_oak_fence');line.forEach(([x,y,z],i)=>{const p=line[i-1]?.[1]??y;for(let r=Math.min(y,p);r<=Math.max(y,p);r++)over(x,r,z,rope,o)});
     for(const[r,k]of[[q,d],[e,opp(d)]])for(const w of[-1,0,1]){const[x,z]=at(r,k,r.M+w,1);over(x,r.Y+r.H-1,z,full,r.o);if(w)over(x,r.Y+r.H-2,z,full,r.o)}
-    const[cx,cy,cz]=line[Math.floor(L*.38)],col=[0,'red','red','orange','yellow','black'][m.t]||'red';over(cx,cy-1,cz,B('iron_bars'),o);
+    const[cx,cy,cz]=line[Math.floor(L*.38)],col=[0,'red','red','orange','yellow','black','blue','orange'][m.t]||'red';over(cx,cy-1,cz,B('iron_bars'),o);
     for(let i=-1;i<2;i++)for(let k=-1;k<2;k++){over(cx+i,cy-2,cz+k,B((m.t===5?'black':col)+'_concrete'),o);over(cx+i,cy-5,cz+k,B((m.t===5?'gray':'white')+'_concrete'),o);for(const r of[3,4])over(cx+i,cy-r,cz+k,i&&k?B(m.t===5?'magenta_stained_glass':col+'_concrete'):i||k?B(m.t===5?'cyan_stained_glass_pane':'glass_pane'):0,o)}
     finds.add('Cable car');
   }
@@ -1526,7 +1590,9 @@ function generate(town,opt){
       {wood:'spruce',fence:'dark_oak_fence',rug:['green','lime','white'],bed:['white','red','pink'],top:'dark_oak_slab',box:'bamboo_planks',stone:'stone_bricks',plant:['potted_allium','potted_azure_bluet']},
       {wood:'acacia',fence:'acacia_fence',rug:['orange','red','cyan'],bed:['orange','cyan','yellow'],top:'acacia_slab',box:'barrel',stone:'smooth_sandstone',plant:['potted_cactus','potted_cactus']},
       {wood:'birch',fence:'birch_fence',rug:['light_blue','white','yellow'],bed:['light_blue','yellow','white'],top:'birch_slab',box:'barrel',stone:'bricks',plant:['potted_oxeye_daisy','potted_allium']},
-      {wood:'polished_blackstone_brick',fence:'iron_bars',rug:['purple','black','magenta'],bed:['black','purple','cyan'],top:'polished_blackstone_brick_slab',box:'gray_concrete',stone:'black_concrete',plant:['potted_cactus','potted_allium']}];
+      {wood:'polished_blackstone_brick',fence:'iron_bars',rug:['purple','black','magenta'],bed:['black','purple','cyan'],top:'polished_blackstone_brick_slab',box:'gray_concrete',stone:'black_concrete',plant:['potted_cactus','potted_allium']},
+      {wood:'spruce',fence:'spruce_fence',rug:['light_blue','white','gray'],bed:['light_blue','white','blue'],top:'dark_oak_slab',box:'barrel',stone:'cobblestone',plant:['potted_azure_bluet','potted_poppy']},
+      {wood:'dark_oak',fence:'iron_bars',rug:['brown','orange','red'],bed:['brown','orange','red'],top:'waxed_cut_copper_slab',box:'barrel',stone:'bricks',plant:['potted_cactus','potted_dandelion']}];
     const hoard=new Set(), house=new Map(), seat=new Set(); // one throne per castle, one colour scheme per building
     for(const g of groups){const a=g[0],ax=g.reduce((s,q)=>s+q.x,0)/g.length,az=g.reduce((s,q)=>s+q.z,0)/g.length,h=g.filter(q=>q.g&&q.m.castle&&[0,1,2,3].every(d=>nb(q,d)===q.c)).sort((u,v)=>Math.hypot(u.x-ax,u.z-az)-Math.hypot(v.x-ax,v.z-az))[0];if(h)seat.add(h);for(const q of g)house.set(q,rnd(a.X,a.Y,a.Z,189))}
     for(const q of rooms){
@@ -1540,7 +1606,7 @@ function generate(town,opt){
       const hall=[0,1,2,3].every(d=>nb(q,d)===c), vault=hall&&q.up===c&&!q.g&&!hoard.has(c);
       if(vault){hoard.add(c);finds.add('Treasure hoard')}
       const upper=!q.g, castle=!!m.castle, seed=Math.floor(rnd(X,Y,Z,180)*12);
-      const jobs=vault?['gold','gold','chest','gold']:seat.has(q)?['rack','chest','rack','chest']:hall&&q.g?['table',rnd(X,Y,Z,191)<.3?'hearth':'table','table',rnd(X,Y,Z,192)<.4?'shelf':'table']:castle?(q.g?['store','rack','table','hay']:['bed','chest','shelf','table']):!upper?(q.up===0||rnd(X,3,Z,181)<.75?(q.up===0?['bed','kitchen','table','shelf']:['kitchen','table','sofa','hearth']):['store','counter','shelf','table']):(t===1||t===5)&&q.y>1&&rnd(X,Y,Z,182)<.55?['desk','desk','shelf','sofa']:q.y>2&&rnd(X,Y,Z,183)<.4?['shelf','store','desk','chest']:['bed','shelf','bath','desk'];
+      const jobs=vault?['gold','gold','chest','gold']:seat.has(q)?['rack','chest','rack','chest']:hall&&q.g?['table',rnd(X,Y,Z,191)<.3?'hearth':'table','table',rnd(X,Y,Z,192)<.4?'shelf':'table']:t===7&&!castle&&q.g&&rnd(X,Y,Z,193)<.7?['machine','kitchen','store','table']:castle?(q.g?['store','rack','table','hay']:['bed','chest','shelf','table']):!upper?(q.up===0||rnd(X,3,Z,181)<.75?(q.up===0?['bed','kitchen','table','shelf']:['kitchen','table','sofa','hearth']):['store','counter','shelf','table']):t===7&&rnd(X,Y,Z,193)<.6?(q.g?['machine','table','store','kitchen']:['machine','desk','bed','shelf']):(t===1||t===5)&&q.y>1&&rnd(X,Y,Z,182)<.55?['desk','desk','shelf','sofa']:q.y>2&&rnd(X,Y,Z,183)<.4?['shelf','store','desk','chest']:['bed','shelf','bath','desk'];
       const order=[0,1,2,3];if(seed&1)order.reverse();let j=0,n=M-1;
       for(const cn of order){
         const hiX=cn===1||cn===2,hiZ=cn>1,dx=hiX?1:3,dz=hiZ?2:0,wx=nb(q,dx)!==c,wz=nb(q,dz)!==c;
@@ -1566,6 +1632,7 @@ function generate(town,opt){
         else if(job==='hay'){put(0,0,1,B('hay_block',{axis:'y'}));put(0,0,2,B('hay_block',{axis:'y'}));put(1,0,1,B('hay_block',{axis:'y'}))}
         else if(job==='rack'){for(let u=0;u<n;u++){put(u,0,1,u&1?B('crafting_table'):B('iron_block'));put(u,0,2,B('iron_bars'))}}
         else if(job==='chest'){put(0,0,1,B('chest',{facing:DIRN[front],type:'single'}));if(n>1){box(1,0);lamp(1,0,2)}}
+        else if(job==='machine'){put(0,0,1,B('furnace',{facing:DIRN[front],lit:'false'}));put(0,0,2,B(m.metal));for(let r=3;r<H-1;r++)put(0,0,r,B('lightning_rod',{facing:'up'}));put(1,0,1,B(m.alt));put(1,0,2,n>1?B('lightning_rod',{facing:'up'}):0);put(2,0,1,B(m.metal));lamp(2,0,2);if(n>1){put(0,1,1,B('crafting_table'));put(0,2,1,B('barrel',{facing:'up',open:'false'}))}}
         else if(job==='gold'){for(let u=0;u<n;u++)for(let v=0;v<n-u;v++)for(let r=1;r<=Math.max(1,n-u-v);r++)put(u,v,r,B('gold_block'))}
       }
       if(seat.has(q)){ // a throne in the middle of the great keep
@@ -1574,6 +1641,87 @@ function generate(town,opt){
       if(S>5&&!castle&&t!==1||seat.has(q)){const r1=S>7||hall?2:1,cl=castle?'red':scheme(pal.rug,0);for(let i=-r1;i<=r1;i++)for(let k=-r1;k<=r1;k++){const x=X+M+i,z=Z+M+k;if(inner(M+i,M+k)&&!get(x,Y+1,z)&&cube(get(x,Y,z)))set(x,Y+1,z,B((Math.max(Math.abs(i),Math.abs(k))===r1&&r1>1?scheme(pal.rug,1):cl)+'_carpet'),o)}}
       if(seat.has(q)){const x=X+M,z=Z+M;for(const[i,k,id]of[[0,0,stairs('quartz',0)],[-1,0,B('gold_block')],[1,0,B('gold_block')],[0,-1,B('red_wool')]])set(x+i,Y+1,z+k,id,o);set(x,Y+2,z-1,B('red_wool'),o);for(const i of[-1,1])set(x+i,Y+2,z,B('lantern',{hanging:'false'}),o)}
     }
+  }
+  // ---- Nordic and Steampunk pieces, and landmarks: whole buildings with one job
+  function gearAt(put,R,id,hub){ // a cog wheel, drawn through put(a,b,block)
+    for(let a=-R-1;a<=R+1;a++)for(let b=-R-1;b<=R+1;b++){const d=Math.hypot(a,b),ang=Math.round(Math.atan2(b,a)/(Math.PI/4)*2)/2,tooth=Number.isInteger(ang)&&d<=R+1.45&&d>R;if((d<=R+.3&&d>R-.55)||tooth||(R>1&&d<R&&(!a||!b)))put(a,b,id)}put(0,0,hub);
+  }
+  function airship(put,R,L,cloth,o){ // put(along, up, across, block); the keel hangs at height 0
+    const cy=R+3;for(let i=-L;i<=L;i++){const r=R*Math.sqrt(Math.max(0,1-(i/(L+.6))**2));for(let j=-R;j<=R;j++)for(let k=-R;k<=R;k++){const d=Math.hypot(j,k);if(d<=r+.3&&(d>r-1||Math.abs(i)>L-2))put(i,cy+j,k,i%4===0?B('waxed_cut_copper'):cloth(i,j,k))}}
+    const g=Math.max(2,L>>1);for(let i=-g;i<=g;i++)for(let k=-1;k<2;k++){put(i,0,k,B('dark_oak_planks'));if(Math.abs(k)===1||Math.abs(i)===g)put(i,1,k,B('dark_oak_fence'));if(Math.abs(k)===1&&Math.abs(i)===g-1){put(i,2,k,B('dark_oak_fence'));put(i,3,k,B('dark_oak_fence'))}}
+    put(-g+1,1,0,B('furnace',{facing:'east',lit:'false'}));put(g-1,1,0,B('lantern',{hanging:'false'}));
+    for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){put(-g-1,1+a,b,B('iron_bars'));put(-L-1,cy+a*2,b*2,B('waxed_cut_copper'));put(-L,cy+a*2,b*2,B('waxed_cut_copper'))}put(-g-1,1,0,B('gold_block'));
+  }
+  function longship(put,L){ // put(along, up, across, block)
+    for(let i=-L;i<=L;i++){const e=Math.abs(i),w=e>L-1?0:e>L-3?1:2,up=e>L-2?1:0;for(let k=-w;k<=w;k++){const side=Math.abs(k)===w;put(i,up,k,B('spruce_planks'));if(side)put(i,up+1,k,e<L-2&&i%2===0?B(['red_wool','yellow_wool','light_blue_wool'][((i>>1)%3+3)%3]):B('dark_oak_planks'));else if(e<L-2&&i%3===0)put(i,up+1,k,slab('spruce'))}}
+    for(const s of[-1,1]){for(let q=2;q<5;q++)put(s*(L+(q>2?1:0)),q,0,B('dark_oak_planks'));put(s*(L+2),4,0,s>0?B('carved_pumpkin',{facing:'east'}):slab('dark_oak'))}
+    const h=L+3;for(let q=1;q<=h;q++)put(0,q,0,log('spruce_log'));for(let k=-3;k<4;k++){put(0,h,k,log('spruce_log','z'));for(let q=4;q<h;q++)if(k)put(1,q,k,B((k+9)%2?'red_wool':'white_wool'));else put(1,q,k,B('red_wool'))}
+  }
+  function northDeco(k,h){
+    const {p,F,AX,s,x,y,z,o,r}=h, away=(a,b,c,id)=>{ // block pieces that carry a direction are drawn for r=0
+      const q=REG[id];if(r&&q.p.axis&&q.p.axis!=='y')id=B(q.name,{...q.p,axis:AX(q.p.axis)});if(r&&q.p.facing&&DIRN.includes(q.p.facing))id=B(q.name,{...q.p,facing:DIRN[F(DIRN.indexOf(q.p.facing))]});p(a,b,c,id)};
+    const box=(a,b,c,d,e,f,id)=>{for(let i=a;i<=d;i++)for(let j=b;j<=e;j++)for(let q=c;q<=f;q++){const v=typeof id==='function'?id(i,j,q):id;if(v!==null)away(i,j,q,v)}};
+    const door=(i,j,w,d)=>{for(const q of[0,1])away(i,q,j,B(w+'_door',{facing:DIRN[opp(d)],half:q?'upper':'lower',hinge:'left',open:'false'}))};
+    const base=(a,c,d,f,fl,st='cobblestone')=>{for(let i=a;i<=d;i++)for(let j=c;j<=f;j++){const[X,Z]=spot(x,z,r,i,j);if(cellAt(X,y-1,Z))continue;over(X,y-1,Z,B(fl),o);down(X,y-2,Z,()=>B(st),o)}};
+    // a hall with a pitched roof, its ridge running front to back
+    const hall=(w,c,f,ht0,m)=>{
+      base(-w,c,w,f,m.floor);box(-w,0,c,w,ht0+w+2,f,0);
+      for(let i=-w;i<=w;i++)for(let j=c;j<=f;j++){const cor=Math.abs(i)===w&&(j===c||j===f),edge=Math.abs(i)===w||j===c||j===f;if(!edge)continue;for(let q=0;q<ht0;q++)away(i,q,j,cor||(m.bay&&Math.abs(i)===w&&(j-c)%m.bay===0)?B(m.post,/_(log|stem)$/.test(m.post)?{axis:'y'}:{}):q===0?B(m.foot):B(m.wall));if(j===c||j===f)for(let q=ht0;q<ht0+w-Math.abs(i);q++)away(i,q,j,B(m.wall))}
+      for(let i=-w-1;i<=w+1;i++)for(let j=c-1;j<=f+1;j++){const q=ht0+w-Math.abs(i),rim=j<c||j>f;away(i,q,j,i?stairs(rim?m.trim:m.roof,i<0?1:3):B(FULL[rim?m.trim:m.roof]));if(!i)away(0,q+1,j,slab(m.roof))}
+    };
+    switch(k){
+      // Nordic
+      case'runestone':{const n=[2,3,5][s];for(let q=0;q<n;q++){p(0,q,0,B(q%2?'stone':'andesite'));if(s>1&&q<n-1)p(1,q,0,B('stone'))}p(0,n,0,slab('stone_brick'));if(s)for(const[a,b]of[[2,1],[-2,1],[-1,-2]])p(a,0,b,B('mossy_cobblestone'));p(0,0,1,LEAF('spruce'));break}
+      case'firepit':{const w=[1,2,3][s];for(let i=-w;i<=w;i++)for(let j=-w;j<=w;j++){const d=Math.hypot(i,j);if(d<=w+.3&&d>w-.7)p(i,0,j,w>1?((i+j)%3===0?0:stairs('spruce',F(Math.abs(i)>Math.abs(j)?(i>0?1:3):(j>0?2:0)))):slab('cobblestone'))}p(0,0,0,B('campfire',{facing:'north',lit:'true',signal_fire:s>1?'true':'false'}));break}
+      case'dryrack':{const w=1+s;for(const i of[-w,w])for(let q=0;q<3;q++)p(i,q,0,B('spruce_fence'));for(let i=-w;i<=w;i++){p(i,3,0,B('spruce_fence'));if(Math.abs(i)<w)p(i,2,0,B((i+9)%2?'orange_terracotta':'pink_terracotta'))}break}
+      case'snowman':{const n=s+1;for(let q=0;q<n;q++)p(0,q,0,B('snow_block'));if(s>1)for(const[a,b]of DV)p(a,0,b,B('snow_block'));p(0,n,0,B('carved_pumpkin',{facing:DIRN[F(2)]}));for(const i of[-1,1])p(i,Math.max(0,n-1),0,B('spruce_fence'));break}
+      case'sled':{const n=1+s;for(let i=-n;i<=n;i++)for(let j=0;j<2;j++){p(i,0,j,slab('spruce'));if(i<n&&s)p(i,1,j,(i+j)%2?B('barrel',{facing:'up',open:'false'}):B('white_wool'))}for(const j of[0,1])p(n+1,0,j,stairs('dark_oak',F(3)));break}
+      case'longship':longship((a,b,c,id)=>away(a,b,c,id),[5,7,10][s]);break;
+      // Steampunk
+      case'gears':{const R=[1,2,4][s];for(let i=-R;i<=R;i++)p(i,0,0,B('polished_andesite'));p(0,0,1,slab('polished_andesite'));p(0,0,-1,slab('polished_andesite'));gearAt((a,b,id)=>p(a,b+R+2,0,id),R,B('waxed_cut_copper'),B('gold_block'));for(const j of[-1,1])for(let q=0;q<=R+2;q++)p(0,q,j,q?B('iron_bars'):B('polished_andesite'));if(s)gearAt((a,b,id)=>p(a+R+3,b+2,0,id),1,B('waxed_oxidized_cut_copper'),B('iron_block'));break}
+      case'boiler':{const L=1+s,R=1;for(let i=-L;i<=L;i++)for(let j=-1;j<2;j++)for(let q=1;q<4;q++)if(Math.abs(j)+Math.abs(q-2)<2||Math.abs(i)<L)p(i,q,j,B(i%2?'waxed_cut_copper':'waxed_oxidized_cut_copper'));for(const i of[-L,L])for(const j of[-1,1])p(i,0,j,B('polished_andesite'));p(0,0,0,B('campfire',{facing:'north',lit:'true',signal_fire:'false'}));for(let q=4;q<6+s;q++)p(L-1,q,0,B('iron_bars'));p(-L-1,2,0,B('furnace',{facing:DIRN[F(3)],lit:'false'}));p(0,4,0,slab('waxed_cut_copper'));break}
+      case'steamlamp':{const n=[3,4,6][s];p(0,0,0,B('polished_andesite'));for(let q=1;q<n;q++)p(0,q,0,B('lightning_rod',{facing:'up'}));p(0,n,0,B('shroomlight'));p(0,n+1,0,slab('waxed_cut_copper'));if(s)for(const i of[-1,1]){p(i,n-1,0,B('iron_bars'));p(i,n-2,0,B('lantern',{hanging:'true'}))}break}
+      case'pipes':{const n=2+s*2;for(let i=-n;i<=n;i++){p(i,1,0,B(i%3?'waxed_cut_copper':'waxed_oxidized_cut_copper'));if(i%3===0)p(i,0,0,B('iron_bars'))}for(const i of[-n,n])p(i,0,0,B('waxed_cut_copper'));for(let q=2;q<4+s;q++)p(0,q,0,B('waxed_cut_copper'));p(0,4+s,0,B('iron_trapdoor',{facing:'north',half:'bottom',open:'false'}));p(1,2,0,B('gold_block'));break}
+      case'engine':{const L=2+s*2;for(let i=-L-2;i<=L+2;i++)for(const j of[-1,1])p(i,0,j,B((i+L)%2||Math.abs(i)>L?'iron_bars':'black_concrete'));box(-L,1,-1,L,1,1,B('polished_andesite'));for(let i=-L+3;i<=L;i++)for(let j=-1;j<2;j++)for(let q=2;q<5;q++)if(!j||q===3||i<L)away(i,q,j,B(i%3===0?'gold_block':'black_concrete'));box(-L,2,-1,-L+2,4,1,(i,j,q)=>i===-L+1&&q===0?0:q&&j===3?B('glass_pane'):B('red_concrete'));box(-L-1,5,-2,-L+3,5,2,slab('waxed_cut_copper'));away(L-1,5,0,B('black_concrete'));away(L-1,6,0,B('campfire',{facing:'north',lit:'true',signal_fire:'false'}));away(L+1,1,0,stairs('polished_andesite',3));away(L+1,3,0,B('lantern',{hanging:'false'}));for(let i=-L;i<=L;i+=2)for(const j of[-2,2])away(i,1,j,B('iron_trapdoor',{facing:DIRN[j>0?2:0],half:'bottom',open:'true'}));break}
+      case'clockpost':{const n=[3,5,8][s];p(0,0,0,B('polished_andesite'));for(let q=1;q<n;q++)p(0,q,0,q===2?B('waxed_oxidized_cut_copper'):B('iron_bars'));p(0,n,0,B('white_concrete'));for(const j of[-1,1])p(0,n,j,B('stone_button',{face:'wall',facing:DIRN[F(j>0?2:0)],powered:'false'}));for(const i of[-1,1]){p(i,n,0,B('waxed_cut_copper'));if(s)p(i,n-1,0,B('lantern',{hanging:'true'}))}p(0,n+1,0,B('waxed_cut_copper'));p(0,n+2,0,B('lightning_rod',{facing:'up'}));break}
+      case'crane':{const n=[5,8,13][s],L=[3,5,8][s];for(const i of[0,1])for(const j of[0,1])p(i,0,j,B('polished_andesite'));for(let q=1;q<n;q++)for(const i of[0,1])for(const j of[0,1])p(i,q,j,q%3===0?B('waxed_cut_copper'):B('iron_bars'));for(let i=-2;i<=L;i++)for(const j of[0,1])away(i,n,j,B(i<0?'waxed_oxidized_cut_copper':i%3===0?'waxed_cut_copper':'dark_oak_planks'));for(const j of[0,1])away(0,n+1,j,B('glass_pane'));for(const j of[0,1])away(0,n+2,j,slab('waxed_cut_copper'));for(let q=n-1;q>2;q--)away(L,q,0,B('iron_bars'));away(L,2,0,B('barrel',{facing:'up',open:'false'}));away(L-1,2,0,s?B('barrel',{facing:'up',open:'false'}):0);break}
+      case'tesla':{const n=[3,5,8][s];for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)p(i,0,j,B(i&&j?'polished_andesite':'waxed_cut_copper'));for(let q=1;q<n;q++){p(0,q,0,B(q%2?'waxed_cut_copper':'waxed_oxidized_cut_copper'));if(q===1)for(const[a,b]of DV)p(a,q,b,slab('waxed_cut_copper'))}for(const[a,b]of DV)p(a,n,b,B('waxed_cut_copper'));p(0,n,0,B('sea_lantern'));p(0,n+1,0,B('lightning_rod',{facing:'up'}));if(s)for(const[a,b]of DV)p(a*2,n,b*2,B('sea_lantern'));break}
+      // landmarks
+      case'clockhall':{const w=[3,3,4][s],H=[15,22,31][s],W='bricks',Mt='waxed_cut_copper',Al='waxed_oxidized_cut_copper';base(-w,-w,w,w,'dark_oak_planks');for(let i=-w;i<=w;i++)for(let j=-w;j<=w;j++)for(let q=0;q<H;q++){const ex=Math.abs(i)===w,ez=Math.abs(j)===w,c=ex?Math.abs(j):Math.abs(i);if(!ex&&!ez){away(i,q,j,q===5?B('dark_oak_planks'):0);continue}away(i,q,j,ex&&ez?B(q%5===4?Al:Mt):q%5===4||q===H-1?B(Mt):q===0?B('polished_andesite'):q>5&&q<H-6&&c<2?(c?B('glass_pane'):B('iron_bars')):c===w-1?log('stripped_spruce_log'):B(W))}
+        const cy=H-4;for(let d2=0;d2<4;d2++)for(let a=-2;a<3;a++)for(let b=-2;b<3;b++){const d=Math.hypot(a,b);if(d>2.4)continue;const[u,v]=d2===0?[a,-w-1]:d2===2?[a,w+1]:d2===1?[w+1,a]:[-w-1,a];away(u,cy+b,v,B(d>1.9?'gold_block':!a&&b>=0||!b&&a===1?'black_concrete':'white_concrete'))}
+        for(let e=0;e<=w+1;e++){const m0=w+1-e;for(let i=-m0;i<=m0;i++)for(let j=-m0;j<=m0;j++)if(Math.max(Math.abs(i),Math.abs(j))===m0)for(const b of[0,1])away(i,H+e*2+b,j,m0===0?B(Al):b||!e?stairs('waxed_oxidized_cut_copper',Math.abs(i)>=Math.abs(j)?(i>0?3:1):(j>0?0:2)):B(Al))}
+        away(0,H+w*2+4,0,B('lightning_rod',{facing:'up'}));for(let q=8;q<H-7;q+=6)gearAt((a,b,id)=>away(a,q+b,0,id),1,B(Mt),B('gold_block'));for(let q=1;q<H-1;q++)away(0,q,-w+1,B('ladder',{facing:'south'}));door(0,w,'dark_oak',2);for(const i of[-1,0,1])away(i,3,w+1,stairs('waxed_cut_copper',0));for(const i of[-1,1])away(i,2,w+1,B('lantern',{hanging:'true'}));for(const i of[-w+1,w-1]){away(i,0,-w+1,B('barrel',{facing:'up',open:'false'}));away(i,4,0,B('lantern',{hanging:'true'}))}break}
+      case'barn':{const w=[3,4,5][s],d=[3,5,7][s];hall(w,-d,d,4,{floor:'coarse_dirt',wall:'red_terracotta',post:'white_concrete',foot:'cobblestone',roof:'dark_oak',trim:'quartz',bay:3});box(-1,0,d,1,2,d,0);for(const i of[-2,2])away(i,1,d,B('white_concrete'));away(0,5,d,B('glass_pane'));for(let j=-d+1;j<d;j+=2)for(const i of[-w+1,w-1]){away(i,0,j,B('hay_block',{axis:'y'}));if(j%4)away(i,1,j,B('hay_block',{axis:'z'}));away(i,0,j+1,j+1<d?B('spruce_fence'):0)}for(let j=-d+2;j<d;j+=3)for(const i of[-w,w])away(i,2,j,B('glass_pane'));away(0,3+w,0,B('lantern',{hanging:'true'}));break}
+      case'chapel':{const w=[2,3,4][s],d=[4,5,8][s],H=[4,5,7][s],T=H+w+[4,5,7][s],c=['red','blue','yellow','purple'];hall(w,-d,d,H,{floor:'polished_andesite',wall:'stone_bricks',post:'polished_andesite',foot:'cobblestone',roof:'deepslate_tile',trim:'stone_brick',bay:3});
+        for(let j=-d+2;j<d-1;j+=3)for(const i of[-w,w])for(let q=1;q<H-1;q++)away(i,q,j,B(c[(q+j+40)%4]+'_stained_glass_pane'));for(let q=2;q<H;q++)for(const i of w>2?[-1,0,1]:[0])away(i,q,-d,B(c[(q+i+4)%4]+'_stained_glass_pane'));
+        for(let j=-d+3;j<d-1;j+=2)for(let i=1;i<w;i++)for(const e of[-1,1])away(i*e,0,j,stairs('spruce',2));away(0,0,-d+1,B('gold_block'));for(const i of[-1,1])away(i,0,-d+1,B('lantern',{hanging:'false'}));
+        base(-2,d,2,d+4,'polished_andesite');box(-2,0,d,2,T,d+4,(i,j,q)=>{const e=Math.abs(i)===2||q===d||q===d+4;return!e?0:j>=T-3&&j<T&&!i||j>=T-3&&j<T&&q===d+2?0:B(Math.abs(i)===2&&(q===d||q===d+4)?'polished_andesite':'stone_bricks')});for(const q of[0,1,2])away(0,q,d,0);door(0,d+4,'dark_oak',2);away(0,2,d+5,B('lantern',{hanging:'true'}));away(0,3,d+5,slab('stone_brick'));
+        for(let e=0;e<4;e++)for(let i=-3+e;i<=3-e;i++)for(let j=-3+e;j<=3-e;j++)if(Math.max(Math.abs(i),Math.abs(j))===3-e)for(const b of[0,1])away(i,T+e*2+b,d+2+j,3-e===0?B(b?'gold_block':'deepslate_tiles'):b||e===0?stairs('deepslate_tile',Math.abs(i)>=Math.abs(j)?(i>0?3:1):(j>0?0:2)):B('deepslate_tiles'));away(0,T-1,d+2,B('dark_oak_planks'));away(0,T-2,d+2,B('bell',{attachment:'ceiling',facing:'north',powered:'false'}));away(0,T+8,d+2,B('lightning_rod',{facing:'up'}));break}
+      case'greenhouse':{const w=[2,3,4][s],d=[3,5,8][s],g=B('light_blue_stained_glass'),fr=B('smooth_quartz');base(-w,-d,w,d,'smooth_quartz');for(let j=-d;j<=d;j++)for(let i=-w;i<=w;i++){const e=Math.abs(i),end=Math.abs(j)===d,top=3+Math.round(Math.sqrt(Math.max(0,(w+.5)**2-i*i))*.8);for(let q=0;q<=top;q++){const shell=q===top||e===w||end;away(i,q,j,!shell?0:(j+d)%3===0&&(q===top||e===w)||end&&(e===w||q===3)?fr:q===0?fr:g)}}
+        door(0,d,'birch',2);for(let j=-d+1;j<d;j++)for(let i=1;i<w;i++)for(const e of[-1,1]){const[X,Z]=spot(x,z,r,i*e,j);if(cellAt(X,y-1,Z))continue;const wt=i===w-1&&w>2&&j%4===0;over(X,y-1,Z,wt?B('water'):B(j%3?'farmland':'grass_block',j%3?{moisture:'7'}:{}),o);if(!wt)over(X,y,Z,j%3?B(['wheat','carrots','potatoes'][(i+j+30)%3],{age:'7'}):B(PLANTS[(i*3+j+40)%6]),o)}break}
+      case'teahouse':{const w=[3,4,6][s],H=4;box(-w-1,0,-w-1,w+1,H+w+2,w+1,0);for(let i=-w-1;i<=w+1;i++)for(let j=-w-1;j<=w+1;j++){const[X,Z]=spot(x,z,r,i,j);p(i,0,j,B('spruce_planks'));down(X,y-1,Z,()=>B('stone_bricks'),o);const e=Math.max(Math.abs(i),Math.abs(j));if(e===w+1&&Math.abs(i)!==0)p(i,1,j,B('spruce_fence'));if(e===w-1)for(let q=1;q<H;q++){const cor=Math.abs(i)===e&&Math.abs(j)===e;away(i,q,j,cor||(i%3===0&&j%3===0)?log('dark_oak_log'):q===1&&(i+j)%2?B('spruce_planks'):B('white_stained_glass_pane'))}else if(e<w-1)p(i,1,j,B('green_carpet'));if(e===w+1&&Math.abs(i)===Math.abs(j))for(let q=1;q<H;q++)p(i,q,j,log('dark_oak_log'))}
+        for(let q=1;q<3;q++)away(0,q,w-1,B('cherry_door',{facing:'north',half:q===2?'upper':'lower',hinge:'left',open:'false'}));away(0,0,w+2,stairs('stone_brick',0));p(0,1,0,B('campfire',{facing:'north',lit:'true',signal_fire:'false'}));for(const[a,b]of DV)if(w>3)p(a*2,1,b*2,slab('dark_oak'));
+        for(let e=-2;e<=w+1;e++)for(let i=-(w+1-e);i<=w+1-e;i++)for(let j=-(w+1-e);j<=w+1-e;j++){const m=Math.max(Math.abs(i),Math.abs(j));if(m!==w+1-e)continue;const q=H+Math.max(0,e),f=Math.abs(i)>=Math.abs(j)?(i>0?3:1):(j>0?0:2);if(e<0)away(i,H-(e<-1&&Math.abs(i)!==Math.abs(j)?1:0),j,slab('deepslate_tile',e<-1&&Math.abs(i)!==Math.abs(j)?'top':'bottom'));else away(i,q,j,m?stairs('deepslate_tile',f):B('gold_block'))}for(const i of[-1,1])p(i*(w+1),H-1,w+2,0);p(0,H-1,0,B('lantern',{hanging:'true'}));for(let q=H;q<H+w+1;q++)if(q<H+w)p(0,q,0,B('dark_oak_fence'));break}
+      case'pyramid':{const R=[6,9,14][s];for(let q=0;q<=R;q++)for(let i=-(R-q);i<=R-q;i++)for(let j=-(R-q);j<=R-q;j++){const e=Math.max(Math.abs(i),Math.abs(j)),shell=e>=R-q-1;if(q===0&&!shell){const[X,Z]=spot(x,z,r,i,j);if(!cellAt(X,y-1,Z))over(X,y-1,Z,B('cut_sandstone'),o)}p(i,q,j,shell?q===R?B('gold_block'):q>R-3?B('smooth_sandstone'):mixAt([[.6,'smooth_sandstone'],[.85,'sandstone'],[1,'cut_sandstone']],x+i,q,z+j):0)}
+        box(-1,0,R-2,1,2,R,(i,j,q)=>i||j===2?B('cut_sandstone'):0);box(0,0,1,0,1,R+1,0);for(const i of[-2,2]){box(i,0,R+1,i,2,R+1,B('sandstone_wall'));away(i,3,R+1,B('lantern',{hanging:'false'}))}
+        for(const i of[-1,0,1])p(i,0,-2,B(i?'chest':'gold_block',i?{facing:DIRN[F(2)],type:'single'}:{}));p(0,1,-2,B('gold_block'));if(R>7)for(const i of[-3,3])for(const j of[-3,3]){for(let q=0;q<3;q++)p(i,q,j,B('cut_sandstone'));p(i,3,j,B('lantern',{hanging:'false'}))}else for(const i of[-2,2])p(i,0,0,B('lantern',{hanging:'false'}));break}
+      case'ferris':{const R=[6,9,13][s],cy=R+3,c=['red','yellow','light_blue','lime','orange','pink','white','purple'];base(-3,-2,3,2,'birch_planks');for(let a=-R;a<=R;a++)for(let b=-R;b<=R;b++){const d=Math.hypot(a,b);if(Math.abs(d-R)<.55)for(const j of[-1,1])p(a,cy+b,j,B((a+b)&1?'white_concrete':'red_concrete'));else if(d<R&&(!a||!b||Math.abs(a)===Math.abs(b)))for(const j of[-1,1])p(a,cy+b,j,B(a&&b?'light_gray_concrete':'iron_bars'))}
+        for(let q=0;q<=cy;q++){const e=Math.round((cy-q)/cy*(R*.45));for(const j of[-2,2])for(const i of e?[-e,e]:[0])p(i,q,j,B('white_concrete'))}for(let j=-2;j<3;j++)p(0,cy,j,B('gold_block'));for(let n=0;n<8;n++){const a=n*Math.PI/4,i=Math.round(Math.cos(a)*R),b=Math.round(Math.sin(a)*R);p(i,cy+b,0,B('iron_bars'));for(let u=-1;u<2;u++){p(i+u,cy+b-1,0,B(c[n]+'_wool'));p(i+u,cy+b-3,0,B(c[n]+'_concrete'));p(i+u,cy+b-2,0,u?B(c[n]+'_concrete'):0)}}break}
+      case'reactor':{const R=[3,4,6][s],H=[8,12,18][s];base(-R-1,-R-1,R+1,R+1,'polished_blackstone_bricks','polished_blackstone_bricks');for(let i=-R-1;i<=R+1;i++)for(let j=-R-1;j<=R+1;j++){const d=Math.hypot(i,j);for(let q=0;q<=H;q++){if(d<=1.2&&q<H)p(i,q,j,d?neon('cyan'):B('sea_lantern'));else if(d<=R+.35){const rim=d>R-.75;p(i,q,j,q===H?B('gray_concrete'):!rim?0:q<3||q>H-3?B(q%2?'black_concrete':'deepslate_tiles'):(i+j)%3===0?B('black_concrete'):B('light_blue_stained_glass'))}else if(d<=R+1.4&&(q===3||q===H-3))p(i,q,j,neon(q===3?'magenta':'cyan'))}}
+        for(const e of[-1,0,1])p(e,2,R,B('black_concrete'));door(0,R,'warped',2);for(let q=1;q<5+s*2;q++)p(0,H+q,0,B(q>3+s*2?'red_concrete':'iron_bars'));for(const[a,b]of DV){for(let q=0;q<H-2;q++)p(a*(R+1),q,b*(R+1),b===1?get(...(([X,Z])=>[X,y+q,Z])(spot(x,z,r,0,R+1))):B('lightning_rod',{facing:'up'}))}break}
+      case'stave':{const w=[3,4,5][s];base(-w,-w,w,w,'spruce_planks');let q0=0;const tiers=[[w,4],[w-1,3],[w-2,3]];tiers.forEach(([e,h0],n)=>{for(let i=-e;i<=e;i++)for(let j=-e;j<=e;j++){const m=Math.max(Math.abs(i),Math.abs(j));for(let q=0;q<h0;q++){const cor=Math.abs(i)===e&&Math.abs(j)===e;away(i,q0+q,j,m<e?0:cor?log('dark_oak_log'):q===h0-2&&(i+j)%2===0?B('glass_pane'):q===0&&!n?B('cobblestone'):B('dark_oak_planks'))}}
+          const top=q0+h0;for(let u=-1;u<(n===2?e+1:1);u++){const m0=e-u;for(let i=-m0;i<=m0;i++)for(let j=-m0;j<=m0;j++){const m=Math.max(Math.abs(i),Math.abs(j));if(m!==m0)continue;const f=Math.abs(i)>=Math.abs(j)?(i>0?3:1):(j>0?0:2);if(n===2&&u>=0){away(i,top+u*2-(u?0:0),j,m?B('dark_oak_planks'):log('dark_oak_log'));away(i,top+u*2+1,j,m?stairs(rnd(x+i,u,z+j,195)<.3?'smooth_quartz':'dark_oak',f):log('dark_oak_log'))}else away(i,top+u,j,stairs(rnd(x+i,n,z+j,194)<.25?'smooth_quartz':'dark_oak',f))}}
+          for(const i of[-1,1])for(const j of[-1,1]){away(i*(e+1),top,j*(e+1),B('dark_oak_fence'));}q0=top+(n===2?0:1)});
+        const peak=q0+(w-2)*2+2;for(const q of[0,1])away(0,peak+q,0,B(q?'gold_block':'dark_oak_fence'));door(0,w,'spruce',2);away(0,2,w+1,B('lantern',{hanging:'true'}));away(0,3,w+1,B('dark_oak_planks'));for(let j=-w+3;j<w-1;j+=2)for(const i of[-1,1])if(w>3)away(i*2,0,j,stairs('spruce',2));away(0,0,-w+1,B('gold_block'));break}
+      case'factory':{const w=[4,6,9][s],d=[3,4,6][s],H=[5,6,7][s];base(-w,-d,w,d,'polished_andesite');box(-w,0,-d,w,H+3,d,0);for(let i=-w;i<=w;i++)for(let j=-d;j<=d;j++){const ex=Math.abs(i)===w,ez=Math.abs(j)===d;if(ex||ez)for(let q=0;q<H;q++){const pil=ex&&ez||(ez&&(i+w)%4===0)||(ex&&(j+d)%4===0);away(i,q,j,q===H-1?B('waxed_cut_copper'):q===0?B('polished_andesite'):pil?B('bricks'):q>1&&q<H-1?B('glass_pane'):B('bricks'))}
+          const u=(i+w)%4,rise=3-u;for(let q=0;q<=rise;q++)if(q===rise)away(i,H+q,j,u===0?B('glass_pane'):stairs('waxed_oxidized_cut_copper',3));else if(ez||u===0)away(i,H+q,j,u===0&&!ez?B('glass_pane'):B('bricks'))}
+        box(-1,0,d,1,2,d,0);for(const i of[-2,2])box(i,0,d,i,3,d,B('waxed_cut_copper'));box(-1,3,d,1,3,d,B('waxed_cut_copper'));for(const i of[-w+2,w-2]){const n=H+[6,9,14][s];for(let q=0;q<n;q++)for(let a=0;a<2;a++)for(let b=0;b<2;b++)away(i+a-(i>0),q,-d-2+b,B(q%5===4?'waxed_cut_copper':'bricks'));away(i-(i>0),n,-d-2,B('campfire',{facing:'north',lit:'true',signal_fire:'true'}));away(i+1-(i>0),n,-d-1,B('campfire',{facing:'north',lit:'true',signal_fire:'true'}))}
+        for(let i=-w+2;i<w-1;i+=3){away(i,0,-1,B('waxed_cut_copper'));away(i,1,-1,B('waxed_oxidized_cut_copper'));away(i,2,-1,B('lightning_rod',{facing:'up'}));away(i,0,1,B('crafting_table'))}for(let i=-w+3;i<w-1;i+=4)away(i,H-1,0,B('shroomlight'));gearAt((a,b,id)=>away(w+1,b+3,a,id),s?2:1,B('waxed_cut_copper'),B('gold_block'));break}
+      case'airdock':{const H=[10,14,20][s],R=[2,3,4][s],L=[6,9,13][s];base(-2,-2,2,2,'polished_andesite');for(let q=0;q<H;q++)for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)if(i&&j)p(i,q,j,B('waxed_cut_copper'));else if(q%3===2)p(i,q,j,i||j?B('iron_bars'):0);for(let q=0;q<=H;q++){if(q<H)p(0,q,-1,B('polished_andesite'));p(0,q,0,B('ladder',{facing:DIRN[F(2)]}))}for(let i=-3;i<4;i++)for(let j=-3;j<4;j++){if(!i&&!j)continue;p(i,H,j,B('spruce_planks'));if((Math.abs(i)===3||Math.abs(j)===3)&&!(i===3&&!j))p(i,H+1,j,B('iron_bars'))}for(const i of[-3,3])p(i,H+1,3,B('lantern',{hanging:'false'}));const g=Math.max(2,L>>1);airship((a,b,c,id)=>away(a+g+4,b+H,c,id),R,L,(i,j)=>B(Math.abs(j)<1?'red_wool':'white_wool'),o);break}
+    }
+  }
+  function northernLights(q,T){
+    const c=['lime','green','cyan','light_blue','purple'];for(let n=0;n<2;n++)for(let i=-14;i<=14;i++){const z=q.Z+q.M+Math.round(Math.sin(i/3.2+n*1.7)*3)+n*6-3,x=q.X+q.M+i,b=T+q.S+6+n*3+Math.round(Math.cos(i/4+n)*1.5);for(let r=0;r<5-(Math.abs(i)>10?2:0);r++)add(x,b+r,z,B(c[Math.min(4,r+(n&&r<3?1:0))]+'_stained_glass'),q.o)}finds.add('Northern lights');
   }
   function buildDeco(it,o){
     const {x,z,k,r,s}=it, y=it.wall===undefined&&(it.g||it.y===0)?standAt(x,z):it.y;
@@ -1585,7 +1733,7 @@ function generate(town,opt){
       return;
     }
     if(y>ht(x,z)&&!get(x,y-1,z))return; if(k==='boat')return buildBoat(x,ht(x,z),z,r,s,o);
-    const TH=it.th||0, sprout=[['oak','oak'],['birch','birch'],['cherry','cherry'],['acacia','acacia'],['oak','birch'],['oak','dark_oak']][TH], p=(dx,dy,dz,id)=>{const[a,b]=spot(x,z,r,dx,dz);over(a,y+dy,b,id,o)}, F=d=>(d+r)&3, AX=a=>r&1?(a==='x'?'z':a==='z'?'x':a):a, FE=B('spruce_fence'), trap=(d,open=true)=>B('spruce_trapdoor',{facing:DIRN[F(d)],half:'bottom',open:String(open)});
+    const TH=it.th||0, sprout=[['oak','oak'],['birch','birch'],['cherry','cherry'],['acacia','acacia'],['oak','birch'],['oak','dark_oak'],['spruce','spruce'],['oak','dark_oak']][TH], p=(dx,dy,dz,id)=>{const[a,b]=spot(x,z,r,dx,dz);over(a,y+dy,b,id,o)}, F=d=>(d+r)&3, AX=a=>r&1?(a==='x'?'z':a==='z'?'x':a):a, FE=B('spruce_fence'), trap=(d,open=true)=>B('spruce_trapdoor',{facing:DIRN[F(d)],half:'bottom',open:String(open)});
     const clear=(a,b,h)=>{for(let i=-a;i<=a;i++)for(let j=-b;j<=b;j++)for(let q=0;q<h;q++)p(i,q,j,0)};
     if(THEMED.has(k))return themedDeco(k,{p,F,AX,s,x,y,z,o,r,th:TH});
     if(k==='tree'){
@@ -1647,10 +1795,10 @@ function generate(town,opt){
     let used=false;for(const{X,Z}of boxes)for(let i=0;i<S&&!used;i++)for(let j=0;j<S;j++){const w=inb(X+i,Y,Z+j)?own[ix(X+i,Y,Z+j)]:-1;if(ht(X+i,Z+j)!==Y||town.paths.has((X+i)+','+(Z+j))||(w>0&&ents[w].item)){used=true;break}}
     if(used)continue;
     for(const{X,Z}of boxes)for(let i=0;i<S;i++)for(let j=0;j<S;j++)if(REG[get(X+i,Y-1,Z+j)].name!=='gravel')set(X+i,Y-1,Z+j,B('grass_block'),GR);
-    if(!closed&&p0.n===3){const b=boxes[0];buildDeco({x:b.X+M,y:Y,g:1,z:b.Z+M,k:['statue','sculpture','toro','obelisk','umbrella','neonsign'][p0.t],r:0,s:S>7?1:0,th:p0.t},GR);finds.add('Forecourt')}
+    if(!closed&&p0.n===3){const b=boxes[0];buildDeco({x:b.X+M,y:Y,g:1,z:b.Z+M,k:['statue','sculpture','toro','obelisk','umbrella','neonsign','runestone','gears'][p0.t],r:0,s:S>7?1:0,th:p0.t},GR);finds.add('Forecourt')}
     if(closed){ // the plot nearest the middle carries it
       const ax=boxes.reduce((s,b)=>s+b.X,0)/boxes.length,az=boxes.reduce((s,b)=>s+b.Z,0)/boxes.length,c=boxes.slice().sort((a,b)=>Math.hypot(a.X-ax,a.Z-az)-Math.hypot(b.X-ax,b.Z-az))[0],t=p0.t,big=boxes.length>=5&&boxes.some(b=>b.X===c.X+S&&b.Z===c.Z)&&boxes.some(b=>b.X===c.X-S&&b.Z===c.Z)?2:S>7||boxes.length>2?1:0;
-      const kind=[big?'fountain':'well','pool','koi',big>1?'oasis':'fountain','fountain','hologram'][t];skin(t);buildDeco({x:c.X+M,y:Y,g:1,z:c.Z+M,k:kind,r:0,s:S<7?0:big,th:t},GR);
+      const kind=[big?'fountain':'well','pool','koi',big>1?'oasis':'fountain','fountain','hologram','firepit','gears'][t];skin(t);buildDeco({x:c.X+M,y:Y,g:1,z:c.Z+M,k:kind,r:0,s:S<7?0:big,th:t},GR);
       if(t===2)for(const b of boxes)if(b!==c&&rnd(b.X,1,b.Z,173)<.6)buildDeco({x:b.X+M,y:Y,g:1,z:b.Z+M,k:'tree',r:0,s:S>7?1:0,th:2},GR);
       if(t===4)for(const b of boxes)if(b!==c&&rnd(b.X,1,b.Z,173)<.6)buildDeco({x:b.X+M,y:Y,g:1,z:b.Z+M,k:'palm',r:0,s:0,th:4},GR);
       skin(0);finds.add(boxes.length>1?'Great courtyard':'Courtyard');

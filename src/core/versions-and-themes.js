@@ -2,7 +2,7 @@
 const VERSIONS=[{n:'26.4.1 (newest)',dv:5141},{n:'1.21.11',dv:4671},{n:'1.21.4',dv:4189},{n:'1.20.4',dv:3700},{n:'1.20.1',dv:3465},{n:'1.19.4',dv:3337},{n:'1.18.2',dv:2975},{n:'1.16.5',dv:2586},{n:'1.12.2',dv:1343}];
 const SINCE={}, WOODS=['stairs','slab','fence','door','trapdoor'];
 const since=(dv,s)=>s.trim().split(/\s+/).forEach(e=>{const[a,b]=e.split('>');SINCE[a]=[dv,b]}), family=(dv,a,b,parts)=>parts.forEach(p=>SINCE[a+'_'+p]=[dv,b+'_'+p]);
-since(2586,`bell>gold_block smooth_quartz_stairs>quartz_stairs smooth_quartz_slab>quartz_slab smooth_sandstone>cut_sandstone smooth_sandstone_stairs>sandstone_stairs smooth_sandstone_slab>sandstone_slab sandstone_wall>cobblestone_wall
+since(2586,`brick_wall>cobblestone_wall mossy_cobblestone_stairs>cobblestone_stairs mossy_cobblestone_slab>cobblestone_slab bell>gold_block smooth_quartz_stairs>quartz_stairs smooth_quartz_slab>quartz_slab smooth_sandstone>cut_sandstone smooth_sandstone_stairs>sandstone_stairs smooth_sandstone_slab>sandstone_slab sandstone_wall>cobblestone_wall
  polished_andesite_stairs>stone_brick_stairs polished_andesite_slab>stone_brick_slab smooth_stone>polished_andesite stone_brick_wall>cobblestone_wall diorite_wall>cobblestone_wall red_nether_brick_stairs>nether_brick_stairs red_nether_brick_slab>nether_brick_slab
  polished_blackstone_bricks>nether_bricks polished_blackstone_brick_stairs>nether_brick_stairs polished_blackstone_brick_slab>nether_brick_slab polished_blackstone_brick_wall>cobblestone_wall
  dark_prismarine_stairs>stone_brick_stairs dark_prismarine_slab>stone_brick_slab prismarine_brick_stairs>stone_brick_stairs prismarine_brick_slab>stone_brick_slab
@@ -27,7 +27,7 @@ function inVersion(id,dv){
   if(n==='air')return 0;if(/_(log|stem)$/.test(n)&&!p.axis)p.axis='y';if(n==='end_rod'&&!p.facing)p.facing='up';if(n.endsWith('_leaves'))p.persistent='true';return B(n,p);
 }
 /* ---------- Themes: the look of every tool ---------- */
-const THEMES=['Medieval','Modern','Japanese','Desert','Seaside','Cyberpunk'];
+const THEMES=['Medieval','Modern','Japanese','Desert','Seaside','Cyberpunk','Nordic','Steampunk'];
 const wood=(a,b)=>Object.fromEntries(['planks','stairs','slab','fence','trapdoor'].map(p=>[a+'_'+p,b+'_'+p]));
 const rocks=(a,b,c)=>({cobblestone:a,mossy_cobblestone:b||a,andesite:c||a,stone_bricks:a,mossy_stone_bricks:b||a,cracked_stone_bricks:c||a});
 const rod=p=>['end_rod',{facing:p.hanging==='true'?'down':'up'}];
@@ -36,14 +36,16 @@ const SKINS=[null,
  {...wood('spruce','mangrove'),spruce_log:'mangrove_log',cobblestone_wall:'stone_brick_wall',cobblestone:'stone_bricks',mossy_cobblestone:'mossy_stone_bricks',dark_oak_slab:'deepslate_tile_slab',dark_oak_stairs:'deepslate_tile_stairs',cobblestone_stairs:'stone_brick_stairs',blue_wool:'light_blue_wool',green_wool:'pink_wool',hay_block:'bamboo_planks',spruce_trapdoor:'cherry_trapdoor'},
  {...wood('spruce','acacia'),...rocks('smooth_sandstone','sandstone','cut_sandstone'),dark_oak_planks:'spruce_planks',dark_oak_stairs:'sandstone_stairs',dark_oak_slab:'smooth_sandstone_slab',dark_oak_fence:'acacia_fence',spruce_log:'stripped_spruce_log',dark_oak_log:'stripped_spruce_log',stone_brick_stairs:'smooth_sandstone_stairs',stone_brick_slab:'smooth_sandstone_slab',cobblestone_stairs:'sandstone_stairs',cobblestone_wall:'sandstone_wall',red_wool:'orange_wool',blue_wool:'cyan_wool',green_wool:'yellow_wool',gravel:'smooth_sandstone',coarse_dirt:'sand',stone:'sandstone'},
  {...wood('spruce','birch'),...rocks('smooth_sandstone','sandstone','quartz_block'),dark_oak_planks:'white_concrete',dark_oak_stairs:'quartz_stairs',dark_oak_slab:'quartz_slab',dark_oak_fence:'birch_fence',spruce_log:'stripped_birch_log',dark_oak_log:'stripped_birch_log',stone_brick_stairs:'quartz_stairs',stone_brick_slab:'quartz_slab',cobblestone_stairs:'sandstone_stairs',cobblestone_wall:'diorite_wall',red_wool:'red_wool',blue_wool:'light_blue_wool',green_wool:'yellow_wool',gravel:'smooth_sandstone',coarse_dirt:'sand',spruce_trapdoor:'warped_trapdoor'},
- {...rocks('deepslate_tiles','cyan_terracotta','polished_blackstone_bricks'),spruce_planks:'gray_concrete',dark_oak_planks:'black_concrete',spruce_stairs:'deepslate_tile_stairs',spruce_slab:'deepslate_tile_slab',dark_oak_stairs:'polished_blackstone_brick_stairs',dark_oak_slab:'polished_blackstone_brick_slab',stone_brick_stairs:'deepslate_tile_stairs',stone_brick_slab:'deepslate_tile_slab',cobblestone_stairs:'polished_blackstone_brick_stairs',cobblestone_wall:'copper_bars',spruce_fence:'iron_bars',dark_oak_fence:'iron_bars',spruce_log:'polished_blackstone_bricks',dark_oak_log:'polished_blackstone_bricks',lantern:p=>[p.hanging==='true'?'pearlescent_froglight':'verdant_froglight',{axis:'y'}],red_wool:'magenta_stained_glass',blue_wool:'cyan_stained_glass',green_wool:'lime_stained_glass',white_wool:'black_concrete',spruce_trapdoor:'iron_trapdoor',gravel:'gray_concrete',coarse_dirt:'black_concrete',stone:'gray_concrete',oak_planks:'gray_concrete'}];
+ {...rocks('deepslate_tiles','cyan_terracotta','polished_blackstone_bricks'),spruce_planks:'gray_concrete',dark_oak_planks:'black_concrete',spruce_stairs:'deepslate_tile_stairs',spruce_slab:'deepslate_tile_slab',dark_oak_stairs:'polished_blackstone_brick_stairs',dark_oak_slab:'polished_blackstone_brick_slab',stone_brick_stairs:'deepslate_tile_stairs',stone_brick_slab:'deepslate_tile_slab',cobblestone_stairs:'polished_blackstone_brick_stairs',cobblestone_wall:'copper_bars',spruce_fence:'iron_bars',dark_oak_fence:'iron_bars',spruce_log:'polished_blackstone_bricks',dark_oak_log:'polished_blackstone_bricks',lantern:p=>[p.hanging==='true'?'pearlescent_froglight':'verdant_froglight',{axis:'y'}],red_wool:'magenta_stained_glass',blue_wool:'cyan_stained_glass',green_wool:'lime_stained_glass',white_wool:'black_concrete',spruce_trapdoor:'iron_trapdoor',gravel:'gray_concrete',coarse_dirt:'black_concrete',stone:'gray_concrete',oak_planks:'gray_concrete'},
+ {red_wool:'light_blue_wool',blue_wool:'red_wool',green_wool:'white_wool',oak_planks:'spruce_planks',spruce_stairs:'dark_oak_stairs',cobblestone_stairs:'stone_brick_stairs'},
+ {...rocks('bricks','waxed_oxidized_cut_copper','polished_andesite'),spruce_stairs:'waxed_cut_copper_stairs',spruce_slab:'waxed_cut_copper_slab',stone_brick_stairs:'polished_andesite_stairs',stone_brick_slab:'polished_andesite_slab',cobblestone_stairs:'brick_stairs',cobblestone_wall:'brick_wall',dark_oak_fence:'iron_bars',dark_oak_log:'waxed_cut_copper',spruce_log:'stripped_spruce_log',blue_wool:'brown_wool',green_wool:'orange_wool',gravel:'polished_andesite',spruce_trapdoor:'iron_trapdoor'}];
 const skinMemo=SKINS.map(()=>[]);
 function skinned(id,t){
   if(!t)return id;const m=skinMemo[t];if(m[id]!==undefined)return m[id];const b=REG[id],to=SKINS[t][b.name];if(!to)return m[id]=id;
   if(typeof to==='function'){const[n,p]=to(b.p);return m[id]=B(n,p)}
   const p={};for(const k of KEEP[propKind(to)]||[])if(b.p[k]!==undefined)p[k]=b.p[k];if(propKind(to)==='log'&&!p.axis)p.axis='y';return m[id]=B(to,p);
 }
-Object.assign(FULL,{quartz:'quartz_block',smooth_quartz:'smooth_quartz',polished_andesite:'polished_andesite',sandstone:'sandstone',smooth_sandstone:'smooth_sandstone',red_sandstone:'red_sandstone',mud_brick:'mud_bricks',deepslate_tile:'deepslate_tiles',polished_blackstone_brick:'polished_blackstone_bricks',dark_prismarine:'dark_prismarine',birch:'birch_planks',acacia:'acacia_planks',cherry:'cherry_planks',purpur:'purpur_block',red_nether_brick:'red_nether_bricks',waxed_cut_copper:'waxed_cut_copper',waxed_oxidized_cut_copper:'waxed_oxidized_cut_copper',brick:'bricks'});
+Object.assign(FULL,{mossy_cobblestone:'mossy_cobblestone',quartz:'quartz_block',smooth_quartz:'smooth_quartz',polished_andesite:'polished_andesite',sandstone:'sandstone',smooth_sandstone:'smooth_sandstone',red_sandstone:'red_sandstone',mud_brick:'mud_bricks',deepslate_tile:'deepslate_tiles',polished_blackstone_brick:'polished_blackstone_bricks',dark_prismarine:'dark_prismarine',birch:'birch_planks',acacia:'acacia_planks',cherry:'cherry_planks',purpur:'purpur_block',red_nether_brick:'red_nether_bricks',waxed_cut_copper:'waxed_cut_copper',waxed_oxidized_cut_copper:'waxed_oxidized_cut_copper',brick:'bricks'});
 const solid=n=>[[1,n]];
 STYLES.forEach((s,i)=>{if(s)s.t=0});
 const addStyles=(t,look,list)=>list.forEach(s=>STYLES.push({t,look,...s}));
@@ -82,3 +84,16 @@ addStyles(5,'cyber',[
  {name:'Violet',wall:'purple_terracotta',panel:'black_concrete',neon:'purple',neon2:'pink',css:['#a53df0','#4d3a49']},
  {name:'Toxic',wall:'deepslate_tiles',panel:'green_terracotta',neon:'lime',neon2:'yellow',css:['#86e02c','#37383c']},
  {name:'Rust',wall:'waxed_cut_copper',panel:'brown_terracotta',neon:'orange',neon2:'red',css:['#ff8a1f','#b8694a']}].map(s=>({frame:'polished_blackstone_bricks',base:solid('polished_blackstone_bricks'),roof:'deepslate_tile',trim:'polished_blackstone_brick',flat:1,floor:'gray_concrete',door:'warped',lamp:'pearlescent_froglight',...s})));
+addStyles(6,undefined,[
+ {name:'Pine hall',wall:'spruce_planks',roof:'deepslate_tile',css:['#3b3c40','#7d5a36']},
+ {name:'Barn red',wall:'red_terracotta',frame:'white_concrete',roof:'dark_oak',trim:'quartz',css:['#4a2f19','#8f3d2f']},
+ {name:'Turf roof',wall:'dark_oak_planks',roof:'mossy_cobblestone',css:['#64814a','#4b3019']},
+ {name:'Birch lodge',wall:'birch_planks',roof:'spruce',css:['#7b5836','#c8b77a']},
+ {name:'Fjord blue',wall:'light_blue_terracotta',frame:'white_concrete',roof:'deepslate_tile',trim:'quartz',css:['#3b3c40','#716d8a']},
+ {name:'Frost',wall:'snow_block',roof:'dark_prismarine',css:['#335e4d','#f3f8f8']}].map(s=>({frame:'dark_oak_log',base:COB,trim:'dark_oak',door:'spruce',shutter:'dark_oak',plain:1,steep:1,snow:1,floor:'spruce_planks',...s})));
+addStyles(7,'steam',[
+ {name:'Foundry',wall:'bricks',metal:'waxed_cut_copper',css:['#c26c4e','#a4553f']},
+ {name:'Verdigris',wall:'mud_bricks',metal:'waxed_oxidized_cut_copper',trim:'waxed_oxidized_cut_copper',css:['#4fa183','#8d6b51']},
+ {name:'Ironworks',wall:'deepslate_tiles',metal:'waxed_cut_copper',css:['#c26c4e','#3b3c40']},
+ {name:'Brass',wall:'brown_terracotta',metal:'gold_block',trim:'smooth_sandstone',css:['#f6d23d','#4d3324']},
+ {name:'Walnut',wall:'dark_oak_planks',metal:'waxed_cut_copper',css:['#c26c4e','#4b3019']}].map(s=>({frame:'stripped_spruce_log',base:solid('polished_andesite'),trim:'waxed_cut_copper',flat:1,floor:'spruce_planks',door:'dark_oak',lamp:'shroomlight',alt:s.metal==='waxed_cut_copper'?'waxed_oxidized_cut_copper':'waxed_cut_copper',...s,roof:s.trim||'waxed_cut_copper'})));

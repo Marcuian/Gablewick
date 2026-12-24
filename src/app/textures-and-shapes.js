@@ -28,7 +28,7 @@ const TILES=[],TI={};
   for(const h in HUE){if(TI[h+'_concrete']===undefined)flat(h+'_concrete',HUE[h],.025);if(TI[h+'_terracotta']===undefined)flat(h+'_terracotta',CLAY[h],.07);if(TI[h+'_wool']===undefined)flat(h+'_wool',h==='white'?'#e6e3da':HUE[h],.12);const g=hex(GLASS[h]),d=sh(g,.62);tile(h+'_stained_glass',(x,y)=>x===0||y===0||x===15||y===15?d:n(g,.03))}
   plank('birch_planks','#c8b77a');plank('jungle_planks','#a17350');plank('cherry_planks','#e3b3ad');plank('bamboo_planks','#c4ad50');plank('mangrove_planks','#76352f');plank('crimson_planks','#6a344b');plank('warped_planks','#2b6963');plank('pale_oak_planks','#e4dad8');
   logs('birch_log','#d9d6cc','#c1b27a');logs('jungle_log','#57441b','#a17350');logs('acacia_log','#676157','#a85a34');logs('cherry_log','#38212b','#e3b3ad');logs('mangrove_log','#54432a','#76352f');logs('crimson_stem','#5d1a1e','#6a344b');logs('pale_oak_log','#584d4b','#e4dad8');logs('stripped_spruce_log','#73593a','#8a6a42');logs('stripped_birch_log','#c6b27a','#d2c08c');
-  for(const[k,c,a]of[['chest','#a0702c',.14],['cauldron','#3f4144',.12],['farmland','#5a3a22',.2],['wheat','#d8b448',.2],['carrots','#4f9a2f',.25],['potatoes','#5f9f3a',.25],['cherry_leaves','#eab0cd',.18],['birch_leaves','#6d9a45',.45],['jungle_leaves','#3f8a2a',.45],['acacia_leaves','#6f8f33',.45],['smooth_sandstone','#dfd3a4',.03],['smooth_quartz','#ece6df',.02],['calcite','#dfe0dc',.05],['terracotta','#98603f',.07],['gold_block','#f6d23d',.08],['iron_block','#dcdcdc',.04],['copper_bars','#c0704f',.14],['pale','#ffffff',.01],['rod','#fbf6ea',.02],['lightning_rod','#c77a56',.1],['bamboo','#6f9a34',.18],['bamboo_leaf','#5f9a2f',.25],['cactus','#5a8a2f',.2],['smooth_stone','#9f9f9f',.05],['shroomlight','#f19a4b',.22],['glowstone','#e8b56a',.35],['prismarine','#639c90',.14]])flat(k,c,a);
+  for(const[k,c,a]of[['snow_block','#f3f8f8',.03],['chest','#a0702c',.14],['cauldron','#3f4144',.12],['farmland','#5a3a22',.2],['wheat','#d8b448',.2],['carrots','#4f9a2f',.25],['potatoes','#5f9f3a',.25],['cherry_leaves','#eab0cd',.18],['birch_leaves','#6d9a45',.45],['jungle_leaves','#3f8a2a',.45],['acacia_leaves','#6f8f33',.45],['smooth_sandstone','#dfd3a4',.03],['smooth_quartz','#ece6df',.02],['calcite','#dfe0dc',.05],['terracotta','#98603f',.07],['gold_block','#f6d23d',.08],['iron_block','#dcdcdc',.04],['copper_bars','#c0704f',.14],['pale','#ffffff',.01],['rod','#fbf6ea',.02],['lightning_rod','#c77a56',.1],['bamboo','#6f9a34',.18],['bamboo_leaf','#5f9a2f',.25],['cactus','#5a8a2f',.2],['smooth_stone','#9f9f9f',.05],['shroomlight','#f19a4b',.22],['glowstone','#e8b56a',.35],['prismarine','#639c90',.14]])flat(k,c,a);
   {const c=hex('#d9cb93'),e=hex('#cdbd82');tile('sandstone',(x,y)=>n(y<4?c:y===7||y===12?sh(e,.88):e,.05));const f=hex('#b9622a');tile('red_sandstone',(x,y)=>n(y===7||y===12?sh(f,.85):f,.06));tile('cut_red_sandstone',(x,y)=>n(sh(f,y===0||y===15||x===0||x===15?.86:1),.05))}
   {const c=hex('#8c8f8f');tile('polished_andesite',(x,y)=>n(sh(c,x===0||y===0||x===15||y===15?.86:1),.06))}
   {const c=hex('#ebe5dc');tile('quartz_pillar',(x,y)=>n(sh(c,x%4===0?.88:1),.02));tile('quartz_pillar_end',(x,y)=>n(sh(c,Math.max(Math.abs(x-7.5),Math.abs(y-7.5))%3<1?.9:1),.02))}
@@ -36,6 +36,7 @@ const TILES=[],TI={};
   for(const[k,a,b]of[['pearlescent','#f6d3ee','#ffeefa'],['verdant','#bff2a4','#ecffd8'],['ochre','#f7d678','#fff6c8']]){const A=hex(a),C=hex(b);tile(k+'_froglight',(x,y)=>n(x<2||y<2||x>13||y>13?A:C,.04))}
   brick('deepslate_tiles','#3b3c40','#232428',8,8,.14);brick('polished_blackstone_bricks','#36323b','#1d1a21',16,8,.12);brick('red_nether_bricks','#5a1015','#2c0709',8,4,.14);brick('mud_bricks','#8d6b51','#6d5040',8,4,.1);brick('dark_prismarine','#335e4d','#244638',8,8,.12);brick('purpur_block','#ab7dab','#8c5f8c',8,8,.08);brick('prismarine_bricks','#64a596','#4a8276',8,8,.1);
   {const c=hex('#c26c4e'),d=hex('#4fa183');for(const[k,q]of[['waxed_cut_copper',c],['waxed_oxidized_cut_copper',d]])tile(k,(x,y)=>n(sh(q,x%8===7||y%8===7?.78:x%8===0||y%8===0?1.08:1),.07))}
+  {const a=hex('#63676b');tile('iron_bars',(x,y)=>n(sh(a,x%6===2?.7:1),.1))}
   {const w=hex('#a5814c'),k=['#8e2f2a','#2f5a8e','#3f7a3a','#c79a3a','#6a3f7a','#7a5a36'].map(hex);tile('bookshelf',(x,y)=>y%8<2||y===15?n(w,.08):y%8===7&&x%3===0?sh(w,.5):n(sh(k[(x*7+(y>>3)*5)%6],x%3===2?.7:1),.08));
    const c=hex('#8a5e34');tile('crafting_table',(x,y)=>n(x<1||y<1||x>14||y>14?sh(c,.6):x===8||y===8?sh(c,.72):sh(c,1.12),.08));
    const s=hex('#7c7c7c');tile('furnace',(x,y)=>x>3&&x<12&&y>8&&y<14?n(hex('#2a2320'),.2):y===5&&x>2&&x<13?sh(s,.55):n(sh(s,x<1||y<1||x>14||y>14?.75:1),.1))}
@@ -47,13 +48,15 @@ const TILES=[],TI={};
   {const a=hex('#3b3f45'),b=hex('#ffc861');tile('lantern',(x,y)=>x>5&&x<10&&y>1&&y<6?b:a)}
   {const c=hex('#7d5a36');tile('spruce_door',(x,y)=>n(sh(c,x%5===2?.7:x===5||x===10?.72:1),.1));tile('spruce_trapdoor',(x,y)=>n(sh(c,y%4===3?.55:x<2||x>13?.8:1.05),.08));tile('ladder',()=>n(hex('#9a7647'),.12))}
 }
+// iron bars have real gaps
+{const d=TILES[TI.iron_bars];for(let y=0;y<16;y++)for(let x=0;x<16;x++)d[(y*16+x)*4+3]=x%6===1||x%6===2||y===0||y===15?255:0}
 // see-through tiles: a firm frame round clear glass
 for(const n in TI)if(n==='glass_pane'||n.endsWith('_stained_glass')){const d=TILES[TI[n]],mid=n==='glass_pane'?95:n[0]==='w'?205:n.startsWith('black')?190:n.startsWith('gray')?150:128;for(let y=0;y<16;y++)for(let x=0;x<16;x++){const e=x===0||y===0||x===15||y===15||(n==='glass_pane'&&(x===7||x===8));d[(y*16+x)*4+3]=e?245:mid}}
 const PARTS=/_(stairs|slab|fence|wall)$/, WHOLE=b=>TI[b+'_planks']!==undefined&&b!=='brick'?b+'_planks':TI[b]!==undefined?b:TI[b+'s']!==undefined?b+'s':TI[b+'_block']!==undefined?b+'_block':'stone';
 const tileMemo={};
 const tileFor=(b,ax)=>{ // ax 0:x 1:y 2:z face normal axis
   const n=b.name,k=n+ax+(b.p.axis||'');if(tileMemo[k]!==undefined)return tileMemo[k]; let t=n;
-  if(PARTS.test(n))t=WHOLE(n.replace(PARTS,''));else if(n==='iron_bars')t='iron';else if(n.endsWith('_carpet'))t=n.replace('_carpet','_wool');else if(n.endsWith('_glass_pane'))t=n.replace('_pane','');else if(n==='end_rod')t='rod';else if(n==='copper_lantern')t='lantern';
+  if(PARTS.test(n))t=WHOLE(n.replace(PARTS,''));else if(n==='iron_bars')t='iron_bars';else if(n.endsWith('_carpet'))t=n.replace('_carpet','_wool');else if(n.endsWith('_glass_pane'))t=n.replace('_pane','');else if(n==='end_rod')t='rod';else if(n==='copper_lantern')t='lantern';
   else if(n==='grass_block'&&ax!==1)t='grass_side';else if(n==='barrel'&&ax===1)t='barrel_top';else if(b.kind==='button')t='dark_oak_planks';
   else if(b.p.axis&&{x:0,y:1,z:2}[b.p.axis]===ax&&TI[n+'_end']!==undefined)t=n+'_end';
   if(TI[t]===undefined)(window.__miss=window.__miss||new Set()).add(t);
@@ -91,6 +94,7 @@ function boxes(id){
     case'pane':case'fence':case'wall':{const t=b.kind==='pane'?1:b.kind==='fence'?2:4;if(b.kind!=='pane')o.push([8-t,0,8-t,8+t,16,8+t]);let any=0;
       for(let d=0;d<4;d++){if(p[DIRN[d]]!=='true'&&p[DIRN[d]]!=='low')continue;any=1;const s=side(d,8-(b.kind==='pane'?0:t)),mk=(y0,y1,h)=>{const q=[...s];q[1]=y0;q[4]=y1;if(d&1){q[2]=8-h;q[5]=8+h}else{q[0]=8-h;q[3]=8+h}o.push(q)};
         if(b.kind==='pane')mk(0,16,1);else if(b.kind==='fence'){mk(6,9,1);mk(12,15,1)}else mk(0,14,3)}
+      if(b.kind==='pane'){const on=k=>p[DIRN[k]]==='true';if(on(0)&&on(2)){o=o.filter(q=>q[3]-q[0]>2);o.push([7,0,0,9,16,16])}if(on(1)&&on(3)){o=o.filter(q=>q[5]-q[2]>2);o.push([0,0,7,16,16,9])}} // straight panes are one sheet, without a seam
       if(b.kind==='pane'&&!any)o.push([7,0,7,9,16,9]);break}
     case'lantern':o=p.hanging==='true'?[[5,1,5,11,8,11],[6,8,6,10,10,10],[7,10,7,9,16,9]]:[[5,0,5,11,7,11],[6,7,6,10,9,10]];break;
     case'lily_pad':o=[[1,0,1,15,1,15]];break;

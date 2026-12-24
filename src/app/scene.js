@@ -6,12 +6,12 @@ const sun=new THREE.DirectionalLight('#fff',2), hemi=new THREE.HemisphereLight('
 sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);sun.shadow.bias=-.0006;sun.shadow.normalBias=.35;
 const tex=new THREE.DataArrayTexture(new Uint8Array(TILES.length*1024),16,16,TILES.length);TILES.forEach((t,i)=>tex.image.data.set(t,i*1024));
 tex.magFilter=THREE.NearestFilter;tex.minFilter=THREE.LinearMipmapLinearFilter;tex.generateMipmaps=true;tex.colorSpace=THREE.SRGBColorSpace;tex.needsUpdate=true;
-const glow={value:0},mat=new THREE.MeshLambertMaterial({vertexColors:true}),glassMat=new THREE.MeshLambertMaterial({vertexColors:true,transparent:true,depthWrite:false});
+const glow={value:0},mat=new THREE.MeshLambertMaterial({vertexColors:true}),glassMat=new THREE.MeshLambertMaterial({vertexColors:true,transparent:true,depthWrite:false}),glassDepth=new THREE.MeshBasicMaterial({colorWrite:false,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:2}); // only the nearest sheet of glass is drawn
 mat.onBeforeCompile=glassMat.onBeforeCompile=s=>{
   s.uniforms.tiles={value:tex};s.uniforms.glow=glow;
   s.vertexShader='attribute vec4 tl;varying vec4 vT;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvT=tl;');
   s.fragmentShader='precision highp sampler2DArray;uniform sampler2DArray tiles;uniform float glow;varying vec4 vT;\n'+s.fragmentShader
-    .replace('#include <map_fragment>','vec4 tc=texture(tiles,vec3(vT.xy,floor(vT.z+.5)));diffuseColor*=tc;diffuseColor.a=mix(diffuseColor.a,.93,clamp(vT.w*glow*.7,0.,1.));')
+    .replace('#include <map_fragment>','vec4 tc=texture(tiles,vec3(vT.xy,floor(vT.z+.5)));if(tc.a<.2)discard;diffuseColor*=tc;diffuseColor.a=mix(diffuseColor.a,.93,clamp(vT.w*glow*.7,0.,1.));')
     .replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=vT.w>1.99?(vT.w-2.)*glow*tc.rgb:vT.w*glow*vec3(1.,.55,.16)*(.35+tc.r);');
 };
 const GLOWS={glass_pane:1,lantern:1.6,campfire:1.6,sea_lantern:2.8,end_rod:2.8,glowstone:2.8,shroomlight:2.9,pearlescent_froglight:3,verdant_froglight:3,ochre_froglight:3,white_stained_glass_pane:1}, HALF=WS/2; // 2 and up: lit in the block's own colour
@@ -27,25 +27,27 @@ const face=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshBasicMateri
 
 const trail=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:'#fff',depthTest:false}));trail.visible=false;trail.renderOrder=9;scene.add(trail);
 let theme=0,ver=0,town=newTown(),size=1,paint=1,tool='build',G=null,undo=[],redo=[],night=false,sound=true,cutY=1e9,turn=0,nid=1;
-let variant={terrain:0,stairs:0,bridge:0,path:1,deck:0,canopy:0,decor:'tree'};
+let variant={terrain:0,stairs:0,bridge:0,path:1,deck:0,canopy:0,decor:'tree',landmark:'chapel'};
 let walker=null,deep=false,clip=null,quiet=false,lastFinds=new Set(),justFound=false;const found=new Set();
 let meshes=new Map(),hashes=new Map(),lists=new Map(),pops=[],dirty=true,span=70;
 let view={t:.72,p:.5,d:200,x:-10,y:9,z:-6}; // turn, pitch, distance, target
 const col=new THREE.Color();
 
 const nice=n=>n.replace(/_/g,' ').replace(/^./,c=>c.toUpperCase());
+const TUBE=/^(purple|cyan|lime|orange|magenta|yellow|red|light_blue)_concrete$/; // light tubes of the cyberpunk theme
+const sameGlass=(b,id,ax)=>{if(!id||!seeThrough(id))return false;const n=REG[id];return n.kind===b.kind&&(b.kind==='cube'||ax!==1||['north','east','south','west'].every(k=>b.p[k]!=='true'||n.p[k]==='true'))};
 function meshEnt(o,ids){
-  const ent=G.ents[o], {vox}=G, q=ent.cell?ent:null, i0=ids[0];
+  const ent=G.ents[o], {vox}=G, q=ent.cell?ent:null, i0=ids[0], tubes=(ent.m?ent.m.t:ent.item?.th)===5;
   const gnd=ent.ground||ent.lines, ox=gnd?HALF:q?q.X+q.S/2:i0%DX-P+.5, oz=gnd?HALF:q?q.Z+q.S/2:Math.floor(i0/DX)%DZ-P+.5, oy=gnd?0:q?q.Y:Math.max(0,Math.floor(i0/(DX*DZ))-YB), hidden=q&&q.Y>=cutY;
   const buf=()=>({pos:[],nor:[],tl:[],clr:[],ind:[]}),solidB=buf(),glassB=buf();const g=(x,y,z)=>y>=cutY?0:G.get(x,y,z),op=(x,y,z)=>{const n=g(x,y,z);return isOp(n)&&!seeThrough(n)?1:0};
   if(!hidden)for(const i of ids){
     const id=vox[i],b=REG[id],x=i%DX-P,z=Math.floor(i/DX)%DZ-P,y=Math.floor(i/(DX*DZ))-YB;if(y>=cutY)continue;
     if(!deep&&y<-1||!deep&&(y===-1&&b.name!=='water'&&b.kind==='cube'&&op(x,0,z)))continue; // under the meadow: exported, never seen
-    const clr0=seeThrough(id),{pos,nor,tl,clr,ind}=clr0?glassB:solidB,full=b.kind==='cube',gl=(GLOWS[b.name]||0)*(b.kind!=='pane'||rnd(ox|0,oy,oz|0,12)<.8?1:.12);
+    const clr0=seeThrough(id),{pos,nor,tl,clr,ind}=clr0?glassB:solidB,full=b.kind==='cube',gl=(tubes&&TUBE.test(b.name)?3.3:GLOWS[b.name]||0)*(b.kind!=='pane'||rnd(ox|0,oy,oz|0,12)<.8?1:.12);
     if(full&&op(x+1,y,z)&&op(x-1,y,z)&&op(x,y+1,z)&&op(x,y,z+1)&&op(x,y,z-1)&&op(x,y-1,z))continue;
     for(const q of boxes(id))for(let ax=0;ax<3;ax++)for(const s of[0,1]){
       const e=q[ax+s*3],dn=[0,0,0];dn[ax]=s?1:-1;
-      if(e===(s?16:0)){if(y===-YB+1&&ax===1&&!s)continue;if(op(x+dn[0],y+dn[1],z+dn[2])||(clr0&&g(x+dn[0],y+dn[1],z+dn[2])===id))continue}
+      if(e===(s?16:0)){if(y===-YB+1&&ax===1&&!s)continue;if(op(x+dn[0],y+dn[1],z+dn[2])||(clr0&&sameGlass(b,g(x+dn[0],y+dn[1],z+dn[2]),ax)))continue}
       const u=(ax+1)%3,v=(ax+2)%3,n=pos.length/3,ti=q[6]??tileFor(b,ax),rot=b.p.axis&&'xyz'.indexOf(b.p.axis)!==ax&&(ax===1?b.p.axis==='x':b.p.axis!=='y');
       const ao=[];
       for(const[a,c]of[[0,0],[1,0],[1,1],[0,1]]){
@@ -60,9 +62,9 @@ function meshEnt(o,ids){
     }
   }
   let m=meshes.get(ent.key);
-  if(m){m.geometry.dispose();m.children[0].geometry.dispose()}else{m=new THREE.Mesh(undefined,mat);m.castShadow=m.receiveShadow=true;const c=new THREE.Mesh(undefined,glassMat);c.receiveShadow=true;c.renderOrder=1;m.add(c);scene.add(m);meshes.set(ent.key,m)}
+  if(m){m.geometry.dispose();m.children[0].geometry.dispose()}else{m=new THREE.Mesh(undefined,mat);m.castShadow=m.receiveShadow=true;const c=new THREE.Mesh(undefined,glassMat);c.receiveShadow=true;c.renderOrder=2;const c2=new THREE.Mesh(undefined,glassDepth);c2.renderOrder=1;m.add(c,c2);scene.add(m);meshes.set(ent.key,m)}
   const make=({pos,nor,tl,clr,ind})=>{const ge=new THREE.BufferGeometry();ge.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));ge.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));ge.setAttribute('tl',new THREE.Float32BufferAttribute(tl,4));ge.setAttribute('color',new THREE.Float32BufferAttribute(clr,3));ge.setIndex(ind);return ge};
-  m.geometry=make(solidB);m.children[0].geometry=make(glassB);m.children[0].visible=glassB.ind.length>0;m.position.set(ox-HALF,oy,oz-HALF);m.visible=solidB.ind.length+glassB.ind.length>0;
+  m.geometry=make(solidB);m.children[0].geometry=m.children[1].geometry=make(glassB);m.children[0].visible=m.children[1].visible=glassB.ind.length>0;m.position.set(ox-HALF,oy,oz-HALF);m.visible=solidB.ind.length+glassB.ind.length>0;
 }
 function regen(){G=generate(town,{inside:$('o-inside').checked,furn:$('o-furn').checked,dv:VERSIONS[ver].dv})}
 function rebuild(all){

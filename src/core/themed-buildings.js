@@ -1,6 +1,6 @@
   // ---- buildings of the other themes
   function mixAt(t,x,y,z){const r=rnd(x,y,z,9);return B(t.find(m=>r<=m[0])[1])}
-  function neon(c){return B(c+'_stained_glass')}
+  function neon(c){return B(c==='white'?'sea_lantern':c+'_concrete')}
   function beam(m,ax='y'){return/_(log|stem)$/.test(m.frame)?log(m.frame,ax):B(m.frame)}
   function doorSteps(q,d,M,sm,fill){const Y=q.Y,f=opp(d);for(let k=0;k<9;k++){const[bx,bz]=at(q,d,M,1+k);if(Y-k<standAt(bx,bz))break;for(const a of k||Y>standAt(...at(q,d,M,1))?[M-1,M,M+1]:[M]){const[cx,cz]=at(q,d,a,1+k);if(Y-k<standAt(cx,cz))continue;add(cx,Y-k,cz,stairs(sm,f),q.o);for(let by=Y-k-1;by>=standAt(cx,cz);by--)add(cx,by,cz,mixAt(fill,cx,by,cz),q.o)}}}
   function themeShell(q){
@@ -12,6 +12,7 @@
       for(let r=0;r<H;r++){let id;
         if(T==='modern')id=B(m.wall);
         else if(T==='japanese')id=g&&r===0?mixAt(SB,px,Y,pz):post?beam(m):r===0||r===H-1?beam(m,ax):B(m.wall);
+        else if(T==='steam')id=r===0||r===H-1?B(m.metal):g&&r===1?B('polished_andesite'):log(m.frame);
         else if(T==='desert')id=r===H-1?B(m.band):mixAt(m.mix,px,Y+r,pz);
         else id=post&&!a&&!b&&(i+x+z)%2===0&&r>0&&r<H-1?neon(m.neon):B(r===0?m.frame:m.wall);
         set(px,Y+r,pz,id,o)}
@@ -20,6 +21,7 @@
   function themeSide(q,d,e){
     const {m,x,y,z,Y,S,H,o,g,sd}=q,{M,n,door,openAir,balcony,bury,shore,base,f,ax,deck,shop,onDeck,roofed,end}=e,T=m.look,R=(a,b,c,k)=>rnd(a+sd,b,c,k),v=R(x,y*7+d,z,1),v2=R(x,y*3+d,z,2);
     const out=(a,r,id,k=1)=>{const[bx,bz]=at(q,d,a,k);add(bx,Y+r,bz,id,o)}, top=H-2, live=openAir&&!door&&!balcony, isDoor=door||balcony;
+    const along=a=>{const[x0,z0]=at(q,d,a,0),[x1,z1]=at(q,d,a<M?a-1:a+1,0);return DV.findIndex(([u,w])=>u===x1-x0&&w===z1-z0)}; // direction along the wall, away from its middle
     const pane=T==='modern'?B(m.glazed?'light_blue_stained_glass':'glass_pane'):0;
     const block=(a,r,bx,by,bz)=>{
       if(isDoor&&a===M&&(r===1||r===2))return B(m.door+'_door',{facing:DIRN[f],half:r===1?'lower':'upper',hinge:'left',open:'false'});
@@ -38,10 +40,19 @@
         if(v<.45&&S>5&&Math.abs(a-M)<2&&r>=2&&r<=Math.max(3,top))return a===M?(r===Math.max(3,top)?slab(m.trim,'top'):B('acacia_fence')):r===Math.max(3,top)?stairs(m.trim,(a<M)===(d===0||d===2)?3:1,'top'):B('acacia_fence');
         if(v<.8&&(S>5?a===2||a===S-3:a===M)&&r>=2&&r<=Math.min(3,top))return B('acacia_fence'); return w;
       }
+      if(T==='steam'){
+        const off=Math.abs(a-M),w=S>5?2:1,rib=S>7&&(a===1||a===S-2); if(r===H-1)return B(a%3===1?m.alt:m.metal); if(r===0)return B(g?'polished_andesite':m.metal);
+        if(isDoor)return off===1?(r>2?stairs(m.trim,along(a),'top'):B('glass_pane')):off===2&&S>7?B(m.metal):rib?log(m.frame):B(m.wall); if(!live||bury>r)return a%3===0?log(m.frame):B(m.wall);
+        if(v<.32)return off<w&&r<=top?(r===top&&off===1?stairs(m.trim,along(a),'top'):B('glass_pane')):off===w?B(r===2?m.alt:m.metal):B(m.wall); // a tall arched window
+        if(v<.5)return r>=2&&r<=top?((a-M)&1&&S>5?log(m.frame):B('glass_pane')):B(r===1?'polished_andesite':m.metal); // a row of workshop windows
+        if(v<.66){const d=Math.max(off,Math.abs(r-2));return S>5&&H>4?(off+Math.abs(r-2)<2?B('glass_pane'):d<=1?stairs(m.trim,along(a),r>2?'top':'bottom'):rib?log(m.frame):B(m.wall)):off===0?B(r===2?'glass_pane':m.metal):B(m.wall)} // a porthole
+        if(v<.8)return r>=2&&r<=top&&(S>5?a===2||a===S-3:a===M)?B('glass_pane'):r===1&&S>5?log(m.frame,ax):B(m.wall);
+        return rib?log(m.frame):S>5&&off===2?B('polished_andesite'):B(m.wall);
+      }
       // cyberpunk
       if(r===0)return B((y&1)&&openAir?m.frame:m.frame); if(isDoor)return Math.abs(a-M)===1?B(r>0&&r<=top?m.neon2+'_stained_glass_pane':m.frame):B(m.wall); if(!live||bury>r)return B(a%3===0?m.panel:m.wall);
       // one tint per window, set in a dark frame, with light tubes only as an accent
-      const tint=[m.neon,m.neon2,'light_blue','gray','black'][Math.floor(R(x,y*11+d,z,120)*5)],gl=B(tint+'_stained_glass_pane'),tube=B(m.neon+'_stained_glass'),w=S>5?2:1,off=Math.abs(a-M);
+      const tint=[m.neon,m.neon2,'light_blue','gray','black'][Math.floor(R(x,y*11+d,z,120)*5)],gl=B(tint+'_stained_glass_pane'),tube=neon(m.neon),w=S>5?2:1,off=Math.abs(a-M);
       if(v<.36)return r>=2&&r<=top?(S>7&&off===2?B(m.frame):gl):B(r===1?m.panel:m.frame); // a ribbon along the whole wall
       if(v<.62)return off<w&&r>=1&&r<=top?(S>5||r>1?gl:B(m.panel)):off===w&&S>5?B(m.frame):B(r===H-1?m.frame:m.wall); // a tall bay
       if(v<.84)return r===top&&S>4?(off<=w?tube:B(m.frame)):r>=2&&r<top&&off<w?gl:B(off===w?m.frame:m.panel); // a window under a light tube
@@ -74,6 +85,23 @@
       if(door&&!roofed){const c=['orange_wool','cyan_wool','red_wool','yellow_wool'][Math.floor(v2*4)];for(const a of[M-1,M,M+1])out(a,3,B(a===M?'white_wool':c));out(M+1,2,B('lantern',{hanging:'true'}))}
       if(!g&&live&&!q.up===false&&v>.8&&S>5)for(const a of[M-1,M,M+1]){out(a,0,slab('acacia','top'));for(const r of[1,2])out(a,r,B(r===1?'acacia_trapdoor':'acacia_fence',r===1?{facing:DIRN[d],half:'bottom',open:'true'}:{}));out(a,3,slab('acacia'))}
       if(g&&!door&&low!==null&&low<=0&&v2<.4){out(1,low,B('barrel',{facing:'up',open:'false'}));out(2,low,B('potted_cactus'))}
+    }else if(T==='steam'){
+      const rod=B('lightning_rod',{facing:'up'}),lie=B('lightning_rod',{facing:d&1?'south':'east'}),btn=B('stone_button',{face:'wall',facing:DIRN[d],powered:'false'}),bottom=g?Math.min(0,low??0):0;
+      if(!g&&!balcony)for(let a=rng[0];a<rng[1];a++)out(a,0,slab(m.trim,'bottom'));
+      for(let a=1;a<S-1;a+=2)if(!(door||balcony)||Math.abs(a-M)>1)out(a,H-1,stairs(m.trim,f,'top')); // brackets under the cornice
+      if(door&&!roofed){for(const a of[M-1,M,M+1])out(a,3,stairs(m.trim,f));for(const a of[M-1,M+1])out(a,2,B('lantern',{hanging:'true'}));if(H>4)out(M,4,B('gold_block'))}
+      if(balcony)for(const a of[M-2,M+2])out(a,2,B('lantern',{hanging:'false'}),2);
+      if(live&&v>=.8&&H>4){ // a blank wall gets machinery
+        if(v2<.3&&S>5){gearAt((a,b,id)=>out(M+a,2+b,id),1,B(m.metal),B('iron_block'));out(M+2,H-2,B(m.alt));out(M-2,1,B(m.alt))}
+        else if(v2<.55){for(let a=-1;a<2;a++)for(const r of[1,2,3])out(M+a,r,B(a||r!==2?(a&&r!==2?m.metal:m.alt):'white_concrete'));out(M,2,btn,2);out(M,4,rod);out(M,0,rod)} // a pressure gauge
+        else if(v2<.8&&S>5){for(let a=-1;a<2;a++){out(M+a,2,B(a?m.metal:m.alt));out(M+a,3,B(a?m.alt:m.metal))}for(const a of[-1,1]){out(M+a,1,stairs(m.trim,f,'top'));for(let r=4;r<H;r++)out(M+a,r,rod)}out(M,1,B('campfire',{facing:DIRN[d],lit:'true',signal_fire:'false'}))} // a boiler on the wall
+        else for(let a=-1;a<2;a++)for(const r of[2,3])out(M+a,r,B('iron_trapdoor',{facing:DIRN[d],half:r===2?'bottom':'top',open:'true'})); // a vent
+      }else if(live&&v2<.55){ // pipes with valves, and a run across the top
+        const a=v<.5?S-2:1,s=a===1?1:-1;for(let r=bottom;r<H-1;r++)out(a,r,r===2||r===H-2?B(m.alt):rod);if(v2<.3&&S>5&&H>5){for(let k=1;k<S-3;k++)out(a+s*k,H-2,lie);out(a+s*(S-3),H-2,B(m.alt))}out(a,2,btn,2);
+      }else if(live&&!g&&q.up===0&&v2>.72){ // a hoist under the roof
+        for(const k of[1,2])out(M,H-1,B('stripped_spruce_log',{axis:ax==='x'?'z':'x'}),k);for(let r=2;r<H-1;r++)out(M,r,B('iron_bars'),2);out(M,1,B('barrel',{facing:'up',open:'false'}),2);
+      }
+      if(g&&!door&&low!==null&&low<=0&&v2>.55){out(1,low,B('barrel',{facing:'up',open:'false'}));out(2,low,B(m.metal));out(2,low+1,rod);if(S>7){out(3,low,B(m.alt));out(S-2,low,B('barrel',{facing:DIRN[d],open:'false'}))}}
     }else{
       if(!g&&!balcony)for(let a=rng[0];a<rng[1];a++)out(a,0,(y&1)?slab(m.trim,'bottom'):v2<.5?slab(m.trim,'top'):0);
       if(door&&!roofed)for(const a of[M-1,M,M+1])out(a,3,a===M?neon(m.neon2):neon(m.neon));
@@ -87,13 +115,14 @@
     const m=flats[0].m,L=m.look,S=flats[0].S,M=S>>1, mine=(x,z)=>{const o=cellAt(x,T-1,z);return o&&ents[o].c===flats[0].c&&ents[o].flat&&ents[o].Y+ents[o].H===T};
     for(const q of flats){
       const o=q.o,R=k=>rnd(q.X,T,q.Z,k),put=(i,r,k,id)=>{const x=q.X+i,z=q.Z+k;if(!cellAt(x,T+r,z)&&(r===0||kindAt(x,T+r,z)==='air'))set(x,T+r,z,id,o)}, lad=(i,k)=>kindAt(q.X+i,T,q.Z+k)==='ladder';
-      for(let i=0;i<S;i++)for(let k=0;k<S;k++)if(!lad(i,k))put(i,0,k,B(L==='desert'||L==='japanese'?m.floor:L==='modern'?m.top:(i+k)%4===0?m.panel:m.frame));
+      for(let i=0;i<S;i++)for(let k=0;k<S;k++)if(!lad(i,k))put(i,0,k,B(L==='desert'||L==='japanese'?m.floor:L==='modern'?m.top:L==='steam'?'dark_oak_planks':(i+k)%4===0?m.panel:m.frame));
       const edge=(i,k)=>DV.some(([a,b])=>!mine(q.X+i+a,q.Z+k+b)&&!cellAt(q.X+i+a,T,q.Z+k+b)), cor=(i,k)=>DV.filter(([a,b])=>!mine(q.X+i+a,q.Z+k+b)).length>1;
       const glassRail=R(130)<.55;
       for(let i=0;i<S;i++)for(let k=0;k<S;k++)if(edge(i,k)){
         if(L==='japanese')put(i,1,k,B(m.trim+'_fence'));
         else if(L==='modern')put(i,1,k,glassRail?B('glass_pane'):slab(m.trim));
         else if(L==='desert'){put(i,1,k,B(m.wall));if(cor(i,k)){put(i,2,k,B(m.wall));put(i,3,k,slab(m.trim))}else if((q.X+i+q.Z+k)&1)put(i,2,k,slab(m.trim))}
+        else if(L==='steam'){const d=DV.findIndex(([a,b])=>!mine(q.X+i+a,q.Z+k+b));put(i,1,k,d<0?B(m.metal):stairs(m.trim,opp(d)));if(cor(i,k)){put(i,1,k,B(m.metal));put(i,2,k,B('lightning_rod',{facing:'up'}))}else put(i,2,k,B('iron_bars'))} // a low mansard edge
         else{put(i,1,k,cor(i,k)?B(m.wall):B('iron_bars'));if(cor(i,k))put(i,2,k,neon(m.neon))}
       }
       if(q.up!==0||L==='japanese')continue; const p=R(131), lone=[0,1,2,3].every(d=>!nb(q,d)), clear=(a,b)=>!lad(a,b)&&kindAt(q.X+a,T+1,q.Z+b)==='air';
@@ -107,6 +136,16 @@
         if(p<.32&&S>5){for(const i of[M-1,M+1])for(const k of[M-1,M+1])for(const r of[1,2])put(i,r,k,B('acacia_fence'));for(let i=M-1;i<=M+1;i++)for(let k=M-1;k<=M+1;k++)put(i,3,k,B(i&1?'orange_wool':'white_wool'));put(M,1,M,B('red_carpet'))}
         else if(p<.6){put(M,1,M,B('barrel',{facing:'up',open:'false'}));put(M,2,M,B('potted_cactus'));put(M+1,1,M,B('hay_block',{axis:'y'}))}
         else if(p<.75)for(let i=M-1;i<=M+1;i++)put(i,1,M,B('orange_carpet'));
+      }else if(L==='steam'){
+        const smoke=B('campfire',{facing:'north',lit:'true',signal_fire:lone?'true':'false'}),stack=(i,k,h)=>{for(let r=1;r<=h;r++)put(i,r,k,B(r===h||r===2?m.metal:'bricks'));put(i,h+1,k,smoke)}, all=(a,b,c,d)=>{for(let i=a;i<=c;i++)for(let k=b;k<=d;k++)if(!clear(i,k))return false;return true};
+        if(p<.3){const h=(lone?5:3)+(S>5?1:0),a=M+(lad(M,M)?1:0);stack(a,M,h);if(S>5){stack(a,M+2<S-1?M+2:M+1,h-2);for(let k=M+1;k<M+2;k++)put(a,2,k,B('lightning_rod',{facing:'south'}))}}
+        else if(p<.5&&S>5&&all(M-2,M-2,M+2,M+2)){ // a glass dome on copper ribs
+          for(let i=-2;i<3;i++)for(let k=-2;k<3;k++){const d=Math.hypot(i,k);if(d>2.4)continue;const e=Math.max(Math.abs(i),Math.abs(k)),h=e===2?1:e===1?2:3;for(let r=h;r>=(e===2?1:h);r--)put(M+i,r,M+k,!i||!k?B(m.metal):B('yellow_stained_glass'));if(e===2)put(M+i,2,M+k,!i||!k?stairs(m.trim,Math.abs(i)>Math.abs(k)?(i>0?3:1):k>0?0:2):0)}
+          for(const i of[-1,1])for(const k of[-1,1])put(M+i,1,M+k,B('yellow_stained_glass'));put(M,4,M,B('lightning_rod',{facing:'up'}))}
+        else if(p<.66&&S>5&&all(M-1,M-1,M+1,M+1)){for(const i of[M-1,M+1])for(const k of[M-1,M+1])for(const r of[1,2])put(i,r,k,B('iron_bars'));for(let i=M-1;i<=M+1;i++)for(let k=M-1;k<=M+1;k++){for(const r of[3,4,5])put(i,r,k,B(r===4?m.alt:'spruce_planks'));put(i,6,k,slab(m.trim))}put(M,2,M,B('lightning_rod',{facing:'up'}));put(M,1,M,B('lightning_rod',{facing:'up'}))} // water tank
+        else if(p<.8){put(M,1,M,B('polished_andesite'));put(M,2,M,B('iron_bars'));put(M,3,M,B(m.metal));for(const[a,b,e]of[[1,0,0],[-1,0,0],[0,1,1],[0,-1,1]])for(const w of[1,2])if(S>5||w<2)put(M+a*w,3,M+b*w,slab(e?'dark_oak':m.trim,'top'));put(M,4,M,B('lightning_rod',{facing:'up'}))} // a wind rotor
+        else if(p<.9&&S>5){put(M,1,M,B('polished_andesite'));put(M,2,M,B(m.metal));for(let e=0;e<3;e++)put(M+e,3+(e>>1),M,B(e===2?m.alt:m.metal));put(M+3,4,M,B('light_blue_concrete'));put(M-1,2,M,B('lantern',{hanging:'false'}));put(M-1,1,M,stairs('dark_oak',3))} // a telescope
+        else{put(M,1,M,B(m.metal));put(M+1,1,M,B(m.alt));put(M-1,1,M,B(m.alt));put(M,2,M,B('lightning_rod',{facing:'up'}));put(M+1,2,M,smoke)}
       }else{
         const h=lone?S+3:3;
         if(p<.35){for(let r=1;r<=h;r++)put(M,r,M,r>h-2?B('lightning_rod',{facing:'up'}):B('iron_bars'));for(const[a,b]of DV)put(M+a,h-2,M+b,B('iron_bars'));put(M,h+1,M,neon('red'))}
@@ -146,6 +185,7 @@
     for(const q of tops){const M=S>>1,e=hm.get((q.X+M)+','+(q.Z+M));if(e&&e.flat&&[0,1,2,3].every(d=>!nb(q,d))){for(const r of[1,2])set(q.X+M,T+e.t+r,q.Z+M,r===1?B('gold_block'):B('lightning_rod',{facing:'up'}),q.o)}}
   }
   function themedDeco(k,h){
+    if(NORTH.has(k))return northDeco(k,h);
     const {p,F,AX,s,x,y,z,o,r}=h, FE=n=>B(n+'_fence'), lampBlock=h.th===5?B('pearlescent_froglight',{axis:'y'}):B('sea_lantern'), box=(a,b,c,d,e,f,id)=>{for(let i=a;i<=d;i++)for(let j=b;j<=e;j++)for(let q=c;q<=f;q++)p(i,j,q,typeof id==='function'?id(i,j,q):id)};
     switch(k){
       // modern
@@ -175,7 +215,7 @@
       case'surf':for(let n=0;n<=s+1;n++){const c=['red','yellow','light_blue','lime','orange'][n%5]+'_concrete';for(const q of[0,1,2])p(n,q,0,B(q===1?'white_concrete':c))}p(-1,0,0,FE('birch'));p(-1,1,0,FE('birch'));p(s+2,0,0,FE('birch'));p(s+2,1,0,FE('birch'));break;
       // cyberpunk
       case'neonsign':{const h2=[4,6,9][s],c=['magenta','cyan','lime','orange'][Math.floor(rnd(x,1,z,155)*4)];for(let q=0;q<h2+2;q++)p(0,q,0,B(q<1?'polished_blackstone_bricks':'iron_bars'));for(let q=2;q<h2+2;q++)for(let i=1;i<=1+(s>0);i++)p(i,q,0,(q+i)%3===0?B('black_concrete'):neon(q%2?c:'white'));break}
-      case'hologram':{const n=[1,2,3][s];for(let i=-n;i<=n;i++)for(let j=-n;j<=n;j++)if(Math.hypot(i,j)<=n+.3)p(i,0,j,B(Math.hypot(i,j)>n-.7?'black_concrete':'sea_lantern'));for(let q=2;q<=2+n*2;q++)for(let i=-n;i<=n;i++)for(let j=-n;j<=n;j++){const d=Math.hypot(i,j,q-2-n);if(d<=n+.2&&d>n-.8)p(i,q,j,neon((i+j+q)%2?'cyan':'light_blue'))}break}
+      case'hologram':{const n=[1,2,3][s];for(let i=-n;i<=n;i++)for(let j=-n;j<=n;j++)if(Math.hypot(i,j)<=n+.3)p(i,0,j,B(Math.hypot(i,j)>n-.7?'black_concrete':'sea_lantern'));for(let q=2;q<=2+n*2;q++)for(let i=-n;i<=n;i++)for(let j=-n;j<=n;j++){const d=Math.hypot(i,j,q-2-n);if(d<=n+.2&&d>n-.8)p(i,q,j,B(((i+j+q)%2?'cyan':'light_blue')+'_stained_glass'))}break}
       case'vending':for(let n=0;n<=s;n++){const c=['magenta','cyan','lime'][n%3];p(n,0,0,B(c+'_concrete'));p(n,1,0,neon(c));p(n,2,0,slab('polished_blackstone_brick'))}break;
       case'hovercar':{const c=['cyan','magenta','yellow'][Math.floor(rnd(x,1,z,156)*3)],L=2+(s>1);box(-L,2,0,L,2,2,B('gray_concrete'));box(-L+1,1,0,L-1,1,2,(i,j,q)=>q===1?0:neon(c));box(-L+1,3,0,L-1,3,2,(i)=>neon(i>0?'light_blue':'black'));p(L+1,2,1,neon('white'));p(-L-1,2,0,neon('red'));p(-L-1,2,2,neon('red'));break}
       case'noodles':{const w=1+s;box(-w,0,0,w,0,0,B('black_concrete'));box(-w,1,0,w,1,0,slab('deepslate_tile'));for(const i of[-w,w])for(let q=0;q<4;q++)p(i,q,-2,B('iron_bars'));box(-w,4,-2,w,4,1,(i)=>neon((i+9)%2?'red':'orange'));box(-w,0,-3,w,3,-3,B('purple_concrete'));for(let i=-w+1;i<w;i++)p(i,3,1,B('lantern',{hanging:'true'}));for(let i=-w;i<=w;i++)p(i,0,2,slab('polished_blackstone_brick'));p(0,5,1,neon('magenta'));break}

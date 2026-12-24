@@ -72,6 +72,7 @@
       // 1. a slim tower of five storeys or more
       if(q.up===0&&q.y>=4&&[0,1,2].every(k=>{const r=byKey.get(q.l+':'+q.x+','+(q.y-k)+','+q.z);return r&&lone(r)})){
         if(m.castle){for(const[a,b]of[[0,0],[S-1,0],[0,S-1],[S-1,S-1]]){set(X+a,T+1,Z+b,B('stone_bricks'),o);set(X+a,T+2,Z+b,B('campfire',{facing:'north',lit:'true',signal_fire:'true'}),o)}finds.add('Beacon tower')}
+        else if(m.t===6)northernLights(q,T);
         else if(!m.look){ // clock faces below an open belfry
           const c=byKey.get(q.l+':'+q.x+','+(q.y-1)+','+q.z),R=S>5?2:1,cy=c.Y+2;
           for(let d=0;d<4;d++){
@@ -88,6 +89,9 @@
         }else if(m.look==='desert'){
           for(let i=-1;i<=S;i++)for(let k=-1;k<=S;k++)if((i<0||k<0||i===S||k===S)){over(X+i,Y,Z+k,B(m.band),o);over(X+i,Y+1,Z+k,B('acacia_fence'),o);add(X+i,Y-1,Z+k,stairs(m.trim,k<0?2:k===S?0:i<0?1:3,'top'),o)}
           let y=T+S+4;while(y>T&&!get(X+M,y,Z+M))y--;for(const r of[1,2])set(X+M,y+r,Z+M,B(r===2?'gold_block':'acacia_fence'),o);finds.add('Minaret');
+        }else if(m.look==='steam'){
+          const c=byKey.get(q.l+':'+q.x+','+(q.y-1)+','+q.z),G2=S>5?2:1,cy=c.Y+2;for(let d=0;d<4;d++){for(let a=-G2-1;a<=G2+1;a++)for(let b=-G2-1;b<=G2+1;b++){const[x1,z1]=at(c,d,M+a,1);over(x1,cy+b,z1,0,o)}gearAt((a,b,id)=>{const[x1,z1]=at(c,d,M+a,1);over(x1,cy+b,z1,id,o)},G2,B(m.metal),B('gold_block'))}
+          for(let r=1;r<6;r++)for(const i of[1,S-2]){over(X+i,T+r,Z+1,B(r===5?m.metal:'bricks'),o)}for(const i of[1,S-2])over(X+i,T+6,Z+1,B('campfire',{facing:'north',lit:'true',signal_fire:'true'}),o);finds.add('Clockwork tower');
         }else{
           const R=M+2.4;for(let i=-3;i<S+3;i++)for(let k=-3;k<S+3;k++){const e=Math.hypot(i-M,k-M);if(e<=R+.5&&e>R-.6)for(const[y,c]of[[Y+2,m.neon],[Y-2,m.neon2]])add(X+i,y,Z+k,neon(c),o)}
           for(let r=1;r<14;r++)set(X+M,T+r,Z+M,r===1?B('sea_lantern'):neon(r%3?m.neon2:'white'),o);finds.add('Neon halo');
@@ -109,7 +113,7 @@
         for(let k=1;k<=S;k++){const[x,z]=at(q,d,M,k),h=rnd(x,y,z,171);
           if(t===3){for(const a of[-1,0,1]){const[p,r]=at(q,d,M+a,k);over(p,y+1,r,B(a?'white_wool':k&1?'orange_wool':'cyan_wool'),o)}}
           else if(t===5){over(x,y+1,z,B((k&1?m.neon:m.neon2)+'_stained_glass_pane'),o)}
-          else{over(x,y+1,z,B(t===1?'iron_bars':t===2?'spruce_fence':'dark_oak_fence'),o);if(t===2||t===1){if(k%2===0)over(x,y,z,B(t===1?'sea_lantern':'lantern',t===1?{}:{hanging:'true'}),o)}else if(k>1&&k<S&&h<.8)over(x,y,z,B(cols[Math.floor(h*7.4)%6]+'_stained_glass_pane'),o)}
+          else{over(x,y+1,z,B(t===1?'iron_bars':t===2?'spruce_fence':'dark_oak_fence'),o);if(t===2||t===1||t>5){if(k%2===0)over(x,y,z,B(t===1?'sea_lantern':'lantern',t===1?{}:{hanging:'true'}),o)}else if(k>1&&k<S&&h<.8)over(x,y,z,B(cols[Math.floor(h*7.4)%6]+'_stained_glass_pane'),o)}
         }
         finds.add(t===0||t===4?'Washing line':t===3?'Shaded lane':'Lights over the lane');
       }
@@ -117,7 +121,7 @@
       if(!q.g&&!C(q.l,q.x,q.y-1,q.z))for(const d of[0,1])if(nb(q,d,-1)&&nb(q,opp(d),-1)){
         let road=false;for(let a=0;a<S;a++)if(pathAt(X+a,Z+M)||pathAt(X+M,Z+a))road=true;if(!road)continue;
         add(X+M,Y-1,Z+M,B('lantern',{hanging:'true'}),o);
-        for(const s of[cw(d),ccw(d)])for(const a of[M-1,M,M+1]){const[x,z]=at(q,s,a,0);if(m.castle){for(const r of[1,2])add(x,Y-r,z,B('iron_bars'),o)}else if(a!==M){const[x1,z1]=at(q,s,a,1);add(x1,Y,z1,B(m.look==='cyber'?m.neon+'_stained_glass':'red_wool'),o);add(x1,Y-1,z1,B(m.look==='cyber'?m.neon2+'_stained_glass_pane':'red_wool'),o)}}
+        for(const s of[cw(d),ccw(d)])for(const a of[M-1,M,M+1]){const[x,z]=at(q,s,a,0);if(m.castle){for(const r of[1,2])add(x,Y-r,z,B('iron_bars'),o)}else if(a!==M){const[x1,z1]=at(q,s,a,1);add(x1,Y,z1,m.look==='cyber'?neon(m.neon):B('red_wool'),o);add(x1,Y-1,z1,B(m.look==='cyber'?m.neon2+'_stained_glass_pane':'red_wool'),o)}}
         finds.add('Gateway');
       }
     }

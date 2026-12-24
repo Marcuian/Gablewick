@@ -29,7 +29,7 @@ const TILES=[],TI={};
   for(const h in HUE){if(TI[h+'_concrete']===undefined)flat(h+'_concrete',HUE[h],.025);if(TI[h+'_terracotta']===undefined)flat(h+'_terracotta',CLAY[h],.07);if(TI[h+'_wool']===undefined)flat(h+'_wool',h==='white'?'#e6e3da':HUE[h],.12);const g=hex(GLASS[h]),d=sh(g,.62);tile(h+'_stained_glass',(x,y)=>x===0||y===0||x===15||y===15?d:n(g,.03))}
   plank('birch_planks','#c8b77a');plank('jungle_planks','#a17350');plank('cherry_planks','#e3b3ad');plank('bamboo_planks','#c4ad50');plank('mangrove_planks','#76352f');plank('crimson_planks','#6a344b');plank('warped_planks','#2b6963');plank('pale_oak_planks','#e4dad8');
   logs('birch_log','#d9d6cc','#c1b27a');logs('jungle_log','#57441b','#a17350');logs('acacia_log','#676157','#a85a34');logs('cherry_log','#38212b','#e3b3ad');logs('mangrove_log','#54432a','#76352f');logs('crimson_stem','#5d1a1e','#6a344b');logs('pale_oak_log','#584d4b','#e4dad8');logs('stripped_spruce_log','#73593a','#8a6a42');logs('stripped_birch_log','#c6b27a','#d2c08c');
-  for(const[k,c,a]of[['chest','#a0702c',.14],['cauldron','#3f4144',.12],['farmland','#5a3a22',.2],['wheat','#d8b448',.2],['carrots','#4f9a2f',.25],['potatoes','#5f9f3a',.25],['cherry_leaves','#eab0cd',.18],['birch_leaves','#6d9a45',.45],['jungle_leaves','#3f8a2a',.45],['acacia_leaves','#6f8f33',.45],['smooth_sandstone','#dfd3a4',.03],['smooth_quartz','#ece6df',.02],['calcite','#dfe0dc',.05],['terracotta','#98603f',.07],['gold_block','#f6d23d',.08],['iron_block','#dcdcdc',.04],['copper_bars','#c0704f',.14],['pale','#ffffff',.01],['rod','#fbf6ea',.02],['lightning_rod','#c77a56',.1],['bamboo','#6f9a34',.18],['bamboo_leaf','#5f9a2f',.25],['cactus','#5a8a2f',.2],['smooth_stone','#9f9f9f',.05],['shroomlight','#f19a4b',.22],['glowstone','#e8b56a',.35],['prismarine','#639c90',.14]])flat(k,c,a);
+  for(const[k,c,a]of[['snow_block','#f3f8f8',.03],['chest','#a0702c',.14],['cauldron','#3f4144',.12],['farmland','#5a3a22',.2],['wheat','#d8b448',.2],['carrots','#4f9a2f',.25],['potatoes','#5f9f3a',.25],['cherry_leaves','#eab0cd',.18],['birch_leaves','#6d9a45',.45],['jungle_leaves','#3f8a2a',.45],['acacia_leaves','#6f8f33',.45],['smooth_sandstone','#dfd3a4',.03],['smooth_quartz','#ece6df',.02],['calcite','#dfe0dc',.05],['terracotta','#98603f',.07],['gold_block','#f6d23d',.08],['iron_block','#dcdcdc',.04],['copper_bars','#c0704f',.14],['pale','#ffffff',.01],['rod','#fbf6ea',.02],['lightning_rod','#c77a56',.1],['bamboo','#6f9a34',.18],['bamboo_leaf','#5f9a2f',.25],['cactus','#5a8a2f',.2],['smooth_stone','#9f9f9f',.05],['shroomlight','#f19a4b',.22],['glowstone','#e8b56a',.35],['prismarine','#639c90',.14]])flat(k,c,a);
   {const c=hex('#d9cb93'),e=hex('#cdbd82');tile('sandstone',(x,y)=>n(y<4?c:y===7||y===12?sh(e,.88):e,.05));const f=hex('#b9622a');tile('red_sandstone',(x,y)=>n(y===7||y===12?sh(f,.85):f,.06));tile('cut_red_sandstone',(x,y)=>n(sh(f,y===0||y===15||x===0||x===15?.86:1),.05))}
   {const c=hex('#8c8f8f');tile('polished_andesite',(x,y)=>n(sh(c,x===0||y===0||x===15||y===15?.86:1),.06))}
   {const c=hex('#ebe5dc');tile('quartz_pillar',(x,y)=>n(sh(c,x%4===0?.88:1),.02));tile('quartz_pillar_end',(x,y)=>n(sh(c,Math.max(Math.abs(x-7.5),Math.abs(y-7.5))%3<1?.9:1),.02))}
@@ -37,6 +37,7 @@ const TILES=[],TI={};
   for(const[k,a,b]of[['pearlescent','#f6d3ee','#ffeefa'],['verdant','#bff2a4','#ecffd8'],['ochre','#f7d678','#fff6c8']]){const A=hex(a),C=hex(b);tile(k+'_froglight',(x,y)=>n(x<2||y<2||x>13||y>13?A:C,.04))}
   brick('deepslate_tiles','#3b3c40','#232428',8,8,.14);brick('polished_blackstone_bricks','#36323b','#1d1a21',16,8,.12);brick('red_nether_bricks','#5a1015','#2c0709',8,4,.14);brick('mud_bricks','#8d6b51','#6d5040',8,4,.1);brick('dark_prismarine','#335e4d','#244638',8,8,.12);brick('purpur_block','#ab7dab','#8c5f8c',8,8,.08);brick('prismarine_bricks','#64a596','#4a8276',8,8,.1);
   {const c=hex('#c26c4e'),d=hex('#4fa183');for(const[k,q]of[['waxed_cut_copper',c],['waxed_oxidized_cut_copper',d]])tile(k,(x,y)=>n(sh(q,x%8===7||y%8===7?.78:x%8===0||y%8===0?1.08:1),.07))}
+  {const a=hex('#63676b');tile('iron_bars',(x,y)=>n(sh(a,x%6===2?.7:1),.1))}
   {const w=hex('#a5814c'),k=['#8e2f2a','#2f5a8e','#3f7a3a','#c79a3a','#6a3f7a','#7a5a36'].map(hex);tile('bookshelf',(x,y)=>y%8<2||y===15?n(w,.08):y%8===7&&x%3===0?sh(w,.5):n(sh(k[(x*7+(y>>3)*5)%6],x%3===2?.7:1),.08));
    const c=hex('#8a5e34');tile('crafting_table',(x,y)=>n(x<1||y<1||x>14||y>14?sh(c,.6):x===8||y===8?sh(c,.72):sh(c,1.12),.08));
    const s=hex('#7c7c7c');tile('furnace',(x,y)=>x>3&&x<12&&y>8&&y<14?n(hex('#2a2320'),.2):y===5&&x>2&&x<13?sh(s,.55):n(sh(s,x<1||y<1||x>14||y>14?.75:1),.1))}
@@ -48,13 +49,15 @@ const TILES=[],TI={};
   {const a=hex('#3b3f45'),b=hex('#ffc861');tile('lantern',(x,y)=>x>5&&x<10&&y>1&&y<6?b:a)}
   {const c=hex('#7d5a36');tile('spruce_door',(x,y)=>n(sh(c,x%5===2?.7:x===5||x===10?.72:1),.1));tile('spruce_trapdoor',(x,y)=>n(sh(c,y%4===3?.55:x<2||x>13?.8:1.05),.08));tile('ladder',()=>n(hex('#9a7647'),.12))}
 }
+// iron bars have real gaps
+{const d=TILES[TI.iron_bars];for(let y=0;y<16;y++)for(let x=0;x<16;x++)d[(y*16+x)*4+3]=x%6===1||x%6===2||y===0||y===15?255:0}
 // see-through tiles: a firm frame round clear glass
 for(const n in TI)if(n==='glass_pane'||n.endsWith('_stained_glass')){const d=TILES[TI[n]],mid=n==='glass_pane'?95:n[0]==='w'?205:n.startsWith('black')?190:n.startsWith('gray')?150:128;for(let y=0;y<16;y++)for(let x=0;x<16;x++){const e=x===0||y===0||x===15||y===15||(n==='glass_pane'&&(x===7||x===8));d[(y*16+x)*4+3]=e?245:mid}}
 const PARTS=/_(stairs|slab|fence|wall)$/, WHOLE=b=>TI[b+'_planks']!==undefined&&b!=='brick'?b+'_planks':TI[b]!==undefined?b:TI[b+'s']!==undefined?b+'s':TI[b+'_block']!==undefined?b+'_block':'stone';
 const tileMemo={};
 const tileFor=(b,ax)=>{ // ax 0:x 1:y 2:z face normal axis
   const n=b.name,k=n+ax+(b.p.axis||'');if(tileMemo[k]!==undefined)return tileMemo[k]; let t=n;
-  if(PARTS.test(n))t=WHOLE(n.replace(PARTS,''));else if(n==='iron_bars')t='iron';else if(n.endsWith('_carpet'))t=n.replace('_carpet','_wool');else if(n.endsWith('_glass_pane'))t=n.replace('_pane','');else if(n==='end_rod')t='rod';else if(n==='copper_lantern')t='lantern';
+  if(PARTS.test(n))t=WHOLE(n.replace(PARTS,''));else if(n==='iron_bars')t='iron_bars';else if(n.endsWith('_carpet'))t=n.replace('_carpet','_wool');else if(n.endsWith('_glass_pane'))t=n.replace('_pane','');else if(n==='end_rod')t='rod';else if(n==='copper_lantern')t='lantern';
   else if(n==='grass_block'&&ax!==1)t='grass_side';else if(n==='barrel'&&ax===1)t='barrel_top';else if(b.kind==='button')t='dark_oak_planks';
   else if(b.p.axis&&{x:0,y:1,z:2}[b.p.axis]===ax&&TI[n+'_end']!==undefined)t=n+'_end';
   if(TI[t]===undefined)(window.__miss=window.__miss||new Set()).add(t);
@@ -92,6 +95,7 @@ function boxes(id){
     case'pane':case'fence':case'wall':{const t=b.kind==='pane'?1:b.kind==='fence'?2:4;if(b.kind!=='pane')o.push([8-t,0,8-t,8+t,16,8+t]);let any=0;
       for(let d=0;d<4;d++){if(p[DIRN[d]]!=='true'&&p[DIRN[d]]!=='low')continue;any=1;const s=side(d,8-(b.kind==='pane'?0:t)),mk=(y0,y1,h)=>{const q=[...s];q[1]=y0;q[4]=y1;if(d&1){q[2]=8-h;q[5]=8+h}else{q[0]=8-h;q[3]=8+h}o.push(q)};
         if(b.kind==='pane')mk(0,16,1);else if(b.kind==='fence'){mk(6,9,1);mk(12,15,1)}else mk(0,14,3)}
+      if(b.kind==='pane'){const on=k=>p[DIRN[k]]==='true';if(on(0)&&on(2)){o=o.filter(q=>q[3]-q[0]>2);o.push([7,0,0,9,16,16])}if(on(1)&&on(3)){o=o.filter(q=>q[5]-q[2]>2);o.push([0,0,7,16,16,9])}} // straight panes are one sheet, without a seam
       if(b.kind==='pane'&&!any)o.push([7,0,7,9,16,9]);break}
     case'lantern':o=p.hanging==='true'?[[5,1,5,11,8,11],[6,8,6,10,10,10],[7,10,7,9,16,9]]:[[5,0,5,11,7,11],[6,7,6,10,9,10]];break;
     case'lily_pad':o=[[1,0,1,15,1,15]];break;
@@ -112,12 +116,12 @@ const sun=new THREE.DirectionalLight('#fff',2), hemi=new THREE.HemisphereLight('
 sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);sun.shadow.bias=-.0006;sun.shadow.normalBias=.35;
 const tex=new THREE.DataArrayTexture(new Uint8Array(TILES.length*1024),16,16,TILES.length);TILES.forEach((t,i)=>tex.image.data.set(t,i*1024));
 tex.magFilter=THREE.NearestFilter;tex.minFilter=THREE.LinearMipmapLinearFilter;tex.generateMipmaps=true;tex.colorSpace=THREE.SRGBColorSpace;tex.needsUpdate=true;
-const glow={value:0},mat=new THREE.MeshLambertMaterial({vertexColors:true}),glassMat=new THREE.MeshLambertMaterial({vertexColors:true,transparent:true,depthWrite:false});
+const glow={value:0},mat=new THREE.MeshLambertMaterial({vertexColors:true}),glassMat=new THREE.MeshLambertMaterial({vertexColors:true,transparent:true,depthWrite:false}),glassDepth=new THREE.MeshBasicMaterial({colorWrite:false,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:2}); // only the nearest sheet of glass is drawn
 mat.onBeforeCompile=glassMat.onBeforeCompile=s=>{
   s.uniforms.tiles={value:tex};s.uniforms.glow=glow;
   s.vertexShader='attribute vec4 tl;varying vec4 vT;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvT=tl;');
   s.fragmentShader='precision highp sampler2DArray;uniform sampler2DArray tiles;uniform float glow;varying vec4 vT;\n'+s.fragmentShader
-    .replace('#include <map_fragment>','vec4 tc=texture(tiles,vec3(vT.xy,floor(vT.z+.5)));diffuseColor*=tc;diffuseColor.a=mix(diffuseColor.a,.93,clamp(vT.w*glow*.7,0.,1.));')
+    .replace('#include <map_fragment>','vec4 tc=texture(tiles,vec3(vT.xy,floor(vT.z+.5)));if(tc.a<.2)discard;diffuseColor*=tc;diffuseColor.a=mix(diffuseColor.a,.93,clamp(vT.w*glow*.7,0.,1.));')
     .replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=vT.w>1.99?(vT.w-2.)*glow*tc.rgb:vT.w*glow*vec3(1.,.55,.16)*(.35+tc.r);');
 };
 const GLOWS={glass_pane:1,lantern:1.6,campfire:1.6,sea_lantern:2.8,end_rod:2.8,glowstone:2.8,shroomlight:2.9,pearlescent_froglight:3,verdant_froglight:3,ochre_froglight:3,white_stained_glass_pane:1}, HALF=WS/2; // 2 and up: lit in the block's own colour
@@ -133,25 +137,27 @@ const face=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshBasicMateri
 
 const trail=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:'#fff',depthTest:false}));trail.visible=false;trail.renderOrder=9;scene.add(trail);
 let theme=0,ver=0,town=newTown(),size=1,paint=1,tool='build',G=null,undo=[],redo=[],night=false,sound=true,cutY=1e9,turn=0,nid=1;
-let variant={terrain:0,stairs:0,bridge:0,path:1,deck:0,canopy:0,decor:'tree'};
+let variant={terrain:0,stairs:0,bridge:0,path:1,deck:0,canopy:0,decor:'tree',landmark:'chapel'};
 let walker=null,deep=false,clip=null,quiet=false,lastFinds=new Set(),justFound=false;const found=new Set();
 let meshes=new Map(),hashes=new Map(),lists=new Map(),pops=[],dirty=true,span=70;
 let view={t:.72,p:.5,d:200,x:-10,y:9,z:-6}; // turn, pitch, distance, target
 const col=new THREE.Color();
 
 const nice=n=>n.replace(/_/g,' ').replace(/^./,c=>c.toUpperCase());
+const TUBE=/^(purple|cyan|lime|orange|magenta|yellow|red|light_blue)_concrete$/; // light tubes of the cyberpunk theme
+const sameGlass=(b,id,ax)=>{if(!id||!seeThrough(id))return false;const n=REG[id];return n.kind===b.kind&&(b.kind==='cube'||ax!==1||['north','east','south','west'].every(k=>b.p[k]!=='true'||n.p[k]==='true'))};
 function meshEnt(o,ids){
-  const ent=G.ents[o], {vox}=G, q=ent.cell?ent:null, i0=ids[0];
+  const ent=G.ents[o], {vox}=G, q=ent.cell?ent:null, i0=ids[0], tubes=(ent.m?ent.m.t:ent.item?.th)===5;
   const gnd=ent.ground||ent.lines, ox=gnd?HALF:q?q.X+q.S/2:i0%DX-P+.5, oz=gnd?HALF:q?q.Z+q.S/2:Math.floor(i0/DX)%DZ-P+.5, oy=gnd?0:q?q.Y:Math.max(0,Math.floor(i0/(DX*DZ))-YB), hidden=q&&q.Y>=cutY;
   const buf=()=>({pos:[],nor:[],tl:[],clr:[],ind:[]}),solidB=buf(),glassB=buf();const g=(x,y,z)=>y>=cutY?0:G.get(x,y,z),op=(x,y,z)=>{const n=g(x,y,z);return isOp(n)&&!seeThrough(n)?1:0};
   if(!hidden)for(const i of ids){
     const id=vox[i],b=REG[id],x=i%DX-P,z=Math.floor(i/DX)%DZ-P,y=Math.floor(i/(DX*DZ))-YB;if(y>=cutY)continue;
     if(!deep&&y<-1||!deep&&(y===-1&&b.name!=='water'&&b.kind==='cube'&&op(x,0,z)))continue; // under the meadow: exported, never seen
-    const clr0=seeThrough(id),{pos,nor,tl,clr,ind}=clr0?glassB:solidB,full=b.kind==='cube',gl=(GLOWS[b.name]||0)*(b.kind!=='pane'||rnd(ox|0,oy,oz|0,12)<.8?1:.12);
+    const clr0=seeThrough(id),{pos,nor,tl,clr,ind}=clr0?glassB:solidB,full=b.kind==='cube',gl=(tubes&&TUBE.test(b.name)?3.3:GLOWS[b.name]||0)*(b.kind!=='pane'||rnd(ox|0,oy,oz|0,12)<.8?1:.12);
     if(full&&op(x+1,y,z)&&op(x-1,y,z)&&op(x,y+1,z)&&op(x,y,z+1)&&op(x,y,z-1)&&op(x,y-1,z))continue;
     for(const q of boxes(id))for(let ax=0;ax<3;ax++)for(const s of[0,1]){
       const e=q[ax+s*3],dn=[0,0,0];dn[ax]=s?1:-1;
-      if(e===(s?16:0)){if(y===-YB+1&&ax===1&&!s)continue;if(op(x+dn[0],y+dn[1],z+dn[2])||(clr0&&g(x+dn[0],y+dn[1],z+dn[2])===id))continue}
+      if(e===(s?16:0)){if(y===-YB+1&&ax===1&&!s)continue;if(op(x+dn[0],y+dn[1],z+dn[2])||(clr0&&sameGlass(b,g(x+dn[0],y+dn[1],z+dn[2]),ax)))continue}
       const u=(ax+1)%3,v=(ax+2)%3,n=pos.length/3,ti=q[6]??tileFor(b,ax),rot=b.p.axis&&'xyz'.indexOf(b.p.axis)!==ax&&(ax===1?b.p.axis==='x':b.p.axis!=='y');
       const ao=[];
       for(const[a,c]of[[0,0],[1,0],[1,1],[0,1]]){
@@ -166,9 +172,9 @@ function meshEnt(o,ids){
     }
   }
   let m=meshes.get(ent.key);
-  if(m){m.geometry.dispose();m.children[0].geometry.dispose()}else{m=new THREE.Mesh(undefined,mat);m.castShadow=m.receiveShadow=true;const c=new THREE.Mesh(undefined,glassMat);c.receiveShadow=true;c.renderOrder=1;m.add(c);scene.add(m);meshes.set(ent.key,m)}
+  if(m){m.geometry.dispose();m.children[0].geometry.dispose()}else{m=new THREE.Mesh(undefined,mat);m.castShadow=m.receiveShadow=true;const c=new THREE.Mesh(undefined,glassMat);c.receiveShadow=true;c.renderOrder=2;const c2=new THREE.Mesh(undefined,glassDepth);c2.renderOrder=1;m.add(c,c2);scene.add(m);meshes.set(ent.key,m)}
   const make=({pos,nor,tl,clr,ind})=>{const ge=new THREE.BufferGeometry();ge.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));ge.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));ge.setAttribute('tl',new THREE.Float32BufferAttribute(tl,4));ge.setAttribute('color',new THREE.Float32BufferAttribute(clr,3));ge.setIndex(ind);return ge};
-  m.geometry=make(solidB);m.children[0].geometry=make(glassB);m.children[0].visible=glassB.ind.length>0;m.position.set(ox-HALF,oy,oz-HALF);m.visible=solidB.ind.length+glassB.ind.length>0;
+  m.geometry=make(solidB);m.children[0].geometry=m.children[1].geometry=make(glassB);m.children[0].visible=m.children[1].visible=glassB.ind.length>0;m.position.set(ox-HALF,oy,oz-HALF);m.visible=solidB.ind.length+glassB.ind.length>0;
 }
 function regen(){G=generate(town,{inside:$('o-inside').checked,furn:$('o-furn').checked,dv:VERSIONS[ver].dv})}
 function rebuild(all){
@@ -460,7 +466,7 @@ const mark=()=>{undo.push(snap());if(undo.length>120)undo.shift();redo=[]};
 function step(a,b){if(!a.length)return;b.push(snap());load(a.pop());quiet=true;rebuild();quiet=false}
 const pop=k=>{if(!still)pops.push({k,t:performance.now()})};
 let ac;function plop(up){if(!sound)return;try{ac=ac||new AudioContext();const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain(),f=up?300+Math.random()*160:170;o.type='sine';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(up?f*2.1:f*.5,t+.09);g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.17)}catch{}}
-const HINT={terrain:'Drag to shape the land. Land and Island make ground in the middle of water.',deck:'Drag out a deck on land or water, or click a wall. Decks that meet join up. Click a deck again to restyle it.',canopy:'Click a wall for an awning, or drag one out. Canopies that touch become one roof.',build:'Click to add a room. Some arrangements bring out surprises.',stairs:'Click a wall upstairs, a castle roof or a raised deck. Click again to turn it, or drag to send it in any direction.',bridge:'Click an upper wall to reach the building opposite, or drag between any two points, at any angle. Click a bridge to change it.',path:'Drag across the ground to draw.',decor:'Click to place. Press R to turn it.',copy:'Click a building to pick it up, then click the ground to place copies.',paint:'Click a room to change its style.',erase:'Click anything to remove it. Drag over paths to rub them out.'};
+const HINT={terrain:'Drag to shape the land. Land and Island make ground in the middle of water.',deck:'Drag out a deck on land or water, or click a wall. Decks that meet join up. Click a deck again to restyle it.',canopy:'Click a wall for an awning, or drag one out. Canopies that touch become one roof.',build:'Click to add a room. Some arrangements bring out surprises.',stairs:'Click a wall upstairs, a castle roof or a raised deck. Click again to turn it, or drag to send it in any direction.',bridge:'Click an upper wall to reach the building opposite, or drag between any two points, at any angle. Click a bridge to change it.',path:'Drag across the ground to draw.',decor:'Click to place. Press R to turn it.',landmark:'Click the ground to place a whole building. R turns it, and the dial sets its size.',copy:'Click a building to pick it up, then click the ground to place copies.',paint:'Click a room to change its style.',erase:'Click anything to remove it. Drag over paths to rub them out.'};
 let noteT;const notice=t=>{$('hint').textContent=t;clearTimeout(noteT);noteT=setTimeout(()=>$('hint').textContent=HINT[tool],4200)};
 function addItem(t){if(t.old)town.items=town.items.filter(i=>i!==t.old);const it={...t.item,id:nid++};if(it.th===undefined)it.th=theme;town.items.push(it);return'i'+it.id}
 function place(t){if(!t)return;if(t.why){notice(t.why);return}mark();const k=addItem(t);rebuild();if(!meshes.has(k)){load(undo.pop());rebuild();notice('That does not fit there.');return}pop(k);plop(true);if(t.say&&!justFound)notice(t.say)}
@@ -506,6 +512,7 @@ function hover(e){
     const t=stroke?TWO[tool](stroke.from,h):(tool!=='bridge'&&tool!=='stairs')||!h.ground?TWO[tool](h):null;showBox(t?.box||(h.ground?[h.x,G.standAt(h.x,h.z),h.z,1,1,1]:null),t?.why?'#ff6a4d':'#ffffff');if(t?.line)showLine(t.line,'#ffffff');return}
   if(tool==='terrain'){const r=TR(),x=Math.floor(h.h[0]),z=Math.floor(h.h[2]);return showBox([x-r,G.ht(x,z),z-r,2*r+1,.4,2*r+1],'#ffffff')}
   if(tool==='copy')return showBox(...copyBox(h));
+  if(tool==='landmark'){const t=markTarget(h);return showBox(t?.box,t?.ok?'#ffffff':'#ff6a4d')}
   if(tool==='decor'){const t=decorTarget(h);return showBox(t?.box,'#ffffff')}
   if(tool==='path'||(tool==='erase'&&h.ground)){const w=tool==='erase'?size+1:isLine()?0:size,x=Math.floor(h.h[0]),z=Math.floor(h.h[2]);return showBox([x-w,G.ht(x,z),z-w,2*w+1,.3,2*w+1],tool==='erase'?'#ff6a4d':'#ffffff')}
   if(h.ent?.cell)return showBox(cellBox(h.ent),tool==='erase'?'#ff6a4d':'#ffffff');
@@ -520,6 +527,7 @@ function act(e,del){
   if(del||tool==='erase'){if(!erase(h)&&h.ground){stroke={};const s=snap();drawTo(h,true);if(stroke.changed){undo.push(s);redo=[];plop(false)}stroke=null}}
   else if(tool==='build')addRoom(roomTarget(h));
   else if(tool==='copy')copyAct(h);
+  else if(tool==='landmark')markAct(h);
   else if(tool==='decor')place(decorTarget(h));
   else if(tool==='paint'&&h.ent?.cell&&town.cells.get(h.ent.key)!==paint){mark();town.cells.set(h.ent.key,paint);rebuild();plop(true)}
   if(e.pointerType!=='touch')hover(e);
@@ -550,7 +558,7 @@ const end=e=>{
 };
 cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);cv.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('pointerleave',()=>{showBox(null);tell(null)});cv.addEventListener('wheel',e=>{e.preventDefault();view.d*=Math.exp(e.deltaY*(e.deltaMode?.03:.001));aim()},{passive:false});
-const KEYT={t:'terrain',b:'build',s:'stairs',g:'bridge',k:'deck',o:'canopy',p:'path',d:'decor',c:'paint',v:'copy',e:'erase'};
+const KEYT={t:'terrain',b:'build',s:'stairs',g:'bridge',k:'deck',o:'canopy',p:'path',d:'decor',c:'paint',v:'copy',l:'landmark',e:'erase'};
 const setTool=t=>{tool=t;stroke=null;showBox(null);grid.visible=t==='build';clearTimeout(noteT);$('hint').textContent=HINT[t];strip();ui()};
 addEventListener('keydown',e=>{
   if(document.querySelector('dialog[open]')||e.target.matches('input,select'))return;const k=e.key.toLowerCase(),cmd=e.ctrlKey||e.metaKey;
@@ -574,9 +582,16 @@ const DECOR={all:[['tree','Tree'],['pine','Pine'],['lamp','Lamp post'],['lantern
   2:[['torii','Torii gate'],['toro','Stone lantern'],['koi','Koi pond'],['zen','Zen garden'],['bamboo','Bamboo'],['bonsai','Bonsai'],['gate','Garden gate'],['well','Well']],
   3:[['palm','Palm'],['cactus','Cactus'],['tent','Tent'],['oasis','Oasis'],['rug','Rug seller'],['obelisk','Obelisk'],['well','Well'],['stall','Market stall'],['fire','Campfire']],
   4:[['palm','Palm'],['umbrella','Beach umbrella'],['lighthouse','Lighthouse'],['icecream','Ice cream cart'],['surf','Surfboards'],['stall','Market stall'],['crates','Crates']],
+  6:[['runestone','Runestone'],['firepit','Fire pit'],['longship','Longship'],['dryrack','Drying rack'],['snowman','Snowman'],['sled','Sled'],['woodpile','Woodpile'],['well','Well']],
+  7:[['gears','Gears'],['boiler','Boiler'],['steamlamp','Steam lamp'],['pipes','Pipes'],['engine','Steam engine'],['clockpost','Street clock'],['crane','Crane'],['tesla','Tesla coil'],['crates','Crates'],['statue','Statue']],
   5:[['neonsign','Neon sign'],['hologram','Hologram'],['vending','Vending machines'],['hovercar','Hover car'],['noodles','Noodle bar'],['pylon','Pylon'],['streetlight','Street light']]};
+// landmarks: ready-made arrangements of rooms (x, z, floors), and special buildings that belong to one theme
+const PLANS={cottage:['Cottage',[[0,0,1],[1,0,2]]],rows:['Row houses',[[0,0,2],[1,0,1],[2,0,2],[3,0,1],[4,0,2]]],inn:['Inn',[[0,0,2],[1,0,3],[2,0,2],[0,1,1],[1,1,1]]],church:['Church',[[0,0,4],[1,0,2],[2,0,2],[3,0,2]]],manor:['Manor',[[0,0,2],[1,0,2],[2,0,2],[0,1,1],[2,1,1]]],hall:['Great hall',[[1,0,1],[0,1,1],[1,1,2],[2,1,1],[1,2,1]]],cloister:['Cloister',[[0,0,2],[1,0,1],[2,0,2],[0,1,1],[2,1,1],[0,2,2],[1,2,1],[2,2,2]]],tower:['Tall tower',[[0,0,6]]],gate:['Gatehouse',[[0,0,3],[2,0,3]]],twins:['Twin towers',[[0,0,5],[2,0,5]]],quad:['Four towers',[[0,0,3],[2,0,3],[0,2,3],[2,2,3]]],
+  castle:['Castle',[[0,0,4],[1,0,2],[2,0,2],[3,0,4],[0,1,2],[3,1,2],[0,2,2],[3,2,2],[0,3,4],[1,3,2],[2,3,2],[3,3,4]]],palace:['Palace',[[0,0,2],[1,0,1],[2,0,1],[3,0,1],[4,0,2],[0,1,1],[1,1,2],[2,1,3],[3,1,2],[4,1,1],[1,2,1],[2,2,1],[3,2,1]]],steps:['Stepped hall',[...Array(25)].map((_,n)=>{const x=n%5,z=n/5|0;return[x,z,1+Math.min(x,z,4-x,4-z)]})]};
+const SPECIAL={0:[['chapel','Chapel'],['barn','Barn']],1:[['greenhouse','Greenhouse']],2:[['teahouse','Tea house']],3:[['pyramid','Pyramid']],4:[['ferris','Ferris wheel'],['lighthouse','Lighthouse']],5:[['reactor','Reactor']],6:[['stave','Stave church']],7:[['clockhall','Clock hall'],['factory','Factory'],['airdock','Airship dock']]};
+const ALLMARKS=[...Object.keys(PLANS),...Object.values(SPECIAL).flat().map(d=>d[0])].map(k=>[k]);
 const ALLDECOR=[...DECOR.all,...THEMES.flatMap((_,i)=>DECOR[i])];
-const setTheme=t=>{theme=t;PICKS.decor=[...DECOR[t],...DECOR.all];if(!PICKS.decor.some(p=>p[0]===variant.decor))variant.decor=PICKS.decor[0][0];if(STYLES[paint].t!==t)paint=STYLES.findIndex(q=>q&&q.t===t)};
+const setTheme=t=>{theme=t;PICKS.decor=[...DECOR[t],...DECOR.all];PICKS.landmark=[...SPECIAL[t],...Object.entries(PLANS).map(([k,v])=>[k,v[0]])];if(!PICKS.landmark.some(p=>p[0]===variant.landmark))variant.landmark=PICKS.landmark[0][0];if(!PICKS.decor.some(p=>p[0]===variant.decor))variant.decor=PICKS.decor[0][0];if(STYLES[paint].t!==t)paint=STYLES.findIndex(q=>q&&q.t===t)};
 setTheme(0);
 $('themes').innerHTML=THEMES.map((n,i)=>`<button role="radio" data-t="${i}">${n}</button>`).join('');
 $('themes').onclick=e=>{const b=e.target.closest('button');if(!b)return;setTheme(+b.dataset.t);strip();ui();store()};
@@ -586,20 +601,20 @@ $('ver').replaceChildren(...verOptions());$('sver').replaceChildren(...verOption
 $('ver').onchange=()=>{setVersion(+$('ver').value);rebuild(true);notice('Using only blocks from Minecraft '+VERSIONS[ver].n.split(' ')[0]+'.')};
 function strip(){
   $('themes').hidden=tool==='terrain'||tool==='erase'||tool==='copy';
-  const s=$('strip');
-  if(PICKS[tool]){s.innerHTML=PICKS[tool].map(([v,n])=>`<button class="pick" role="radio" data-v="${v}">${n}</button>`).join('')+(tool==='decor'?'<button class="pick turn" id="turn">Turn</button>':'')}
+  const s=$('strip'),sw=()=>STYLES.map((q,i)=>q&&q.t===theme?`<button class="sw" role="radio" data-p="${i}" title="${q.name}" aria-label="${q.name}"><i style="background:${q.css[0]}"></i><i style="background:${q.css[1]}"></i></button>`:'').join('');
+  if(PICKS[tool]){s.innerHTML=PICKS[tool].map(([v,n])=>`<button class="pick" role="radio" data-v="${v}">${tool==='path'&&v===3&&theme===6?'Snow':n}</button>`).join('')+(tool==='landmark'?'<button class="pick turn" id="turn">Turn</button><span class="cut"></span>'+sw():tool==='decor'?'<button class="pick turn" id="turn">Turn</button>':'')}
   else if(tool==='copy')s.innerHTML=clip?'<button class="pick" id="another">Pick another building</button><button class="pick turn" id="turn">Turn</button>':'';
-  else s.innerHTML=tool==='erase'?'':STYLES.map((q,i)=>q&&q.t===theme?`<button class="sw" role="radio" data-p="${i}" title="${q.name}" aria-label="${q.name}"><i style="background:${q.css[0]}"></i><i style="background:${q.css[1]}"></i></button>`:'').join('');
-  s.hidden=tool==='erase'||tool==='copy'&&!clip;
+  else s.innerHTML=tool==='erase'?'':sw();
+  s.classList.toggle('many',tool==='landmark');s.hidden=tool==='erase'||tool==='copy'&&!clip;
 }
-$('strip').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='another'){clip=null;strip();notice(HINT.copy)}else if(b.id==='turn'&&tool==='copy')turnClip();else if(b.id==='turn'){turn=(turn+1)&3;notice('Turned to face '+['south','west','north','east'][turn]+'.')}else if(b.dataset.p)paint=+b.dataset.p;else variant[tool]=tool==='decor'?b.dataset.v:+b.dataset.v;ui()};
+$('strip').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='another'){clip=null;strip();notice(HINT.copy)}else if(b.id==='turn'&&tool==='copy')turnClip();else if(b.id==='turn'){turn=(turn+1)&3;notice('Turned to face '+['south','west','north','east'][turn]+'.')}else if(b.dataset.p)paint=+b.dataset.p;else variant[tool]=tool==='decor'||tool==='landmark'?b.dataset.v:+b.dataset.v;ui()};
 document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
 function ui(){
   $('strip').querySelectorAll('[role=radio]').forEach(b=>b.setAttribute('aria-checked',b.dataset.p?+b.dataset.p===paint:b.dataset.v===String(variant[tool])));
   document.querySelectorAll('[data-tool]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===tool));
   document.querySelectorAll('#themes button').forEach(b=>b.setAttribute('aria-checked',+b.dataset.t===theme));
   $('undo').disabled=!undo.length;$('redo').disabled=!redo.length;
-  const {S,H}=SIZES[size];$('dims').textContent=tool==='stairs'?(variant.stairs===6?[5,7,9][size]+' across':variant.stairs===4?'Stair tower':variant.stairs===11?'Ladder':[2,3,4][size]+' wide'):tool==='bridge'?([5,8].includes(variant.bridge)?[5,7,9]:variant.bridge===3?[3,3,5]:[3,5,7])[size]+' wide':tool==='terrain'?2*TR()+1+' across':tool==='deck'?[5,7,9][size]+' wide, or drag':tool==='canopy'?[3,4,5][size]+' high':tool==='erase'?'Rubs '+[3,5,7][size]+' wide':tool==='path'?(isLine()?(variant.path===6?'Fence':[1,2,3][size]+' high'):[1,3,5][size]+' wide'):tool==='copy'?(clip?clip.cells.length+(clip.cells.length>1?' rooms':' room'):'Pick a building'):tool==='decor'?'Next decoration':`${S} × ${S}, ${H} high`;
+  const {S,H}=SIZES[size];$('dims').textContent=tool==='stairs'?(variant.stairs===6?[5,7,9][size]+' across':variant.stairs===4?'Stair tower':variant.stairs===11?'Ladder':[2,3,4][size]+' wide'):tool==='bridge'?([5,8].includes(variant.bridge)?[5,7,9]:variant.bridge===3?[3,3,5]:[3,5,7])[size]+' wide':tool==='terrain'?2*TR()+1+' across':tool==='deck'?[5,7,9][size]+' wide, or drag':tool==='canopy'?[3,4,5][size]+' high':tool==='erase'?'Rubs '+[3,5,7][size]+' wide':tool==='path'?(isLine()?(variant.path===6?'Fence':[1,2,3][size]+' high'):[1,3,5][size]+' wide'):tool==='copy'?(clip?clip.cells.length+(clip.cells.length>1?' rooms':' room'):'Pick a building'):tool==='landmark'?'Next building':tool==='decor'?'Next decoration':`${S} × ${S}, ${H} high`;
   $('knob').style.transform=`rotate(${[-128,0,128][size]}deg)`;document.querySelectorAll('#dial [role=radio]').forEach((e,i)=>e.setAttribute('aria-checked',i===size));
 }
 const state=()=>({v:2,...JSON.parse(snap()),size,paint,theme,ver:VERSIONS[ver].dv,variant,night,sound,view:{...view},name:$('nm').value});
@@ -618,7 +633,7 @@ function restore(s){
   }
   town=t;nid=top;if([0,1,2].includes(s.size))size=s.size;if(THEMES[s.theme])theme=s.theme;if(STYLES[s.paint])paint=s.paint;{const i=VERSIONS.findIndex(v=>v.dv===s.ver);setVersion(i<0?0:i)}if('night'in s)night=!!s.night;if('sound'in s)sound=!!s.sound;if(typeof s.name==='string')$('nm').value=s.name.slice(0,40);
   if(s.view)for(const k in view)if(Number.isFinite(s.view[k]))view[k]=s.view[k];
-  if(s.variant)for(const k in variant)if((k==='decor'?ALLDECOR:PICKS[k]).some(p=>p[0]===s.variant[k]))variant[k]=s.variant[k];setTheme(theme);return true;
+  if(s.variant)for(const k in variant)if((k==='decor'?ALLDECOR:k==='landmark'?ALLMARKS:PICKS[k]).some(p=>p[0]===s.variant[k]))variant[k]=s.variant[k];setTheme(theme);return true;
 }
 function setSize(s){size=s;fitGrid();showBox(null);ui();store()}
 document.querySelectorAll('#dial [role=radio]').forEach(g=>{g.onclick=()=>setSize(+g.dataset.s);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setSize(+g.dataset.s)}}});
@@ -704,11 +719,11 @@ function sample(){ // a small harbour under a castle hill
 }
 /* ---------- 11. Discoveries ---------- */
 const DISC=[
- ['Between buildings',[['Town gate','Two single towers in line, three or more floors, up to three spaces apart'],['Three-tower crossing','Three single towers in an L, three or more floors'],['Four-tower crossing','Four single towers in a square, three or more floors'],['Skywalk','Two buildings of four or more floors, one or two spaces apart'],['Corner balcony','Two houses that touch only at a corner, two or more floors'],['Cable car','Two single towers in line, 4 to 11 spaces apart'],['Arcade','Two rows of three or more houses, one space apart'],['Secret tunnel','Two small houses of one style in line, 3 or 4 spaces apart'],['Joined house','Two sizes side by side in one style'],['Shared doorway','Two sizes side by side in different styles'],['Linked floors','A room of another size on top of a house'],['Washing line','Upper floors facing across a lane. Medieval, Seaside'],['Shaded lane','Upper floors facing across a lane. Desert'],['Lights over the lane','Upper floors facing across a lane. Modern, Japanese, Cyberpunk'],['Gateway','A room bridging over a path'],['Water gate','A room bridging high over water']]],
- ['Tall towers',[['Clock tower','A single tower of five floors. Medieval, Seaside'],['Beacon tower','A single tower of five floors. Castle'],['Helipad','A single tower of five floors. Modern'],['Golden pagoda','A single tower of five floors. Japanese'],['Minaret','A single tower of five floors. Desert'],['Neon halo','A single tower of five floors. Cyberpunk'],['Hot-air balloon','A single tower of eight floors. Medieval, Seaside'],['A dragon','A single tower of eight floors. Castle'],['Tower crane','A single tower of eight floors. Modern'],['Sky lanterns','A single tower of eight floors. Japanese'],['Flying carpet','A single tower of eight floors. Desert'],['Sky traffic','A single tower of eight floors. Cyberpunk']]],
- ['On a hill',[['Windmill','A tower on a hilltop. Medieval, Desert, Seaside'],['Wind turbine','A tower on a hilltop. Modern'],['Hilltop shrine','A tower on a hilltop. Japanese'],['Neon turbine','A tower on a hilltop. Cyberpunk'],['Hillside burrow','A single house dug into a hill']]],
- ['On its own',[['Cottage garden','A small house far from the rest. Medieval, Japanese, Desert, Seaside'],['Old graveyard','A small castle far from the rest'],['Private pool','A small house far from the rest. Modern'],['Solar farm','A small house far from the rest. Cyberpunk'],['Tree house','One room alone, high in the air. Medieval, Japanese, Desert, Seaside'],['Tower on a stem','One room alone, high in the air. Modern, Cyberpunk']]],
- ['On the water',[['Lake house','A house with water all round'],['Lighthouse','A tower of three or four floors with water all round'],['Water mill','A house beside the water, now and then. Medieval, Seaside']]],
+ ['Between buildings',[['Town gate','Two single towers in line, three or more floors, up to three spaces apart'],['Three-tower crossing','Three single towers in an L, three or more floors'],['Four-tower crossing','Four single towers in a square, three or more floors'],['Skywalk','Two buildings of four or more floors, one or two spaces apart'],['Corner balcony','Two houses that touch only at a corner, two or more floors'],['Cable car','Two single towers in line, 4 to 11 spaces apart'],['Arcade','Two rows of three or more houses, one space apart'],['Secret tunnel','Two small houses of one style in line, 3 or 4 spaces apart'],['Joined house','Two sizes side by side in one style'],['Shared doorway','Two sizes side by side in different styles'],['Linked floors','A room of another size on top of a house'],['Washing line','Upper floors facing across a lane. Medieval, Seaside'],['Shaded lane','Upper floors facing across a lane. Desert'],['Lights over the lane','Upper floors facing across a lane. Modern, Japanese, Cyberpunk, Nordic, Steampunk'],['Gateway','A room bridging over a path'],['Water gate','A room bridging high over water']]],
+ ['Tall towers',[['Clock tower','A single tower of five floors. Medieval, Seaside'],['Beacon tower','A single tower of five floors. Castle'],['Helipad','A single tower of five floors. Modern'],['Golden pagoda','A single tower of five floors. Japanese'],['Minaret','A single tower of five floors. Desert'],['Neon halo','A single tower of five floors. Cyberpunk'],['Northern lights','A single tower of five floors. Nordic'],['Clockwork tower','A single tower of five floors. Steampunk'],['Hot-air balloon','A single tower of eight floors. Medieval, Seaside'],['A dragon','A single tower of eight floors. Castle'],['Flying longship','A single tower of eight floors. Nordic'],['Airship','A single tower of eight floors. Steampunk'],['Tower crane','A single tower of eight floors. Modern'],['Sky lanterns','A single tower of eight floors. Japanese'],['Flying carpet','A single tower of eight floors. Desert'],['Sky traffic','A single tower of eight floors. Cyberpunk']]],
+ ['On a hill',[['Windmill','A tower on a hilltop. Medieval, Desert, Seaside, Nordic, Steampunk'],['Wind turbine','A tower on a hilltop. Modern'],['Hilltop shrine','A tower on a hilltop. Japanese'],['Neon turbine','A tower on a hilltop. Cyberpunk'],['Hillside burrow','A single house dug into a hill']]],
+ ['On its own',[['Cottage garden','A small house far from the rest. All but Modern and Cyberpunk'],['Old graveyard','A small castle far from the rest'],['Private pool','A small house far from the rest. Modern'],['Solar farm','A small house far from the rest. Cyberpunk'],['Tree house','One room alone, high in the air. All but Modern and Cyberpunk'],['Tower on a stem','One room alone, high in the air. Modern, Cyberpunk']]],
+ ['On the water',[['Lake house','A house with water all round'],['Lighthouse','A tower of three or four floors with water all round'],['Water mill','A house beside the water, now and then. Medieval, Seaside, Nordic']]],
  ['Shapes and courtyards',[['Grand entrance','Four or more rooms in a straight row'],['Cupola','A room with rooms on all four sides'],['Glass atrium','A 3 by 3 block with a flat roof'],['Corner turrets','A 2 by 2 block, four or more floors'],['Forecourt','Rooms on three sides of an empty space'],['Courtyard','Rooms closing in one empty space'],['Great courtyard','Rooms closing in several empty spaces']]],
  ['Inside',[['Great hall','A ground-floor room with rooms on all four sides'],['Throne room','A ground-floor castle room with rooms on all four sides'],['Treasure hoard','An upper room with rooms on all four sides and one above']]]];
 const ALLDISC=DISC.flatMap(g=>g[1].map(d=>d[0]));
@@ -739,6 +754,24 @@ function copyBox(h){
   if(!h.ent?.cell)return[null];const l=houseOf(h.ent),lo=k=>Math.min(...l.map(q=>q[k])),{S,H}=h.ent,hi=(k,e)=>Math.max(...l.map(q=>q[k]))+e;return[[lo('X'),lo('Y'),lo('Z'),hi('X',S)-lo('X'),hi('Y',H)-lo('Y'),hi('Z',S)-lo('Z')],'#ffd27a'];
 }
 
+/* ---------- Landmarks ---------- */
+const REACH={barn:[5,7,9],chapel:[8,10,14],greenhouse:[4,6,9],teahouse:[5,6,8],pyramid:[7,10,15],ferris:[7,10,14],lighthouse:[2,3,4],reactor:[4,5,7],stave:[4,5,6],factory:[7,9,12],airdock:[3,3,3],clockhall:[5,5,6]};
+function planCells(k){let l=PLANS[k][1].map(c=>[...c]);for(let n=0;n<turn;n++){const d=Math.max(...l.map(c=>c[1]));l=l.map(([x,z,f])=>[d-z,x,f])}return l}
+function markTarget(h){
+  if(!h)return null;const k=variant.landmark;
+  if(PLANS[k]){const {S,H}=SIZES[size],l=planCells(k),w=Math.max(...l.map(c=>c[0]))+1,d=Math.max(...l.map(c=>c[1]))+1,X=Math.round((h.h[0]-w*S/2)/S)*S,Z=Math.round((h.h[2]-d*S/2)/S)*S,hs=[];let wet=0;
+    for(const[x,z]of l)for(let a=0;a<S;a++)for(let b=0;b<S;b++){hs.push(G.ht(X+x*S+a,Z+z*S+b));wet+=G.wet(X+x*S+a,Z+z*S+b)}hs.sort((a,b)=>a-b);const Y=hs[Math.floor(hs.length*.75)]+(wet>hs.length*.4?2:0),f=Math.max(...l.map(c=>c[2]));
+    return{l,X,Y,Z,ok:l.every(([x,z,n])=>{for(let y=0;y<n;y++)if(!roomFree(X+x*S,Y+y*H,Z+z*S,size))return false;return true}),box:[X,Y,Z,w*S,f*H,d*S]}}
+  const x=Math.floor(h.h[0]),z=Math.floor(h.h[2]),r=REACH[k][size],y=onMap(x,z)?G.standAt(x,z):0;let ok=onMap(x-r,z-r)&&onMap(x+r,z+r);
+  for(let a=-r;a<=r&&ok;a++)for(let b=-r;b<=r;b++)if(G.cellAt(x+a,y+1,z+b)){ok=false;break}
+  return{item:{t:'deco',k,s:size,r:turn,g:1,x,y,z},ok,box:[x-r,y,z-r,2*r+1,Math.round(r*1.4),2*r+1]};
+}
+function markAct(h){
+  const t=markTarget(h);if(!t)return;if(!t.ok){notice('Not enough room there.');return}
+  if(t.item){place(t);return}
+  mark();const {S,H}=SIZES[size],g=gridFor(size,t.X,t.Y,t.Z),ks=[];if(g.lat)town.lats[g.l]=g.lat;for(const[x,z,n]of t.l)for(let y=0;y<n;y++){const k=`${g.l}:${g.x+x},${g.y+y},${g.z+z}`;town.cells.set(k,paint);ks.push(k)}rebuild();ks.forEach(pop);plop(true);
+}
+
 /* ---------- 13. Pictures and the block list ---------- */
 const bytes=u=>Uint8Array.from(atob(u.split(',')[1]),c=>c.charCodeAt(0));
 async function give(name,data){ // hosted pages may only hand over zip files
@@ -764,7 +797,7 @@ function randomTown(){
     hall:()=>[2,[[0,0,2],[1,0,1],[0,1,1],[1,1,1]]], keep:()=>[0,[[0,0,3],[3,0,3],[0,3,3],[3,3,3],[1,1,2],[2,1,2],[1,2,2],[2,2,2]]], small:()=>[0,[[0,0,1],[1,0,2],[1,1,1]]],
     towers:()=>[1,[[0,0,3],[2,0,3],...(R0()<.6?[[0,2,3]]:[]),...(R0()<.5?[[2,2,3]]:[])]], yard:()=>[1,[[0,0,2],[1,0,1],[2,0,2],[0,1,1],[2,1,1],[0,2,1],[1,2,1],[2,2,1]]], turrets:()=>[1,[[0,0,4],[1,0,4],[0,1,4],[1,1,4]]]};
   const lots=[],busy=new Set();
-  for(let i=0;i<N;i++)for(let j=0;j<N;j++){const e=Math.hypot(i-(N-1)/2,j-(N-1)/2);if(e>3.2-R0()*.9)continue;const q=R0();lots.push({i,j,e,k:e<1&&q<.6?pickOf(['yard','turrets','keep']):q<.09?'pond':q<.18?'park':q<.25?'hill':pickOf(['house','house','house','tall','terrace','hall','small','towers','keep'])});busy.add(i+','+j)}
+  for(let i=0;i<N;i++)for(let j=0;j<N;j++){const e=Math.hypot(i-(N-1)/2,j-(N-1)/2);if(e>3.2-R0()*.9)continue;const q=R0();lots.push({i,j,e,k:e<1&&q<.6?pickOf(['yard','turrets','keep']):q<.09?'pond':q<.18?'park':q<.25?'hill':q<.33&&e<2.6?'mark':pickOf(['house','house','house','tall','terrace','hall','small','towers','keep'])});busy.add(i+','+j)}
   for(const l of lots){ // land first
     const cx=O+l.i*LOT+14,cz=O+l.j*LOT+14;
     if(l.k==='pond')for(let x=-9;x<10;x++)for(let z=-9;z<10;z++)if(Math.hypot(x,z)+R0()*1.4<9.2)town.paths.set((cx+x)+','+(cz+z),4);
@@ -777,13 +810,14 @@ function randomTown(){
     const X0=O+l.i*LOT,Z0=O+l.j*LOT,cx=X0+14,cz=Z0+14,c=pickOf(mine);
     if(l.k==='hill')put(1,cx-3,cz-3,[[0,0,2+Math.floor(R0()*2)]],c);
     else if(l.k==='pond'){if(R0()<.4)put(0,cx-2,cz-2,[[0,0,1+2*Math.floor(R0()*2)]],c)}
+    else if(l.k==='mark'){const k=pickOf(SPECIAL[theme])[0];addItem({item:{t:'deco',k,s:0,r:Math.floor(R0()*4),g:1,x:cx,y:0,z:cz}})}
     else if(PLAN[l.k]){const[s,cells]=PLAN[l.k](),S=SIZES[s].S,w=(Math.max(...cells.map(q=>q[0]))+1)*S,d=(Math.max(...cells.map(q=>q[1]))+1)*S,free=(n)=>Math.max(3,Math.min(25-n,3+Math.floor(R0()*(23-n))));put(s,X0+free(w),Z0+free(d),cells,c)}
   }
   regen();
-  const plants=theme===3||theme===4?['palm','palm','rocks']:theme===5?['tree','pylon']:['tree','tree','pine','rocks'],bits=DECOR[theme].map(d=>d[0]).filter(k=>!['pool','koi','oasis','zen','surf','lighthouse'].includes(k));
-  for(const l of lots){const X0=O+l.i*LOT,Z0=O+l.j*LOT;if(l.k!=='pond'&&l.k!=='hill')for(let n=l.k==='park'?7:2;n--;)deco(pickOf(plants),X0+4+Math.floor(R0()*20),Z0+4+Math.floor(R0()*20),Math.floor(R0()*2));if(l.k==='park')deco(pickOf(bits),X0+14,Z0+14,1);else if(R0()<.5)deco(pickOf(bits),X0+4+Math.floor(R0()*20),Z0+4+Math.floor(R0()*20),0);if(l.e<1.6)deco(theme===1||theme===5?'streetlight':'lamp',X0+3,Z0+3,0)}
+  const plants=theme===3||theme===4?['palm','palm','rocks']:theme===5?['tree','pylon']:theme===6?['pine','pine','rocks']:['tree','tree','pine','rocks'],bits=DECOR[theme].map(d=>d[0]).filter(k=>!['pool','koi','oasis','zen','surf','lighthouse','longship'].includes(k));
+  for(const l of lots){const X0=O+l.i*LOT,Z0=O+l.j*LOT;if(l.k!=='pond'&&l.k!=='hill'&&l.k!=='mark')for(let n=l.k==='park'?7:2;n--;)deco(pickOf(plants),X0+4+Math.floor(R0()*20),Z0+4+Math.floor(R0()*20),Math.floor(R0()*2));if(l.k==='park')deco(pickOf(bits),X0+14,Z0+14,1);else if(R0()<.5&&l.k!=='mark')deco(pickOf(bits),X0+4+Math.floor(R0()*20),Z0+4+Math.floor(R0()*20),0);if(l.e<1.6)deco(theme===7?'steamlamp':theme===1||theme===5?'streetlight':'lamp',X0+3,Z0+3,0)}
   // trees that ended up on top of each other are thinned out
-  const kept=[];town.items=town.items.filter(i=>i.t!=='deco'||!kept.some(p=>Math.hypot(p[0]-i.x,p[1]-i.z)<5)&&!!kept.push([i.x,i.z]));
+  const kept=[];town.items=town.items.filter(i=>i.t!=='deco'||NORTH.has(i.k)&&REACH[i.k]||!kept.some(p=>Math.hypot(p[0]-i.x,p[1]-i.z)<5)&&!!kept.push([i.x,i.z]));
   Object.assign(view,{t:.7,p:.55,d:260,x:0,y:6,z:0});
 }
 
@@ -844,7 +878,7 @@ function start(d){
   fit();refresh();$('load').hidden=true;requestAnimationFrame(frame);if(fresh&&!window.__quiet)openSetup(true);
 }
 addEventListener('resize',fit);
-window.gablewick={startWalk,stopWalk,walkStep,randomTown,copyAct,turnClip,found,ALLDISC,get walker(){return walker},get clip(){return clip},held,setTheme(t){setTheme(t);strip();ui()},setVersion(i){setVersion(i);rebuild(true)},sample(){town=newTown();regen();sample();refresh()},setPaint(p){paint=p},files,state,restore,refresh,get G(){return G},get town(){return town},view,aim,setSize,setTool,pick,roomTarget,stairTarget,bridgeTarget,bridgeFrom,deckTarget,canopyTarget,restyle,checkTrack,anchor,attach,decorTarget,addRoom,place,rebuild,set(k,v){variant[k]=v},cam,cv};
+window.gablewick={markAct,markTarget,startWalk,stopWalk,walkStep,randomTown,copyAct,turnClip,found,ALLDISC,get walker(){return walker},get clip(){return clip},held,setTheme(t){setTheme(t);strip();ui()},setVersion(i){setVersion(i);rebuild(true)},sample(){town=newTown();regen();sample();refresh()},setPaint(p){paint=p},files,state,restore,refresh,get G(){return G},get town(){return town},view,aim,setSize,setTool,pick,roomTarget,stairTarget,bridgeTarget,bridgeFrom,deckTarget,canopyTarget,restyle,checkTrack,anchor,attach,decorTarget,addRoom,place,rebuild,set(k,v){variant[k]=v},cam,cv};
 window.claude?.hot?.snapshot(()=>state());
 if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data);
 }
