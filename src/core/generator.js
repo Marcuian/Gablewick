@@ -5,16 +5,18 @@
    town.height "x,z" -> height of the hill there      water is path type 4
    town.rock   "x,z" -> lo+100*hi: a cave, with rock from lo up to hi over a floor at town.height
                          -lo: a sky island, with rock from lo up to town.height and air below
+   town.sea    "x,z" -> level+100*lo: deep water from lo (or the ground) up to level, over whatever stands there
+   town.lights "x,z" -> lanterns against mobs, such as "3h 0p": height, then h hanging, s standing, p on a post
    town.items  stairs, bridges and decorations, in block coordinates                              */
 const WS=480, TOP=96, YB=5, HMAX=72; // YB: layers kept below the meadow, for lakes and piles
-const newTown=()=>({lats:{s0:{s:0,ox:0,oy:0,oz:0},s1:{s:1,ox:0,oy:0,oz:0},s2:{s:2,ox:0,oy:0,oz:0}},cells:new Map(),paths:new Map(),lines:new Map(),height:new Map(),rock:new Map(),items:[]});
+const newTown=()=>({lats:{s0:{s:0,ox:0,oy:0,oz:0},s1:{s:1,ox:0,oy:0,oz:0},s2:{s:2,ox:0,oy:0,oz:0}},cells:new Map(),paths:new Map(),lines:new Map(),height:new Map(),rock:new Map(),sea:new Map(),lights:new Map(),items:[]});
 const DX=WS+2*P, DZ=DX, DY=YB+TOP+32, VOL=DX*DY*DZ;
 const ix=(x,y,z)=>x+P+DX*(z+P+DZ*(y+YB)), inb=(x,y,z)=>x>=-P&&z>=-P&&x<DX-P&&z<DZ-P&&y>=-YB&&y<DY-YB;
 const LEAF=n=>B((n||'oak')+'_leaves',{persistent:'true'});
 let BUF=null; const NONE=65535, CH=24, CN=WS/CH, chunkOf=(x,z)=>Math.max(0,Math.min(CN-1,Math.floor(x/CH)))+CN*Math.max(0,Math.min(CN-1,Math.floor(z/CH)));
 const LAYER=(WS+2*P)*(WS+2*P), CHUNKS=new Uint16Array(LAYER);for(let i=0;i<LAYER;i++)CHUNKS[i]=chunkOf(i%(WS+2*P)-P,Math.floor(i/(WS+2*P))-P); // block column -> square of land
-const THEMED=new Set('pool sunbed streetlight car sculpture hedge torii toro koi zen bamboo bonsai palm cactus tent oasis rug obelisk umbrella lighthouse icecream surf neonsign hologram vending hovercar noodles pylon runestone firepit dryrack snowman sled longship gears boiler steamlamp pipes engine barn chapel greenhouse teahouse pyramid ferris reactor stave factory airdock clockpost crane tesla clockhall anvil dwarf brazier crystal minecart kegs pillar bones minehead greatforge greatgate dragon moonwell mushroom glowtree leafarch greattree wizard portal'.split(' '));
-const FANTASY=new Set('anvil dwarf brazier crystal minecart kegs pillar bones minehead greatforge greatgate dragon moonwell mushroom glowtree leafarch greattree wizard portal'.split(' '));
+const THEMED=new Set('pool sunbed streetlight car sculpture hedge torii toro koi zen bamboo bonsai palm cactus tent oasis rug obelisk umbrella lighthouse icecream surf neonsign hologram vending hovercar noodles pylon runestone firepit dryrack snowman sled longship gears boiler steamlamp pipes engine barn chapel greenhouse teahouse pyramid ferris reactor stave factory airdock clockpost crane tesla clockhall anvil dwarf brazier crystal minecart kegs pillar bones minehead greatforge greatgate dragon moonwell mushroom glowtree leafarch greattree wizard portal bellpost abbey garth galleon wreck skullrock cannon treasure ruin temple kelp coral seadome carousel coaster droptower circus parkgate balloon'.split(' '));
+const FANTASY=new Set('anvil dwarf brazier crystal minecart kegs pillar bones minehead greatforge greatgate dragon moonwell mushroom glowtree leafarch greattree wizard portal bellpost abbey garth galleon wreck skullrock cannon treasure ruin temple kelp coral seadome carousel coaster droptower circus parkgate balloon'.split(' '));
 const NORTH=new Set('runestone firepit dryrack snowman sled longship gears boiler steamlamp pipes engine barn chapel greenhouse teahouse pyramid ferris reactor stave factory airdock clockpost crane tesla clockhall'.split(' '));
 const parseKey=k=>{const i=k.indexOf(':'),a=k.slice(i+1).split(',');return[k.slice(0,i),+a[0],+a[1],+a[2]]};
 const boxOf=(L,x,y,z)=>{const {S,H}=SIZES[L.s];return{X:L.ox+x*S,Y:L.oy+y*H,Z:L.oz+z*S,S,H}};
@@ -517,7 +519,13 @@ function generate(town,opt,prev,area){ // area: only this rectangle is built aga
     for(const{X,Z}of boxes)for(let i=1;i<S-1;i++)for(let j=1;j<S-1;j++){const r=rnd(X+i,3,Z+j);if(r<.3&&REG[get(X+i,Y-1,Z+j)].name==='grass_block')add(X+i,Y,Z+j,r<.05?LEAF():B(PLANTS[Math.floor(r*997)%6]),GR)}
   }
   if(opt.furn!==false)interiors();
+  // deep water, poured in last
+  if(town.sea.size)for(const[k,v]of near(town.sea,0)){const[x,z]=num(k),L=v%100,lo=Math.floor(v/100),h=ht(x,z);if(!inWorld(x,z))continue;for(let y=Math.max(lo,h);y<L;y++)if(!get(x,y,z)&&!cellAt(x,y,z))set(x,y,z,B('water'),GR);if(!lo&&!cellAt(x,h-1,z)&&!town.paths.has(k)){const r=rnd(x>>2,2,z>>2,62);const n=REG[get(x,h-1,z)].name;if(n==='air'||n==='grass_block')set(x,h-1,z,B(r<.5?'sand':r<.72?'gravel':r<.85?'clay':'andesite'),GR)}}
+  // coral dies when no water touches it, so the hearts of big clumps are plain stone
+  if(town.sea.size){const damp=v=>v&&(REG[v].kind==='water'||REG[v].kind==='kelp');for(const[k,v]of near(town.sea,0)){const[x,z]=num(k),h=ht(x,z);if(!inWorld(x,z))continue;for(let y=h;y<v%100+7;y++){const c=get(x,y,z);if(!c||!REG[c].name.endsWith('_coral_block'))continue;if(!damp(get(x,y+1,z))&&!damp(get(x,y-1,z))&&!DV.some(([a,b])=>damp(get(x+a,y,z+b))))set(x,y,z,B('stone'),cellAt(x,y,z))}}}
   // tidy up: nothing in front of a door, no flower without soil, no lantern or button without a hold
+  for(let n=0,l=touched.length;n<l;n++){const i=touched[n],b=vox[i]&&REG[vox[i]];if(!b||b.kind!=='carpet'&&b.kind!=='rail')continue;const x=i%DX-P,z=Math.floor(i/DX)%DZ-P,y=Math.floor(i/(DX*DZ))-YB,u=get(x,y-1,z);
+    if(!u||REG[u].kind==='lava'||REG[u].kind==='water'){if(u||y===0)set(x,y-1,z,B(u?'cobblestone':'grass_block'),own[i]);else vox[i]=0}} // carpets and rails would fall off without a block below
   const care=touched.filter(i=>CARE(vox[i])&1);
   for(const pass of[0,1])for(const i of care){
     const b=REG[vox[i]], x=i%DX-P,z=Math.floor(i/DX)%DZ-P,y=Math.floor(i/(DX*DZ))-YB;
@@ -531,9 +539,10 @@ function generate(town,opt,prev,area){ // area: only this rectangle is built aga
     else if((b.kind==='pot'||b.name==='lily_pad'||b.name==='sugar_cane')&&!get(x,y-1,z))vox[i]=0;
     else if(b.kind==='button'){const[dx,dz]=DV[DIRN.indexOf(b.p.facing)];if(!cube(get(x-dx,y,z-dz)))vox[i]=0}
   }
-  if(opt.inside)glowReal();
-  // keep to the blocks of the chosen Minecraft version
-  const dv=opt.dv||5141,older=[];joins=[];for(const i of touched){const v=vox[i];if(v){const n=vox[i]=older[v]??(older[v]=inVersion(v,dv));if(CARE(n)&2)joins.push(i)}}
+  if(town.lights.size)for(const[k,v]of near(town.lights,0)){const[x,z]=num(k);for(const e of v.split(' ')){const y=parseInt(e),t=e.slice(-1),up=get(x,y+1,z),lo=get(x,y-1,z);if(!inWorld(x,z)||get(x,y,z))continue;
+    if(t==='h'){if(isOp(up))set(x,y,z,B('lantern',{hanging:'true'}),GR)}else if(!isOp(lo)&&!(REG[lo].kind==='slab'&&REG[lo].p.type==='top')&&y!==ht(x,z))continue;else if(t==='p'&&!up){set(x,y,z,B('dark_oak_fence'),GR);set(x,y+1,z,B('lantern',{hanging:'false'}),GR)}else set(x,y,z,B('lantern',{hanging:'false'}),GR)}}
+  // keep to the blocks of the chosen Minecraft version, and to cheap ones if asked
+  const dv=opt.dv||5141,older=[];joins=[];for(const i of touched){const v=vox[i];if(v){const n=vox[i]=older[v]??(older[v]=opt.cheap?cheapIn(v,dv):inVersion(v,dv));if(CARE(n)&2)joins.push(i)}}
   // connections: stair corners, fences, panes, walls (same rules as the game)
   const base=(x,y,z)=>REG[get(x,y,z)], fix=[];
   for(const i of joins){

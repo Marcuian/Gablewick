@@ -11,6 +11,9 @@ Place a single room and the walls, roofs, doors and furniture sort themselves ou
 | ![The high-rise middle of a modern city](docs/modern-city.png) | ![A medieval city on a river](docs/medieval-city.png) |
 | ![A dwarf city behind a gate in the mountain](docs/dwarf-gate.png) | ![A street inside the mountain](docs/dwarf-street.png) |
 | ![Sky islands](docs/sky-islands.png) | ![An elven forest](docs/elven-forest.png) |
+| ![A pirate cove](docs/pirate-cove.png) | ![A sunken city under a glass dome](docs/sunken-city.png) |
+| ![A theme park](docs/theme-park.png) | ![A monastery on a hill](docs/monastery.png) |
+| ![Villagers in the street](docs/villagers.png) | ![The build plan, one layer at a time](docs/build-plan.png) |
 | ![A mine](docs/mine.png) | ![Dragon mountain](docs/dragon-mountain.png) |
 | ![A village on a river](docs/village.png) | ![A castle with a moat](docs/castle.png) |
 | ![A farm](docs/farm.png) | ![A harbour](docs/harbour.png) |
@@ -22,12 +25,18 @@ Place a single room and the walls, roofs, doors and furniture sort themselves ou
 
 ## What it does
 
-- **Whole places** in one go: a village, town, large town, city, metropolis, castle, farm, harbour or camp, on dry land, by a river, on the coast or on an island
+- **Whole places** in one go: a village, town, large town, city, metropolis, castle, farm, harbour, camp or theme park, on dry land, by a river, on the coast or on an island
 - **Areas**: click or drag to add any of these to the map: houses, town, city centre, high-rise, workshops, a square, a park, a village, a farm, a castle, a harbour or a camp. Areas with streets join on to the streets beside them
 - **Streets** in three widths, with pavements, lamps, crossings where they meet and bridges over water
 - **A map of 480 by 480 blocks**, 96 high. Only the area round an edit is rebuilt, so large maps stay quick to work on
-- **Places out of old stories**: a mine with tunnels, ore and a railway; a dwarf city inside a mountain; an elven forest with rope walks between great trees; islands in the sky with falling water; a volcano with a dragon in it; and hills full of burrows
+- **Places out of old stories**: a mine with tunnels, ore and a railway; a dwarf city inside a mountain; an elven forest with rope walks between great trees; islands in the sky with falling water; a volcano with a dragon in it; hills full of burrows; a pirate cove; a sunken city with a dome you can live in; and a monastery on a hill
 - **Caves and sky islands** you can shape by hand, and build in or on
+- **A theme park** with a roller coaster that a minecart can ride all the way round
+- **Fit for survival**: only blocks you can get and place without commands, and a switch that swaps the rare ones for cheap ones
+- **A build plan**: the whole build one layer at a time, seen from above, with a shopping list for every layer, ticks for what is done, and a copy to save as pictures
+- **Safe from monsters**: shows every spot dark enough for them, and puts up lanterns until there is none left
+- **Room for villagers**: beds, work for twelve trades and a village bell, with a count of who could live there
+- **People in the streets** while Motion is on. They are only for show and are not exported
 - **Ten themes** that mix freely: medieval, modern, Japanese, desert, seaside, cyberpunk, Nordic, steampunk, dwarven and elven
 - **Landmarks**: whole buildings in one click, from a cottage or castle to a pyramid, Ferris wheel, clock hall or airship dock
 - **Three room sizes** that join up into one building

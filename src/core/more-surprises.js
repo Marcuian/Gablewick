@@ -81,12 +81,3 @@
     }else if(t===3){const x=X+S+4,z=Z+M,y=T+2;for(let i=-3;i<=3;i++)for(let k=-2;k<=2;k++)put(x+i,y+(Math.abs(i)===3?1:0),z+k,B(Math.abs(k)===2||Math.abs(i)===3?'yellow_wool':(i+k)%2?'red_wool':'purple_wool'));put(x+1,y+1,z,B('lantern',{hanging:'false'}));put(x-1,y+1,z,B('potted_cactus'));finds.add('Flying carpet')}
     else{for(let n=0;n<4;n++){const x=X+M+[S+3,-S-4,2,-3][n],z=Z+M+[1,-2,S+4,-S-5][n],y=T-8+n*5,c=['cyan','magenta','yellow','lime'][n];for(let i=-2;i<3;i++)for(let k=-1;k<2;k++){put(x+i,y,z+k,B(Math.abs(i)===2&&k?'gray_concrete':'black_concrete'));if(Math.abs(i)<2)put(x+i,y+1,z+k,neon(i>0?'light_blue':'black'));if(k)put(x+i,y-1,z+k,Math.abs(i)<2?neon(c):0)}put(x+3,y,z,neon('white'));put(x-3,y,z,neon('red'))}finds.add('Sky traffic')}
   }
-  function glowReal(){ // coloured glass gives no light in the game, so invisible light blocks stand next to the neon
-    const id=B('light',{level:'15'}),cells=[];
-    const maybe=[];for(const i of touched){const v=vox[i];if(!(maybe[v]??(maybe[v]=/_concrete$|_stained_glass(_pane)?$/.test(REG[v].name)?1:0)))continue;const n=REG[v].name;const tubeL=/^(purple|cyan|lime|orange|magenta|yellow|red|light_blue)_concrete$/.test(n);if(!tubeL&&!n.endsWith('_stained_glass')&&!n.endsWith('_stained_glass_pane')||n[0]==='b'&&n[1]==='l'&&n[2]==='a')continue;const e=ents[own[i]],th=e?.m?e.m.t:e?.item?.th;if(th===5||!tubeL&&th===6&&!n.startsWith('white'))cells.push(i)}
-    const grid2=new Map(),gk=(x,y,z)=>(x>>2)+','+(y>>2)+','+(z>>2);
-    for(const i of cells){const x=i%DX-P,z=Math.floor(i/DX)%DZ-P,y=Math.floor(i/(DX*DZ))-YB;let ok=false;
-      for(let a=-1;a<2&&!ok;a++)for(let b=-1;b<2&&!ok;b++)for(let c=-1;c<2&&!ok;c++)for(const l of grid2.get(gk(x+a*4,y+b*4,z+c*4))||[])if(Math.abs(l[0]-x)+Math.abs(l[1]-y)+Math.abs(l[2]-z)<4){ok=true;break}
-      if(ok)continue;const spots=[...DV.map(([a,b])=>[x+a,y,z+b]),[x,y+1,z],[x,y-1,z]].filter(([a,b,c])=>inb(a,b,c)&&!get(a,b,c)&&b>=ht(a,c)).sort((p,q)=>(cellAt(...q)?1:0)-(cellAt(...p)?1:0));
-      if(!spots.length)continue;const s=spots[0],k=gk(...s);set(...s,id,own[i]);if(!grid2.has(k))grid2.set(k,[]);grid2.get(k).push(s)}
-  }

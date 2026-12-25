@@ -13,7 +13,7 @@ function edgeOf(ax,v,lo,hi){ // ax 0: x is fixed
 function districtPlan(a,b){
   const p=groundOf(a),q=groundOf(b||a);if(!p||!q)return null;const open=OPEN.has(DIST.kind);let x0=Math.min(p.x,q.x),x1=Math.max(p.x,q.x),z0=Math.min(p.z,q.z),z1=Math.max(p.z,q.z);if(x1-x0<12&&z1-z0<12){const r=open?PLACES[DIST.kind][1]>>1:24;x0=p.x-r;x1=p.x+r;z0=p.z-r;z1=p.z+r}
   x0=Math.max(4,x0);z0=Math.max(4,z0);x1=Math.min(WS-5,x1);z1=Math.min(WS-5,z1);
-  if(open){const n=Math.min(x1-x0,z1-z0),m={village:44,farm:44,castle:36,harbour:40,camp:26,mine:64,hold:104,elven:60,sky:64,lair:88,burrows:44}[DIST.kind];return{open:[x0,z0,x1,z1],box:[x0,0,z0,x1-x0+1,12,z1-z0+1],why:n<m?`Drag out a bigger area, at least ${m} blocks each way.`:Math.max(x1-x0,z1-z0)>240?'That is too much at once. Try up to 240 blocks each way.':''}}
+  if(open){const n=Math.min(x1-x0,z1-z0),m={village:44,farm:44,castle:36,harbour:40,camp:26,mine:64,hold:104,elven:60,sky:64,lair:88,burrows:44,monastery:64,cove:76,sunken:84,funfair:72}[DIST.kind];return{open:[x0,z0,x1,z1],box:[x0,0,z0,x1-x0+1,12,z1-z0+1],why:n<m?`Drag out a bigger area, at least ${m} blocks each way.`:Math.max(x1-x0,z1-z0)>240?'That is too much at once. Try up to 240 blocks each way.':''}}
   const e=[edgeOf(0,x0,z0,z1),edgeOf(1,z0,x0,x1),edgeOf(0,x1,z0,z1),edgeOf(1,z1,x0,x1)];return{e,box:[e[0].c,0,e[1].c,e[2].c-e[0].c+1,DIST.kind==='high'?40:12,e[3].c-e[1].c+1],why:Math.min(e[2].c-e[0].c,e[3].c-e[1].c)<26?'Drag out a bigger area, at least 26 blocks each way.':Math.max(e[2].c-e[0].c,e[3].c-e[1].c)>240?'That is too much at once. Try up to 240 blocks each way.':''};
 }
 function clearGreen(c,n0){ // plants and lamps that stood where a street or a house is now
@@ -33,7 +33,7 @@ const AREA={
       const g=e=>e.w+WALKW[Math.min(2,e.w-1)]+1;c.district([L.c+g(L),N.c+g(N),Rr.c-g(Rr),F.c-g(F)],DIST.kind,theme,Math.max(1,Math.min(2,w)))}clearGreen(c,n);rebuild();
       pop(...[...town.cells.keys()].filter(k=>!keys.has(k)).slice(0,400));plop(true);const m=town.cells.size-before;if(!justFound)notice(CAVES.has(DIST.kind)?'Slide Cutaway down, or walk in, to see the inside.':m>0?`${m} rooms built.${d.open?'':' Drag next to this area to go on from its streets.'}`:'Done.')})}},
 };
-const CAVES=new Set(['mine','hold','lair']);
+const CAVES=new Set(['mine','hold','lair','cove']);
 const picked=id=>document.querySelector('#'+id+' [aria-checked=true]').dataset.v;
 function newPlace(){
   const kind=picked('cplace'),many=!OPEN.has(kind);planner().place(kind,$('cmix').checked&&many?THEMES.map((_,i)=>i).sort((a,b)=>(a===theme?-1:b===theme?1:0)):[theme],picked('cwater'));

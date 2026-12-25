@@ -35,7 +35,7 @@ ipcMain.handle('exportTo',(e,to,files)=>{
     const c=cfg();c.last=to;save(c);return{folders:[...used]};
   }catch(err){return{error:'Could not write there: '+err.message}}
 });
-const KINDS={json:{name:'Gablewick town',extensions:['json']},png:{name:'Picture',extensions:['png']},csv:{name:'Block list',extensions:['csv']}};
+const KINDS={json:{name:'Gablewick town',extensions:['json']},png:{name:'Picture',extensions:['png']},zip:{name:'Build plan',extensions:['zip']},csv:{name:'Block list',extensions:['csv']}};
 ipcMain.handle('saveAs',async(e,name,data)=>{
   const r=await dialog.showSaveDialog(win,{title:'Save',defaultPath:path.join(cfg().towns||app.getPath('documents'),path.basename(String(name))),filters:[KINDS[path.extname(String(name)).slice(1)]||KINDS.json]});
   if(r.canceled)return null; fs.writeFileSync(r.filePath,typeof data==='string'?data:Buffer.from(data));const c=cfg();c.towns=path.dirname(r.filePath);save(c);return r.filePath;

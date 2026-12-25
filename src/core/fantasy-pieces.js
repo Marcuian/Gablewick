@@ -72,5 +72,6 @@
         for(let n=0;n<4+s;n++){const a=n*1.9,e=R+3.5,X=Math.round(Math.cos(a)*e),Z=Math.round(Math.sin(a)*e),q=Math.round(H*.45+n*2.3);p(X,q,Z,B('amethyst_block'));p(X,q+1,Z,B('purple_stained_glass'));p(X,q-1,Z,B('amethyst_block'))}
         for(let q=1;q<H-5;q+=6){p(off(q)+1,q+3,1,lit);p(off(q)-1,q===1?0:q-1,1,B('bookshelf'));p(off(q)-1,q===1?1:q,1,B('bookshelf'))}p(off(H),H-4,1,B('cauldron'));break}
       case'portal':{const R=[2,3,5][s];foot(-R-1,-2,R+1,2,B('smooth_quartz'));for(let i=-R-1;i<=R+1;i++)for(let q=-1;q<=2*R+2;q++){const d=Math.hypot(i,q-R);if(d<=R+1.3&&d>R+.2&&q>=0){p(i,q,0,B((i*3+q)%5===0?'sea_lantern':'purpur_block'));if(s&&(i+q)%3===0)p(i,q,1,slab('purpur'))}else if(d<=R+.2&&q>=0)p(i,q,0,B(jit(i,q,0)<.4?'magenta_stained_glass':'purple_stained_glass'))}for(let i=-R;i<=R;i++){away(i,0,1,slab('smooth_quartz'));away(i,0,2,stairs('smooth_quartz',0))}for(const a of[-R-2,R+2]){for(let q=0;q<R;q++)p(a,q,0,B('quartz_pillar',{axis:'y'}));p(a,R,0,B('amethyst_block'))}break}
+//@@CASES
     }
   }

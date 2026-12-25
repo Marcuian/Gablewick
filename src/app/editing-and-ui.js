@@ -1,7 +1,7 @@
 
 /* ---------- 9. Editing ---------- */
-const snap=()=>JSON.stringify({lats:town.lats,cells:[...town.cells],paths:[...town.paths],lines:[...town.lines],height:[...town.height],rock:[...town.rock],items:town.items,nid});
-function load(j){const s=typeof j==='string'?JSON.parse(j):j;town={lats:{...newTown().lats,...s.lats},cells:new Map(s.cells),paths:new Map(s.paths),lines:new Map(s.lines),height:new Map(s.height||[]),rock:new Map(s.rock||[]),items:s.items||[]};nid=s.nid||1}
+const snap=()=>JSON.stringify({lats:town.lats,cells:[...town.cells],paths:[...town.paths],lines:[...town.lines],height:[...town.height],rock:[...town.rock],sea:[...town.sea],lights:[...town.lights],cheap:!!town.cheap,items:town.items,nid});
+function load(j){const s=typeof j==='string'?JSON.parse(j):j;town={lats:{...newTown().lats,...s.lats},cells:new Map(s.cells),paths:new Map(s.paths),lines:new Map(s.lines),height:new Map(s.height||[]),rock:new Map(s.rock||[]),sea:new Map(s.sea||[]),lights:new Map(s.lights||[]),cheap:!!s.cheap,items:s.items||[]};nid=s.nid||1}
 const mark=()=>{undo.push(snap());let n=0;for(let i=undo.length-1;i>=0;i--){n+=undo[i].length;if(n>6e7||undo.length-i>120){undo.splice(0,i+1);break}};redo=[]};
 function step(a,b){if(!a.length)return;b.push(snap());load(a.pop());quiet=true;rebuild();quiet=false}
 function pop(...ks){ // makes new pieces spring up
@@ -130,12 +130,12 @@ addEventListener('keydown',e=>{
 const PICKS={district:DISTRICT,terrain:[[0,'Raise'],[1,'Lower'],[2,'Flatten'],[3,'Smooth'],[4,'Cliff'],[5,'Water'],[6,'Land'],[7,'Island'],[8,'Cave'],[9,'Sky island']],stairs:[[0,'Stone'],[1,'Timber'],[2,'Covered'],[3,'Zigzag'],[4,'Turret'],[5,'Grand'],[6,'Spiral'],[7,'Corner'],[8,'Angled'],[9,'Curved'],[10,'Double'],[11,'Ladder']],bridge:[[0,'Stone arches'],[1,'Timber'],[2,'Covered'],[3,'Rope'],[4,'Drawbridge'],[5,'Fortified'],[6,'Plank walk'],[7,'Garden'],[8,'Market'],[9,'Ruined']],
   deck:[[0,'Timber'],[1,'Railed'],[2,'Stone quay'],[3,'Pontoon'],[4,'Round'],[5,'Garden terrace'],[6,'Fishing dock']],canopy:[[0,'Red cloth'],[1,'Blue cloth'],[2,'Shingle'],[3,'Pergola'],[4,'Green cloth'],[5,'Thatch'],[6,'Lantern strings']],path:[[1,'Gravel'],[2,'Cobble'],[3,'Dirt'],[9,'Paving'],[10,'Boardwalk'],[8,'Sand'],[4,'Stream'],[5,'Hedge'],[6,'Fence'],[7,'Low wall']],
   decor:[]};
-const DECOR={all:[['tree','Tree'],['pine','Pine'],['lamp','Lamp post'],['lantern','Lantern'],['ivy','Ivy'],['banner','Banner'],['garden','Flower bed'],['fountain','Fountain'],['bench','Bench'],['boat','Boat'],['rocks','Rocks']],
-  0:[['well','Well'],['stall','Market stall'],['cart','Hay cart'],['crates','Crates'],['fire','Campfire'],['haystack','Haystack'],['woodpile','Woodpile'],['statue','Statue'],['gate','Garden gate'],['scarecrow','Scarecrow'],['graves','Graves']],
-  1:[['pool','Pool'],['sunbed','Sunbeds'],['streetlight','Street light'],['car','Car'],['sculpture','Sculpture'],['hedge','Planter']],
+const DECOR={all:[['tree','Tree'],['pine','Pine'],['lamp','Lamp post'],['lantern','Lantern'],['ivy','Ivy'],['banner','Banner'],['garden','Flower bed'],['fountain','Fountain'],['bench','Bench'],['boat','Boat'],['rocks','Rocks'],['bellpost','Village bell']],
+  0:[['well','Well'],['stall','Market stall'],['cart','Hay cart'],['crates','Crates'],['fire','Campfire'],['haystack','Haystack'],['woodpile','Woodpile'],['statue','Statue'],['gate','Garden gate'],['scarecrow','Scarecrow'],['graves','Graves'],['ruin','Ruins']],
+  1:[['pool','Pool'],['sunbed','Sunbeds'],['streetlight','Street light'],['car','Car'],['sculpture','Sculpture'],['hedge','Planter'],['balloon','Hot-air balloon']],
   2:[['torii','Torii gate'],['toro','Stone lantern'],['koi','Koi pond'],['zen','Zen garden'],['bamboo','Bamboo'],['bonsai','Bonsai'],['gate','Garden gate'],['well','Well']],
   3:[['palm','Palm'],['cactus','Cactus'],['tent','Tent'],['oasis','Oasis'],['rug','Rug seller'],['obelisk','Obelisk'],['well','Well'],['stall','Market stall'],['fire','Campfire']],
-  4:[['palm','Palm'],['umbrella','Beach umbrella'],['lighthouse','Lighthouse'],['icecream','Ice cream cart'],['surf','Surfboards'],['stall','Market stall'],['crates','Crates']],
+  4:[['palm','Palm'],['umbrella','Beach umbrella'],['lighthouse','Lighthouse'],['icecream','Ice cream cart'],['surf','Surfboards'],['stall','Market stall'],['crates','Crates'],['cannon','Cannon'],['treasure','Treasure'],['ruin','Ruins']],
   6:[['runestone','Runestone'],['firepit','Fire pit'],['longship','Longship'],['dryrack','Drying rack'],['snowman','Snowman'],['sled','Sled'],['woodpile','Woodpile'],['well','Well']],
   7:[['gears','Gears'],['boiler','Boiler'],['steamlamp','Steam lamp'],['pipes','Pipes'],['engine','Steam engine'],['clockpost','Street clock'],['crane','Crane'],['tesla','Tesla coil'],['crates','Crates'],['statue','Statue']],
   5:[['neonsign','Neon sign'],['hologram','Hologram'],['vending','Vending machines'],['hovercar','Hover car'],['noodles','Noodle bar'],['pylon','Pylon'],['streetlight','Street light']],
@@ -144,7 +144,7 @@ const DECOR={all:[['tree','Tree'],['pine','Pine'],['lamp','Lamp post'],['lantern
 // landmarks: ready-made arrangements of rooms (x, z, floors), and special buildings that belong to one theme
 const PLANS={cottage:['Cottage',[[0,0,1],[1,0,2]]],rows:['Row houses',[[0,0,2],[1,0,1],[2,0,2],[3,0,1],[4,0,2]]],inn:['Inn',[[0,0,2],[1,0,3],[2,0,2],[0,1,1],[1,1,1]]],church:['Church',[[0,0,4],[1,0,2],[2,0,2],[3,0,2]]],manor:['Manor',[[0,0,2],[1,0,2],[2,0,2],[0,1,1],[2,1,1]]],hall:['Great hall',[[1,0,1],[0,1,1],[1,1,2],[2,1,1],[1,2,1]]],cloister:['Cloister',[[0,0,2],[1,0,1],[2,0,2],[0,1,1],[2,1,1],[0,2,2],[1,2,1],[2,2,2]]],tower:['Tall tower',[[0,0,6]]],gate:['Gatehouse',[[0,0,3],[2,0,3]]],twins:['Twin towers',[[0,0,5],[2,0,5]]],quad:['Four towers',[[0,0,3],[2,0,3],[0,2,3],[2,2,3]]],
   castle:['Castle',[[0,0,4],[1,0,2],[2,0,2],[3,0,4],[0,1,2],[3,1,2],[0,2,2],[3,2,2],[0,3,4],[1,3,2],[2,3,2],[3,3,4]]],palace:['Palace',[[0,0,2],[1,0,1],[2,0,1],[3,0,1],[4,0,2],[0,1,1],[1,1,2],[2,1,3],[3,1,2],[4,1,1],[1,2,1],[2,2,1],[3,2,1]]],steps:['Stepped hall',[...Array(25)].map((_,n)=>{const x=n%5,z=n/5|0;return[x,z,1+Math.min(x,z,4-x,4-z)]})]};
-const SPECIAL={0:[['chapel','Chapel'],['barn','Barn']],1:[['greenhouse','Greenhouse']],2:[['teahouse','Tea house']],3:[['pyramid','Pyramid']],4:[['ferris','Ferris wheel'],['lighthouse','Lighthouse']],5:[['reactor','Reactor']],6:[['stave','Stave church']],7:[['clockhall','Clock hall'],['factory','Factory'],['airdock','Airship dock']],8:[['minehead','Mine head'],['greatforge','Great forge'],['greatgate','Great gate'],['dragon','Sleeping dragon']],9:[['greattree','Great tree'],['wizard','Wizard tower'],['portal','Portal'],['dragon','Sleeping dragon']]};
+const SPECIAL={0:[['chapel','Chapel'],['barn','Barn'],['abbey','Abbey'],['garth','Garden walk']],1:[['greenhouse','Greenhouse'],['coaster','Roller coaster'],['carousel','Carousel'],['circus','Circus tent'],['droptower','Drop tower'],['parkgate','Park gate'],['ferris','Ferris wheel']],2:[['teahouse','Tea house']],3:[['pyramid','Pyramid']],4:[['ferris','Ferris wheel'],['lighthouse','Lighthouse'],['galleon','Galleon'],['wreck','Shipwreck'],['skullrock','Skull rock'],['temple','Old temple']],5:[['reactor','Reactor']],6:[['stave','Stave church']],7:[['clockhall','Clock hall'],['factory','Factory'],['airdock','Airship dock']],8:[['minehead','Mine head'],['greatforge','Great forge'],['greatgate','Great gate'],['dragon','Sleeping dragon']],9:[['greattree','Great tree'],['wizard','Wizard tower'],['portal','Portal'],['dragon','Sleeping dragon']]};
 const ALLMARKS=[...Object.keys(PLANS),...Object.values(SPECIAL).flat().map(d=>d[0])].map(k=>[k]);
 const ALLDECOR=[...DECOR.all,...THEMES.flatMap((_,i)=>DECOR[i])];
 const setTheme=t=>{theme=t;PICKS.decor=[...DECOR[t],...DECOR.all];PICKS.landmark=[...SPECIAL[t],...Object.entries(PLANS).map(([k,v])=>[k,v[0]])];if(!PICKS.landmark.some(p=>p[0]===variant.landmark))variant.landmark=PICKS.landmark[0][0];if(!PICKS.decor.some(p=>p[0]===variant.decor))variant.decor=PICKS.decor[0][0];if(STYLES[paint].t!==t)paint=STYLES.findIndex(q=>q&&q.t===t)};
@@ -182,6 +182,8 @@ function restore(s){
     for(const e of s.cells){if(!Array.isArray(e)||typeof e[0]!=='string')continue;const[l,x,y,z]=parseKey(e[0]);if(!t.lats[l]||!int(x)||!int(y)||!int(z)||!STYLES[e[1]])continue;const b=boxOf(t.lats[l],x,y,z);if(b.X>=0&&b.Y>=0&&b.Z>=0&&b.X+b.S<=WS&&b.Z+b.S<=WS&&b.Y+b.H<=TOP)t.cells.set(e[0],e[1])}
     for(const k of['paths','lines'])for(const e of s[k]||[])if(Array.isArray(e)&&/^\d+,\d+$/.test(e[0])&&int(e[1])&&e[1]>0&&e[1]<2000)t[k].set(e[0],e[1]);
     for(const e of s.height||[])if(Array.isArray(e)&&/^\d+,\d+$/.test(e[0])&&int(e[1])&&e[1]>0&&e[1]<=HMAX)t.height.set(e[0],e[1]);
+    for(const e of s.sea||[])if(Array.isArray(e)&&/^\d+,\d+$/.test(e[0])&&int(e[1])&&e[1]>0&&e[1]%100<=TOP-8&&e[1]<1e4)t.sea.set(e[0],e[1]);
+    t.cheap=s.cheap===true;for(const e of s.lights||[])if(Array.isArray(e)&&/^\d+,\d+$/.test(e[0])&&/^-?\d+[hsp]( -?\d+[hsp])*$/.test(e[1]))t.lights.set(e[0],e[1]);
     for(const e of s.rock||[])if(Array.isArray(e)&&/^\d+,\d+$/.test(e[0])&&int(e[1])&&e[1]>-HMAX&&(e[1]<0||e[1]%100>1&&e[1]/100<=HMAX+1))t.rock.set(e[0],e[1]);
     for(const i of s.items||[])if(i&&['stairs','bridge','deco','deck','canopy'].includes(i.t)&&(int(i.x)&&int(i.z)&&(!i.pts||Array.isArray(i.pts)&&i.pts.length>1&&i.pts.length<30&&i.pts.every(p=>Array.isArray(p)&&int(p[0])&&int(p[1])&&p[0]>-9&&p[0]<WS+9&&p[1]>-9&&p[1]<WS+9))||int(i.x0)&&int(i.z0)&&int(i.x1)&&int(i.z1)&&i.x1-i.x0<61&&i.z1-i.z0<61)&&int(i.id)&&(i.n??1)<160&&(i.Y??0)<TOP){t.items.push(i);top=Math.max(top,i.id+1)}
     if(s.v===2)shiftTown(t,HALF-96); // from when the map was smaller
@@ -207,7 +209,7 @@ const begin=example=>{setVersion(+$('sver').value);setTheme(setupTheme);if($('se
 $('sempty').onclick=()=>begin(false);$('sexample').onclick=()=>begin(true);$('srandom').onclick=()=>begin('random');$('scity').onclick=()=>{$('setup').close();busy('Building…',()=>begin('city'))};
 $('clear').onclick=()=>openSetup(false);
 $('night').onclick=()=>{hour=night?12:22;mood();store()};$('hour').oninput=e=>{hour=+e.target.value;mood();store()};
-$('motion').onclick=()=>{motion=!motion;$('motion').setAttribute('aria-pressed',motion);store();dirty=true};$('motion').setAttribute('aria-pressed',motion);$('sound').onclick=()=>{sound=!sound;$('sound').setAttribute('aria-pressed',sound);store()};
+$('motion').onclick=()=>{motion=!motion;folkSoon();people(clock.value);$('motion').setAttribute('aria-pressed',motion);store();dirty=true};$('motion').setAttribute('aria-pressed',motion);$('sound').onclick=()=>{sound=!sound;$('sound').setAttribute('aria-pressed',sound);store()};
 const app=window.gablewickApp||null, hosted=!app&&!!window.claude?.use, dl=hosted?window.claude.use('downloads').catch(()=>null):null;
 async function deliver(name,data){
   if(app){const r=await app.saveAs(name,typeof data==='string'?data:new Uint8Array(data));if(!r)throw{code:'declined'};return r}
@@ -219,11 +221,11 @@ $('save').onclick=()=>deliver(fname()+'.json',JSON.stringify(state())).then(()=>
 $('open').onclick=()=>$('file').click();
 $('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const before=snap();if(!restore(JSON.parse(await f.text())))throw 0;undo.push(before);redo=[];refresh();notice('Town opened.')}catch{notice('That file is not a saved Gablewick town.')}};
 const FM=['schem','litematic','schematic'], wanted=f=>$('f-'+f).checked&&!$('f-'+f).disabled;
-const swatch=n=>{const id=REG.findIndex(b=>b.name===n),bx=boxes(id),t=TILES[bx[0]?.[6]??tileFor(REG[id],0)];let r=0,g=0,b=0;for(let i=0;i<1024;i+=4){r+=t[i];g+=t[i+1];b+=t[i+2]}return`rgb(${r>>8},${g>>8},${b>>8})`};
-const tally=c=>{const m=new Map();if(c)for(const v of c.data)if(v){const n=REG[v].name;m.set(n,(m.get(n)||0)+1)}return[...m].sort((a,b)=>b[1]-a[1])};
+const swatch=n=>{let id=REG.findIndex(b=>b.name===n);if(id<1)id=REG.findIndex((b,i)=>i&&inHand(i).some(([a])=>a===n));if(id<1)return'#7a6a55';const bx=boxes(id),t=TILES[bx[0]?.[6]??tileFor(REG[id],0)];let r=0,g=0,b=0;for(let i=0;i<1024;i+=4){r+=t[i];g+=t[i+1];b+=t[i+2]}return`rgb(${r>>8},${g>>8},${b>>8})`};
+const tally=c=>c?shopping(c.data):[];
 const stacks=k=>k<64?'':[Math.floor(k/64)+(k<128?' stack':' stacks'),k%64||''].filter(Boolean).join(' + ');
 function blockList(c){ // what the town is made of, counted the way a chest is
-  $('blocks').innerHTML=tally(c).map(([n,k])=>`<li><i style="background:${n==='light'?'none':swatch(n)}"></i><span>${nice(n)}${n==='light'?' (invisible)':''}<small>${stacks(k)}</small></span><b>${k.toLocaleString('en')}</b></li>`).join('');
+  $('blocks').innerHTML=tally(c).map(([n,k])=>`<li><i style="background:${swatch(n)}"></i><span>${nice(n)}<small>${stacks(k)}</small></span><b>${k.toLocaleString('en')}</b></li>`).join('');
 }
 function sum(){const c=crop(G,$('o-ground').checked,only);$('sum').textContent=c?`${only?'One building. ':''}${c.w} × ${c.l} blocks, ${c.h} high. ${c.count.toLocaleString('en')} blocks in all.`:'The meadow is empty.';blockList(c);const n=FM.filter(wanted).length;$('go').disabled=!c||!n;$('go').textContent=app?'Export':hosted?'Download zip':n>1?`Download ${n} files`:'Download'}
 $('openExport').onclick=()=>{only=null;openExport()};

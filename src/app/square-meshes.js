@@ -41,7 +41,9 @@ function meshSquare(c,inside){ // inside: build only what is indoors
     const o=own[i],ent=ents[o];if(ent.cell&&ent.Y>=cutY)continue;
     const clr=s&2,full=s&4,tubes=(ent.m?ent.m.t:ent.item?.th)===5,gl=Math.round(100*(tubes&&TUBE.test(b.name)?3.3:GLOWS[b.name]||0)*(b.kind!=='pane'||rnd(ent.cell?ent.X+ent.M:x>>3,y,ent.cell?ent.Z+ent.M:z>>3,12)<.8?1:.12)),pop=popOf.get(o)||0;
     if(y<lo)lo=y;if(y>hi)hi=y;
+    const wetUp=b.kind==='water'&&['water','kelp'].includes(REG[at(i+LY)].kind);
     for(const q of boxes(id))for(let ax=0;ax<3;ax++)for(let sd=0;sd<2;sd++){
+      if(wetUp&&ax===1&&sd)continue;
       const e=q[ax+sd*3],edge=e===(sd?16:0),j=i+(sd?STEP[ax]:-STEP[ax]);
       let hid=enc;if(edge){if(y===-YB+1&&ax===1&&!sd)continue;const n=at(j);if(op(j)||clr&&sameGlass(b,n,ax))continue;hid=j<top&&ENC[j]||enc===1||enc===2?1:0}
       if(clr&&!enc)hid=0;
@@ -89,7 +91,7 @@ function work(ms){ // builds waiting squares, nearest first, for so many millise
   if(n){R.shadowMap.needsUpdate=true;dirty=true}return n;
 }
 const flush=()=>{while(work(1e9));};
-const OPTS=()=>({inside:$('o-inside').checked,furn:$('o-furn').checked,dv:VERSIONS[ver].dv});
+const OPTS=()=>({inside:$('o-inside').checked,furn:$('o-furn').checked,cheap:!!town.cheap,dv:VERSIONS[ver].dv});
 function regen(fully){ // brings the blocks up to date with the plan of the town
   if(fully)G=null;G=update(town,OPTS(),G);entCache.clear();
   if(G.dirty)for(const c of G.dirty){dirtySq.add(c);freshSq.add(c)}else for(let c=0;c<CN*CN;c++){dirtySq.add(c);freshSq.add(c)}
@@ -110,5 +112,5 @@ function rebuild(all){
   if(G.dead.length){const dead=new Set(G.dead.map(i=>i.id));town.items=town.items.filter(i=>!dead.has(i.id));for(const id of dead){SEEN.items.delete(id);const o=G.ids.get('i'+id);if(o!==undefined){G.ents[o]={key:'none'};G.ids.delete('i'+id)}}}
   if(freshSq.size){closeIn([...freshSq]);smokeAt(freshSq);freshSq.clear()}
   let s=0;for(let c=0;c<CN*CN;c++)if(G.tc[c].length){const[x,z]=sqMid(c);s=Math.max(s,Math.abs(x)+CH/2,Math.abs(z)+CH/2)}s=Math.max(40,s)+12;if(Math.abs(s-span)>4){span=s;shade()}
-  dirty=true;store();ui();
+  hideDark();folkSoon();dirty=true;store();ui();
 }

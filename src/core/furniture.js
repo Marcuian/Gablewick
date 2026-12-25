@@ -24,7 +24,8 @@
       const hall=[0,1,2,3].every(d=>nb(q,d)===c), vault=hall&&q.up===c&&!q.g&&!hoard.has(house.get(q));
       if(vault){hoard.add(house.get(q));finds.add('Treasure hoard')}
       const upper=!q.g, castle=!!m.castle, seed=Math.floor(rnd(X,Y,Z,180)*12);
-      const jobs=vault?['gold','gold','chest','gold']:seat.has(q)?['rack','chest','rack','chest']:hall&&q.g?['table',rnd(X,Y,Z,191)<.3?'hearth':'table','table',rnd(X,Y,Z,192)<.4?'shelf':'table']:(t===7||t===8)&&!castle&&q.g&&rnd(X,Y,Z,193)<.7?['machine','kitchen','store','table']:castle?(q.g?['store','rack','table','hay']:['bed','chest','shelf','table']):!upper?(q.up===0||rnd(X,3,Z,181)<.75?(q.up===0?['bed','kitchen','table','shelf']:['kitchen','table','sofa','hearth']):['store','counter','shelf','table']):t===7&&rnd(X,Y,Z,193)<.6?(q.g?['machine','table','store','kitchen']:['machine','desk','bed','shelf']):(t===1||t===5)&&q.y>1&&rnd(X,Y,Z,182)<.55?['desk','desk','shelf','sofa']:q.y>2&&rnd(X,Y,Z,183)<.4?['shelf','store','desk','chest']:['bed','shelf','bath','desk'];
+      const jobs=vault?['gold','gold','chest','gold']:seat.has(q)?['rack','chest','rack','chest']:hall&&q.g?['table',rnd(X,Y,Z,191)<.3?'hearth':'table','table',rnd(X,Y,Z,192)<.4?'shelf':'table']:(t===7||t===8)&&!castle&&q.g&&rnd(X,Y,Z,193)<.7?['machine','bed','work','table']:castle?(q.g?['store','bed','rack','work']:['bed','chest','shelf','table']):!upper?(q.up===0||rnd(X,3,Z,181)<.75?(q.up===0?['bed','work','kitchen','table']:['bed','work','table','kitchen']):['work','counter','bed','store']):t===7&&rnd(X,Y,Z,193)<.6?(q.g?['machine','bed','work','kitchen']:['machine','desk','bed','shelf']):(t===1||t===5)&&q.y>1&&rnd(X,Y,Z,182)<.55?['desk','desk','shelf','sofa']:q.y>2&&rnd(X,Y,Z,183)<.4?['shelf','store','desk','chest']:['bed','shelf','bath','desk'];
+      let slept=false,worked=false;const trade=()=>{const l=[f=>B('composter',{level:'0'}),f=>B('blast_furnace',{facing:DIRN[f],lit:'false'}),f=>B('smoker',{facing:DIRN[f],lit:'false'}),()=>B('cartography_table'),()=>B('fletching_table'),()=>B('smithing_table'),f=>B('loom',{facing:DIRN[f]}),f=>B('lectern',{facing:DIRN[f],has_book:'false',powered:'false'}),f=>B('stonecutter',{facing:DIRN[f]}),f=>B('grindstone',{face:'floor',facing:DIRN[f]})];return l[Math.floor(rnd(X,5,Z,194)*l.length)%l.length]};
       const order=[0,1,2,3];if(seed&1)order.reverse();let j=0,n=M-1;
       for(const cn of order){
         const hiX=cn===1||cn===2,hiZ=cn>1,dx=hiX?1:3,dz=hiZ?2:0,wx=nb(q,dx)!==c,wz=nb(q,dz)!==c;
@@ -38,6 +39,8 @@
           if(!(n>1&&bed(0,0,0,1,back))&&!bed(0,0,1,0,side)&&!bed(0,0,0,1,back))job='chest';
           else{if(n>2)bed(1,0,1,1,back);if(box(n>2?2:1,0))lamp(n>2?2:1,0,2)}
         }
+        if(job==='bed')slept=true;
+        if(job==='work'){const w=trade();if(put(0,0,1,w(front)))worked=true;if(n>1){box(1,0);if(n>2)ch(0,1,back);else pot(1,0,2)}}
         if(job==='kitchen'){put(0,0,1,B('furnace',{facing:DIRN[front],lit:'false'}));put(1,0,1,n>1?B('crafting_table'):B(pal.stone));put(2,0,1,B('cauldron'));if(n>1)put(0,1,1,t===1||t===5?B('smooth_quartz'):B('barrel',{facing:'up',open:'false'}));pot(0,1,2)}
         else if(job==='hearth'&&t!==1&&t!==5&&t!==3){put(0,0,1,B('campfire',{facing:DIRN[front],lit:'true',signal_fire:'false'}));for(let r=3;r<H-1;r++)put(0,0,r,B(pal.stone));if(put(1,0,1,B(pal.stone)))for(let r=2;r<H-1;r++)put(1,0,r,B(pal.stone));if(n>1)ch(0,2,front)}
         else if(job==='hearth'||job==='sofa'){for(let u=0;u<Math.max(1,n);u++)ch(u,0,back);if(n>1&&t===1){put(0,2,1,B('black_concrete'));}else if(n>1)sl(1,2);if(n===2&&t!==1)pot(0,1,1)}
@@ -52,6 +55,11 @@
         else if(job==='chest'){put(0,0,1,B('chest',{facing:DIRN[front],type:'single'}));if(n>1){box(1,0);lamp(1,0,2)}}
         else if(job==='machine'){put(0,0,1,B('furnace',{facing:DIRN[front],lit:'false'}));put(0,0,2,B(m.metal||'bricks'));for(let r=3;r<H-1;r++)put(0,0,r,B('lightning_rod',{facing:'up'}));put(1,0,1,B(m.alt||'polished_blackstone_bricks'));put(1,0,2,n>1?B('lightning_rod',{facing:'up'}):0);put(2,0,1,B(m.metal||'iron_block'));lamp(2,0,2);if(n>1){put(0,1,1,B('crafting_table'));put(0,2,1,B('barrel',{facing:'up',open:'false'}))}}
         else if(job==='gold'){for(let u=0;u<n;u++)for(let v=0;v<n-u;v++)for(let r=1;r<=Math.max(1,n-u-v);r++)put(u,v,r,B('gold_block'))}
+      }
+      if(q.g&&!vault&&!(hall&&!castle)&&!seat.has(q)){ // a villager needs a bed and a place to work on the ground floor
+        const wall=(i,k)=>+(i===1||i===S-2)+(k===1||k===S-2),l=[];for(let i=1;i<S-1;i++)for(let k=1;k<S-1;k++)if(free(i,k)&&wall(i,k))l.push([i,k]);l.sort((a,b)=>wall(...b)-wall(...a));
+        if(!slept)for(const[i,k]of l){const d=DV.findIndex(([a,b])=>free(i+a,k+b)&&wall(i+a,k+b));if(d<0)continue;const b=scheme(pal.bed,1)+'_bed',f=DIRN[opp(d)];set(X+i,Y+1,Z+k,B(b,{facing:f,part:'head'}),o);set(X+i+DV[d][0],Y+1,Z+k+DV[d][1],B(b,{facing:f,part:'foot'}),o);break}
+        if(!worked)for(const[i,k]of l)if(free(i,k)){set(X+i,Y+1,Z+k,trade()(i===1?1:i===S-2?3:k===1?2:0),o);break}
       }
       if(seat.has(q)){ // a throne in the middle of the great keep
         finds.add('Throne room');

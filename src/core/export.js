@@ -25,8 +25,23 @@ function crop(g,ground,only){ // only: the numbers of the things to keep, when o
   if(!count)return null;
   const w=b[0]-a[0]+1,h=b[1]-a[1]+1,l=b[2]-a[2]+1,data=new Uint16Array(w*h*l);let n=0;
   for(let y=0;y<h;y++)for(let z=0;z<l;z++)for(let x=0;x<w;x++){const i=x+a[0]+DX*(z+a[2]+DZ*(y+a[1]));data[n++]=only&&!only.has(g.own[i])?0:vox[i]}
-  return{w,h,l,data,count,dy:a[1]-YB};
+  return{w,h,l,data,count,dy:a[1]-YB,x:a[0],y:a[1],z:a[2]};
 }
+// earth that nobody will ever see: leaves a shell round hills and caves, so that nobody has to place their insides
+const EARTH=/^(stone|dirt|coarse_dirt|gravel|sand|sandstone|red_sandstone|clay|andesite|snow_block|terracotta|cobblestone|mossy_cobblestone|deepslate|cobbled_deepslate|grass_block|end_stone)$/;
+function hollowOut(c,g){
+  const {w,h,l,data}=c,A=w*l,full=[],hard=v=>full[v]??(full[v]=!!v&&REG[v].kind==='cube'&&!/glass|_leaves$/.test(REG[v].name)),falls=v=>/^(sand|red_sand|gravel)$/.test(REG[v].name),earth=[],out=[];
+  for(let y=0;y<h-1;y++)for(let z=1;z<l-1;z++)for(let x=1;x<w-1;x++){const i=x+w*(z+l*y),v=data[i];if(!v||!(earth[v]??(earth[v]=EARTH.test(REG[v].name))))continue;const e=g.ents[g.own[x+c.x+DX*(z+c.z+DZ*(y+c.y))]];if(!e||!e.ground)continue;
+    if(hard(data[i+1])&&hard(data[i-1])&&hard(data[i+w])&&hard(data[i-w])&&hard(data[i+A])&&!falls(data[i+A])&&(y===0||hard(data[i-A])))out.push(i)}
+  for(const i of out)data[i]=0;c.count-=out.length;c.saved=out.length;return c;
+}
+// what has to be in the chest for a block: one bed for its two halves, two slabs for a double one
+const handL=[],inHand=id=>handL[id]??(handL[id]=(b=>{const n=b.name,p=b.p;
+  if(b.kind==='door'&&p.half==='upper'||b.kind==='bed'&&p.part==='foot'||b.kind==='plant'&&p.half==='upper')return[];
+  if(b.kind==='slab'&&p.type==='double')return[[n,2]];if(n==='water'||n==='lava')return[[n+'_bucket',1]];if(n==='kelp_plant')return[['kelp',1]];
+  if(b.kind==='pot'&&n!=='flower_pot')return[['flower_pot',1],[n.slice(7),1]];if(n==='farmland')return[['dirt',1]];if(n==='wheat')return[['wheat_seeds',1]];if(n==='potatoes')return[['potato',1]];if(n==='carrots')return[['carrot',1]];
+  return[[n,1]]})(REG[id]));
+const shopping=(data,from=0,to=data.length)=>{const by=[],m=new Map();for(let i=from;i<to;i++)if(data[i])by[data[i]]=(by[data[i]]||0)+1;by.forEach((k,v)=>{for(const[n,q]of inHand(v))m.set(n,(m.get(n)||0)+q*k)});return[...m].sort((a,b)=>b[1]-a[1]||(a[0]<b[0]?-1:1))};
 let DATAV=5141; // data version of the chosen Minecraft version
 const LITEV=()=>DATAV>=3837?7:DATAV>=2860?6:5;
 function paletteOf(data){const map=new Map([[0,0]]),pal=[0],ids=new Uint16Array(data.length);data.forEach((v,i)=>{let k=map.get(v);if(k===undefined){k=pal.length;map.set(v,k);pal.push(v)}ids[i]=k});return{pal,ids}}

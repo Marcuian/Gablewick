@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Gablewick</title>
-<meta name="claude:search" content="A click-to-build maker of towns, cities, villages, castles and farms for Minecraft with medieval, modern, Japanese, desert, seaside, cyberpunk, Nordic, steampunk, dwarven and elven themes, in the manner of Townscaper. It plans whole places, fills dragged-out areas and lays streets, up to 480 by 480 blocks. Rooms of three scales mix freely, and there are tools for outside stairs, bridges, paths, streams, hedges and decorations such as trees, wells and market stalls. Everything exports as .schem, .litematic and .schematic files for WorldEdit and Litematica.">
+<meta name="claude:search" content="A click-to-build maker of towns, cities, villages, castles and farms for Minecraft with medieval, modern, Japanese, desert, seaside, cyberpunk, Nordic, steampunk, dwarven and elven themes, in the manner of Townscaper. It plans whole places, fills dragged-out areas and lays streets, up to 480 by 480 blocks. Rooms of three scales mix freely, and there are tools for outside stairs, bridges, paths, streams, hedges and decorations such as trees, wells and market stalls. A survival mode swaps rare blocks for cheap ones, lights up dark spots against monsters, counts homes for villagers and gives a layer-by-layer build plan with shopping lists. Everything exports as .schem, .litematic and .schematic files for WorldEdit and Litematica.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 @font-face{font-family:"Grenze Gotisch";font-weight:600;src:url(fonts/grenze-gotisch-latin-600-normal.woff2)}
@@ -103,7 +103,7 @@ aside.open{z-index:3;max-height:calc(100vh - 16px);overflow-y:auto}
   <div class="card" id="cutbox"><label for="cut"><span>Cutaway</span><span id="cutv">Off</span></label><input type="range" id="cut" min="3" max="50" value="50"><label for="hour"><span>Time of day</span><span id="hourv">12:00</span></label><input type="range" id="hour" min="0" max="24" step="0.5" value="12"></div>
   <button id="more" aria-expanded="false" aria-controls="extras">More</button>
   <div class="tools" id="extras">
-    <button id="walk" class="wide">Walk around</button><button id="finds" class="wide">Discoveries</button><button id="photo" class="wide">Photo</button><button id="night" aria-pressed="false">Night</button><button id="motion" aria-pressed="true">Motion</button>
+    <button id="walk" class="wide">Walk around</button><button id="finds" class="wide">Discoveries</button><button id="survival" class="wide">Survival</button><button id="photo" class="wide">Photo</button><button id="night" aria-pressed="false">Night</button><button id="motion" aria-pressed="true">Motion</button>
     <button id="save">Save</button><button id="open">Open</button><button id="sound" aria-pressed="true">Sound</button><button id="clear">New map</button>
     
     <input type="file" id="file" accept=".json" hidden>
@@ -133,6 +133,14 @@ select{width:100%;min-height:44px;font:inherit;color:inherit;background:var(--oa
 #book h3{font-size:17px;margin:16px 0 4px}#book ul{list-style:none;margin:0;padding:0}#book li{padding:7px 10px;border-radius:8px;color:var(--dim);display:grid}#book li b{font-weight:700}#book li span{font-size:14px}#book li.got{background:#fbeedb;color:#2c1b12;margin:3px 0}#bookn{margin:0;color:#ffd9a0;font-weight:700}#bookdlg .row{position:sticky;bottom:-22px;background:var(--oak);padding:8px 0 14px}
 #walkpad{position:fixed;inset:0;cursor:crosshair;touch-action:none;outline:0}.walking header,.walking aside,.walking #dock,.walking #blk{display:none}
 #walkpad p{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);margin:0;background:var(--oak);padding:8px 14px;border-radius:9px;font-size:15px;pointer-events:none;width:max-content;max-width:calc(100vw - 24px);text-align:center}#walkpad button{position:absolute;background:var(--oak);padding:0 18px;touch-action:none;user-select:none}#walkexit{right:14px;top:14px}#walkpad .touch{display:none;bottom:74px;min-height:64px;min-width:64px}.touch2{display:none}@media(pointer:coarse){#walkpad .touch,.touch2{display:block}.keys{display:none}}
+#survdlg h3{font-size:18px;margin:14px 0 2px}#survdlg p{margin:0 0 6px}#survdlg .row button{flex:1 1 auto;width:auto;margin:0;white-space:nowrap}#v-unlight{width:100%;margin:8px 0 0}#survdlg[inert]{opacity:.7}
+#plandlg{width:calc(100vw - 24px);height:calc(100vh - 24px);height:calc(100dvh - 24px);max-width:none;max-height:none;padding:0;overflow:hidden}#plandlg[open]{display:grid;grid-template-columns:1fr 340px}
+#planmap{position:relative;background:#1d120b;min-height:0}#plancv{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}#planat{position:absolute;left:12px;bottom:12px;margin:0;background:var(--oak);padding:6px 12px;border-radius:8px;max-width:calc(100% - 100px);pointer-events:none}#planat:empty{display:none}
+#planzoom{position:absolute;right:12px;top:12px;display:grid;gap:6px}#planzoom button{background:var(--oak);min-width:44px}
+#planside{padding:18px;overflow-y:auto;display:flex;flex-direction:column;min-height:0}#planside>*{flex:none}#planside h2{margin:0 0 4px}#planwhere{margin:0 0 8px}#planstep{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;margin-bottom:8px}#planstep button{background:var(--oak2);padding:0 12px}#planstep input{width:100%;accent-color:var(--tile)}
+#planbar{width:100%;height:8px;margin:12px 0 2px;border:0;border-radius:4px;overflow:hidden;background:var(--oak2)}#planbar::-webkit-progress-bar{background:var(--oak2)}#planbar::-webkit-progress-value{background:#8fbf5a}#planbar::-moz-progress-bar{background:#8fbf5a}#planprog{margin-bottom:6px}#plantabs{flex-wrap:nowrap}#plantabs button{padding:0 8px;flex:auto;white-space:nowrap;font-size:15px}
+#planside>#planitems{list-style:none;margin:4px 0 8px;padding:0;flex:1 1 180px;min-height:180px;overflow-y:auto}#planitems button{width:100%;display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;text-align:left;padding:4px 8px;min-height:44px}#planitems button[aria-pressed=true]{background:#fbeedb;color:#2c1b12}#planitems canvas{width:28px;height:28px;image-rendering:pixelated}#planitems small{display:block;color:var(--dim);font-size:13px}#planitems button[aria-pressed=true] small{color:#6b4a33}#planitems .none{color:var(--dim);padding:8px}
+@media(max-width:760px){#plandlg{width:100vw;height:100dvh;border-radius:0}#plandlg[open]{grid-template-columns:1fr;grid-template-rows:46% 54%}#planside{padding:12px}#planside h2{font-size:26px}#planside>#planitems{flex:none;overflow:visible}}
 details{margin-top:10px}summary{cursor:pointer;min-height:32px}
 details p{margin:4px 0 10px;font-size:15px}code{background:var(--oak2);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
 .row{display:flex;gap:8px;margin-top:8px}.row button:last-child:not(.primary){background:var(--oak2);padding:0 16px}
@@ -160,6 +168,34 @@ details p{margin:4px 0 10px;font-size:15px}code{background:var(--oak2);padding:1
   <div id="book"></div>
   <div class="row"><button class="line" id="bookclose">Close</button></div>
 </dialog>
+<dialog id="survdlg" aria-labelledby="vt">
+  <h2 id="vt">Survival</h2>
+  <p class="help">For building the town by hand, and living in it.</p>
+  <label class="f"><input type="checkbox" id="v-cheap"><b>Cheap materials</b><small id="v-hard"></small></label>
+  <h3>Monsters</h3>
+  <p id="v-dark" role="status"></p><p class="help" id="v-rule"></p>
+  <div class="row"><button class="primary alt" id="v-light">Light it up</button><button class="line" id="v-show">Show them</button></div>
+  <button class="line" id="v-unlight" hidden>Take the lanterns away</button>
+  <h3>Villagers</h3>
+  <p id="v-pop"></p><p class="help" id="v-jobs"></p><p class="help" id="v-tip"></p>
+  <h3>Building it</h3>
+  <div class="row"><button class="primary" id="v-plan">Open the build plan</button><button id="v-close">Close</button></div>
+</dialog>
+<dialog id="plandlg" aria-labelledby="planno">
+  <div id="planmap"><canvas id="plancv" aria-label="The layer seen from above, north is up"></canvas><p id="planat" role="status"></p>
+    <div id="planzoom"><button id="planin" aria-label="Zoom in">+</button><button id="planout" aria-label="Zoom out">−</button><button id="planfit">Fit</button></div></div>
+  <div id="planside">
+    <h2 id="planno"></h2><p id="planwhere"></p>
+    <div id="planstep"><button id="plandown">Down</button><input type="range" id="planrange" min="1" max="2" step="1" aria-label="Layer"><button id="planup">Up</button></div>
+    <button class="primary" id="plandone"></button>
+    <progress id="planbar" max="1" value="0" aria-label="Blocks placed"></progress><p class="help" id="planprog"></p>
+    <div id="plantabs" class="chips" role="radiogroup" aria-label="Shopping list"><button role="radio" data-v="layer">This layer</button><button role="radio" data-v="left">Still needed</button><button role="radio" data-v="all">Everything</button></div>
+    <ul id="planitems"></ul>
+    <label class="f"><input type="checkbox" id="planland"><b>Include land and water</b></label>
+    <label class="f"><input type="checkbox" id="planhollow"><b>Leave out the insides of hills</b><small>Blocks nobody will see. Monsters can appear in the dark gaps, but they can’t get out.</small></label>
+    <div class="row"><button class="primary alt" id="plansave">Save the plan</button><button id="planclose">Close</button></div>
+  </div>
+</dialog>
 <div id="walkpad" tabindex="-1" hidden>
   <button id="walkexit">Back to building</button>
   <button class="touch" data-hold="w" style="left:14px">Walk</button><button class="touch" data-hold=" " style="right:14px">Jump</button>
@@ -174,12 +210,12 @@ details p{margin:4px 0 10px;font-size:15px}code{background:var(--oak2);padding:1
   <label class="f"><input type="checkbox" id="f-schematic" checked><b>.schematic</b><small>Old WorldEdit and MCEdit, Minecraft 1.12</small></label>
   <label class="f"><input type="checkbox" id="o-ground" checked><b>Include land, water and paths</b><small>Hills, lakes and what lies under the houses</small></label>
   <label class="f"><input type="checkbox" id="o-furn" checked><b>Furniture</b><small>Beds, kitchens, shelves and tables inside every room</small></label>
-  <label class="f"><input type="checkbox" id="o-inside" checked><b>Ladders and lights</b><small>Also the invisible light blocks that make cyberpunk neon glow (1.17 and newer)</small></label>
+  <label class="f"><input type="checkbox" id="o-inside" checked><b>Ladders and lights</b><small>Ladders between floors, and lanterns indoors.</small></label>
   <label id="appbox" hidden>Install into<select id="inst"></select></label>
   <p id="sum"></p>
   <div class="row"><button class="primary" id="go">Download</button><button id="close">Close</button></div>
   <p id="msg" role="status"></p>
-  <details><summary>Blocks used</summary><ul id="blocks"></ul><button id="savelist" class="line">Save block list</button></details>
+  <details><summary>Blocks used</summary><ul id="blocks"></ul><button id="savelist" class="line">Save block list</button><button id="toplan" class="line">Open as a build plan</button></details>
   <details><summary>How to load it in the game</summary>
     <p><b>WorldEdit:</b> put the file in <code>config/worldedit/schematics</code> (mod) or <code>plugins/WorldEdit/schematics</code> (server), then type <code>//schem load my_town</code> and <code>//paste -a</code>. FAWE uses its own folder, <code>plugins/FastAsyncWorldEdit/schematics</code>. The town lands beside you, with foundations level with the ground.</p>
     <p><b>Litematica:</b> put the file in <code>.minecraft/schematics</code>, press M and choose Load Schematics.</p>

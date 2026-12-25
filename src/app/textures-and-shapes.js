@@ -3,7 +3,7 @@ const TILES=[],TI={};
 {
   let s=1;const r=()=>(s=Math.imul(s,48271)%2147483647,(s&0xffffff)/0xffffff);
   const hex=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));
-  const tile=(name,fn)=>{s=name.split('').reduce((a,c)=>a*31+c.charCodeAt(0)|0,7)&0x7fffff|1;const d=new Uint8Array(1024);for(let y=0;y<16;y++)for(let x=0;x<16;x++){const c=fn(x,y);d.set([...c.map(v=>Math.max(0,Math.min(255,v))),255],(y*16+x)*4)}TI[name]=TILES.length;TILES.push(d)};
+  const tile=(name,fn)=>{s=name.split('').reduce((a,c)=>a*31+c.charCodeAt(0)|0,7)&0x7fffff|1;const d=new Uint8Array(1024);for(let y=0;y<16;y++)for(let x=0;x<16;x++){const c=fn(x,y);d.set([...c.slice(0,3).map(v=>Math.max(0,Math.min(255,v))),c.length>3?c[3]:255],(y*16+x)*4)}TI[name]=TILES.length;TILES.push(d)};
   const sh=(c,k)=>c.map(v=>v*k), n=(c,a)=>(k=>sh(c,k))(1+(r()-.5)*a);
   const flat=(name,c,a)=>{c=hex(c);tile(name,()=>n(c,a))};
   flat('quartz_block','#ece5da',.05);flat('yellow_terracotta','#c48b2d',.09);flat('pink_terracotta','#b05b58',.09);flat('light_blue_terracotta','#7c7699',.09);flat('gravel','#8d8680',.4);flat('red_wool','#b32b24',.14);flat('white_wool','#e6e3da',.07);flat('coarse_dirt','#7a5638',.3);flat('spruce_leaves','#3c5f3a',.5);flat('green_wool','#4c7a34',.13);flat('lime_terracotta','#6f7d3c',.09);flat('orange_terracotta','#a95a2b',.09);flat('carved_pumpkin','#d2801f',.14);flat('dirt','#80593a',.2);flat('stone','#7f8182',.12);flat('sand','#dccb95',.09);flat('clay','#9ba1ac',.05);flat('blue_wool','#34508f',.12);flat('lily_pad','#3f7d2e',.2);flat('sugar_cane','#8dbb5c',.25);flat('ember','#ff9a3c',.5);
@@ -33,8 +33,14 @@ const TILES=[],TI={};
   for(const[k,a]of[['gold','#fcee4b'],['iron','#d8af93'],['coal','#2b2b2b'],['emerald','#17dd62'],['diamond','#5decf5'],['redstone','#e01212']]){const c=hex(a),st=hex('#7f7f7f');tile(k+'_ore',(x,y)=>((x*5+y*3)%11<2||(x+y*7)%13<1)&&x>1&&x<14&&y>1&&y<14?n(c,.15):n(st,.12))}
   {const a=hex('#d45a12'),b=hex('#ffb52e');tile('lava',(x,y)=>n(Math.sin(x*.8+Math.sin(y*.6)*2)+Math.sin(y*.9)>.7?b:a,.12));const c=hex('#3a1f1a');tile('magma_block',(x,y)=>n(Math.sin(x*1.3+y*.4)*Math.sin(y*1.1-x*.3)>.35?b:c,.2))}
   {const c=hex('#e3dfc9');tile('bone_block',(x,y)=>n(sh(c,x%5===0?.86:1),.05));tile('bone_block_end',(x,y)=>n(sh(c,Math.max(Math.abs(x-7.5),Math.abs(y-7.5))>6?.82:1),.05))}
+  tile('kelp',(x,y)=>Math.abs(x-7.5-Math.sin(y*.8)*2)<2.6||(y%4===1&&Math.abs(x-7.5)<6)?n(hex('#4f8a2c'),.2):[0,0,0,0]);
   {const c=hex('#8f6bd0');tile('amethyst_block',(x,y)=>n(sh(c,(x+y*2)%7<2?1.25:(x*3+y)%9<2?.75:1),.1))}
+  flat('tube_coral_block','#3157c9',.25);flat('brain_coral_block','#cf5b9f',.25);flat('bubble_coral_block','#a51f9f',.25);flat('fire_coral_block','#a8252f',.25);flat('horn_coral_block','#d4c23c',.25);flat('redstone_block','#b01505',.12);flat('gold_rail','#d9a520',.1);
   flat('red_mushroom_block','#c02a22',.08);flat('brown_mushroom_block','#94704f',.1);flat('mushroom_stem','#cfc9b8',.06);flat('rail','#8a8a8a',.1);
+  {const w=hex('#7a5a36'),d=hex('#4a3320'),st=hex('#6f7072'),ir=hex('#4a4a4c'),box=(x,y)=>x===0||y===0||x===15||y===15;
+   tile('blast_furnace',(x,y)=>n(y>8&&x>3&&x<12?ir:y===6||y===2?ir:st,.1));tile('blast_furnace_side',(x,y)=>n(y%5===1?ir:st,.1));tile('smoker',(x,y)=>n(x<2||x>13?d:y>8&&x>3&&x<12?ir:st,.1));tile('smoker_side',(x,y)=>n(x<2||x>13?d:y<3?w:st,.1));
+   tile('cartography_table',(x,y)=>n(x>2&&x<13&&y>2&&y<12?((x*3+y*5)%11<3?hex('#7fae6a'):hex('#e4d8b4')):d,.08));tile('fletching_table',(x,y)=>n((x+y)%9===0?hex('#d8c9a0'):x===y?hex('#9c9c9c'):hex('#cdb27e'),.08));tile('smithing_table',(x,y)=>n(y<5?hex('#3b3e4c'):box(x,y)?d:w,.1));tile('loom',(x,y)=>n(y>2&&y<11&&x>1&&x<14?((x%3)?hex('#dfd3b8'):hex('#b9a987')):w,.08));
+   tile('jack_o_lantern',(x,y)=>n(y>9&&y<13&&x>2&&x<13&&(x+y)%5||y>4&&y<8&&(x>2&&x<6||x>9&&x<13)?hex('#ffd34a'):x%4===0?hex('#b8660f'):hex('#d87f1c'),.08));tile('pumpkin_side',(x,y)=>n(x%4===0?hex('#b8660f'):hex('#d87f1c'),.08))}
   {const c=hex('#c9cac8');tile('polished_diorite',(x,y)=>n(sh(c,x===0||y===0||x===15||y===15?.88:1),.07))}
   {const c=hex('#8c8f8f');tile('polished_andesite',(x,y)=>n(sh(c,x===0||y===0||x===15||y===15?.86:1),.06))}
   {const c=hex('#ebe5dc');tile('quartz_pillar',(x,y)=>n(sh(c,x%4===0?.88:1),.02));tile('quartz_pillar_end',(x,y)=>n(sh(c,Math.max(Math.abs(x-7.5),Math.abs(y-7.5))%3<1?.9:1),.02))}
@@ -63,7 +69,7 @@ const tileMemo={};
 const tileFor=(b,ax)=>{ // ax 0:x 1:y 2:z face normal axis
   const n=b.name,k=n+ax+(b.p.axis||'');if(tileMemo[k]!==undefined)return tileMemo[k]; let t=n;
   if(PARTS.test(n))t=WHOLE(n.replace(PARTS,''));else if(n==='iron_bars')t='iron_bars';else if(n.endsWith('_carpet'))t=n.replace('_carpet','_wool');else if(n.endsWith('_glass_pane'))t=n.replace('_pane','');else if(n==='end_rod')t='rod';else if(n==='copper_lantern')t='lantern';
-  else if(n==='grass_block'&&ax!==1)t='grass_side';else if(n==='barrel'&&ax===1)t='barrel_top';else if(b.kind==='button')t='dark_oak_planks';
+  else if((n==='blast_furnace'||n==='smoker')&&(ax===1||(ax===0)!==(b.p.facing==='east'||b.p.facing==='west')))t=n+'_side';else if(n==='jack_o_lantern'&&ax!==2)t='pumpkin_side';else if(n==='grass_block'&&ax!==1)t='grass_side';else if(n==='barrel'&&ax===1)t='barrel_top';else if(b.kind==='button')t='dark_oak_planks';
   else if(b.p.axis&&{x:0,y:1,z:2}[b.p.axis]===ax&&TI[n+'_end']!==undefined)t=n+'_end';
   if(TI[t]===undefined)(window.__miss=window.__miss||new Set()).add(t);
   return tileMemo[k]=TI[t]??TI.stone;
@@ -82,8 +88,13 @@ function boxes(id){
     case'bed':{const c=TI[b.name.replace('_bed','_wool')],hd=p.part==='head';o=[[0,3,0,16,9,16,c]];if(hd){const q=side(f,6).slice();q[1]=9;q[4]=10;for(const i of[0,2])if(q[i]===0&&q[i+3]===16){q[i]=2;q[i+3]=14}o.push([...q,TI.white_wool])}const e=side(hd?f:opp(f),3).slice();e[1]=0;e[4]=3;o.push([...e,TI.oak_planks]);break}
     case'chest':o=[[1,0,1,15,10,15],[1,10,1,15,14,15,TI.crafting_table],[7,7,0,9,11,16,TI.iron]];break;
     case'cauldron':o=[[0,3,0,16,16,2],[0,3,14,16,16,16],[0,3,2,2,16,14],[14,3,2,16,16,14],[2,3,2,14,12,14,TI.water],[0,0,0,3,3,3],[13,0,0,16,3,3],[0,0,13,3,3,16],[13,0,13,16,3,16]];break;
-    case'rail':{const w=TI.oak_planks??TI.spruce_planks,m=TI.rail,sh=p.shape,ns=sh!=='east_west',c=sh.includes('_')&&!['north_south','east_west'].includes(sh);if(!c)for(const a of[1,6,11])o.push(ns?[2,0,a,14,1,a+3,w]:[a,0,2,a+3,1,14,w]);if(!c)for(const a of[3,11])o.push(ns?[a,1,0,a+2,2,16,m]:[0,1,a,16,2,a+2,m]);else{const s0=sh.startsWith('south'),e=sh.endsWith('east');o.push([3,0,3,13,1,13,w]);for(const a of[3,11]){o.push([a,1,s0?a:0,a+2,2,s0?16:a+2,m]);o.push([e?a:0,1,a,e?16:a+2,2,a+2,m])}}break}
+    case'rail':{const w=b.name==='powered_rail'?TI.redstone_block:TI.oak_planks??TI.spruce_planks,m=b.name==='powered_rail'?TI.gold_rail:TI.rail,sh=p.shape;if(sh.startsWith('asc')){const d=DIRN.indexOf(sh.slice(10));for(let e=0;e<4;e++){const u=(d===0||d===3)?3-e:e,lo=u*0+e*4,x0=[0,lo,0,12-lo][d],z0=[12-lo,0,lo,0][d],q=e*4;o.push(d&1?[x0,q,2,x0+4,q+3,14,w]:[2,q,z0,14,q+3,z0+4,w]);for(const a of[3,11])o.push(d&1?[x0,q+3,a,x0+4,q+4,a+2,m]:[a,q+3,z0,a+2,q+4,z0+4,m])}break}const ns=sh!=='east_west',c=sh.includes('_')&&!['north_south','east_west'].includes(sh);if(!c)for(const a of[1,6,11])o.push(ns?[2,0,a,14,1,a+3,w]:[a,0,2,a+3,1,14,w]);if(!c)for(const a of[3,11])o.push(ns?[a,1,0,a+2,2,16,m]:[0,1,a,16,2,a+2,m]);else{const s0=sh.startsWith('south'),e=sh.endsWith('east');o.push([3,0,3,13,1,13,w]);for(const a of[3,11]){o.push([a,1,s0?a:0,a+2,2,s0?16:a+2,m]);o.push([e?a:0,1,a,e?16:a+2,2,a+2,m])}}break}
+    case'kelp':o=[[2,0,7.5,14,16,8.5,TI.kelp],[7.5,0,2,8.5,16,14,TI.kelp]];break;
     case'lava':o=[[0,0,0,16,14,16]];break;
+    case'composter':{const w=TI.spruce_planks;o=[[0,0,0,16,16,2],[0,0,14,16,16,16],[0,0,2,2,16,14],[14,0,2,16,16,14],[2,0,2,14,6,14,TI.dirt]].map(q=>q[6]===undefined?[...q,w]:q);break}
+    case'lectern':{const w=TI.oak_planks??TI.spruce_planks,ns=p.facing==='north'||p.facing==='south';o=[[0,0,0,16,2,16,w],[4,2,4,12,12,12,TI.bookshelf],ns?[0,12,2,16,15,14,w]:[2,12,0,14,15,16,w]];break}
+    case'grindstone':{const s=TI.stone??TI.andesite,ns=p.facing==='north'||p.facing==='south';o=ns?[[4,4,2,12,16,14,s],[2,0,6,4,12,10,TI.dark_oak_planks],[12,0,6,14,12,10,TI.dark_oak_planks]]:[[2,4,4,14,16,12,s],[6,0,2,10,12,4,TI.dark_oak_planks],[6,0,12,10,12,14,TI.dark_oak_planks]];break}
+    case'stonecutter':{const ns=p.facing==='north'||p.facing==='south';o=[[0,0,0,16,9,16,TI.stone??TI.andesite],ns?[1,9,7,15,15,9,TI.iron]:[7,9,1,9,15,15,TI.iron]];break}
     case'farmland':o=[[0,0,0,16,15,16]];break;
     case'crop':{const c=TI[b.name];o=[[3,0,3,4,12,4,c],[11,0,4,12,13,5,c],[7,0,8,8,14,9,c],[4,0,11,5,12,12,c],[12,0,12,13,13,13,c]];break}
     case'carpet':o=[[0,0,0,16,1,16]];break;

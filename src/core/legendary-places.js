@@ -111,4 +111,74 @@ function legends(c){ // c: the helpers of the city planner
     thing(th,'tree',cx,cz+ri(9,12),2,0,4);for(let t=0,n=Math.round(w*d/2600);t<90&&n>0;t++){const W=ri(8,13),D=ri(8,12),X=ri(b[0]+1,b[2]-W-1),Z=ri(b[1]+1,b[3]-D-1);if(c.field(X,Z,X+W,Z+D,th))n--}
     scatter(b,th,['garden','bench','garden','woodpile',LAMPS[th],'kegs'],Math.round(w*d/420),2);scatter(b,th,TREES[th],Math.round(w*d/420),2);
   };
+  BLOCK.monastery=(b,th)=>{ // on a flat-topped hill: a church, a cloister, cells, a wall, and vines on the slope
+    const[cx,cz,w,d]=mid(b),pal=styles(th),seed=ri(1,9e4),mz=b[1]+Math.round(d*.43),rx=w*.46,rz=d*.4,H=Math.round(Math.min(12,w*.1)),big=w>=92;
+    for(let x=b[0];x<=b[2];x++)for(let z=b[1];z<=b[3];z++){const q=Math.hypot((x-cx)/rx,(z-mz)/rz)+(blur(x,z,9,seed)-.5)*.1;if(q>1)continue;lift(x,z,q<.84?H:Math.round(H*(1-(q-.84)/.16)))}
+    const top=(x,z)=>land(x,z)===H,s=big?2:w>74?1:0,q=[12,15,21][s],ax=cx-Math.round(w*.17),az=mz-Math.round(d*.03)-2;
+    // the way up, one step at a time
+    for(let z=mz+2;z<=b[3];z++)for(let u=-1;u<2;u++)if(!wet(cx+u,z)&&on(cx+u,z)&&!solid(cx+u,z)){const h=Math.max(0,Math.min(H,b[3]-2-z,land(cx+u,z)||0));const g=Math.max(0,Math.min(H,Math.round((b[3]-3-z))));if(z>mz+Math.round(rz*.7)){const v=Math.min(H,g);v?town.height.set(K(cx+u,z),v):town.height.delete(K(cx+u,z))}put(cx+u,z,th*100+2)}
+    const hold=(x0,z0,x1,z1)=>{for(let x=x0;x<=x1;x++)for(let z=z0;z<=z1;z++)taken.add(K(x,z))};
+    const it=(k,x,z,s,r,rad)=>{add({t:'deco',k,g:1,x,y:0,z,s,r,th});things.push([x,z,rad])};
+    it('abbey',ax,az,s,0,4);const aw=[5,6,7][s],al=[8,11,14][s],tw=[2,2,3][s];hold(ax-aw,az-al,ax+aw,az+al+tw*2+2);
+    const cs=big?1:0,cr=REACH.garth[cs];it('garth',ax+aw+cr+2,az-al+cr,cs,0,4);hold(ax+aw+1,az-al-1,ax+aw+2*cr+3,az-al+2*cr+1);
+    for(let x=b[0];x<=b[2];x++)for(let z=b[1];z<=b[3];z++)if(top(x,z)&&!at(x,z)&&!taken.has(K(x,z))&&(Math.abs(z-(az+al+tw*2+4))<2&&x>ax-4&&x<cx+Math.round(w*.26)||Math.abs(x-(ax+aw+cr+2))<1&&z>az-al+2*cr&&z<az+al+tw*2+6))put(x,z,th*100+2);
+    // cells and halls wherever the top is level
+    const l2=x=>x;for(let n=0,t=0;n<(big?7:4)&&t<900;t++){const m=pick([[[0,0,2],[1,0,2]],[[0,0,2],[1,0,2],[2,0,2]],[[0,0,1]],[[0,0,2],[0,1,2]]]),S=7,mw=Math.max(...m.map(e=>e[0]))+1,md=Math.max(...m.map(e=>e[1]))+1,x=ri(b[0]+4,b[2]-mw*S-4),z=ri(b[1]+3,b[3]-md*S-4);let ok=true;for(let i=-2;i<mw*S+2&&ok;i++)for(let j=-2;j<md*S+2;j++)if(!top(x+i,z+j)||at(x+i,z+j)||taken.has(K(x+i,z+j))){ok=false;break}if(ok&&rooms(1,x,z,m.map(e=>[...e,pal[n%Math.min(2,pal.length)]])))n++}
+    for(let x=b[0]+1;x<b[2];x++)for(let z=b[1]+1;z<b[3];z++)if(top(x,z)&&DV.some(([a,c2])=>land(x+a,z+c2)<H)&&!at(x,z)&&!taken.has(K(x,z)))town.lines.set(K(x,z),5+256*th);
+    for(let t=0;t<200;t++){const x=ri(b[0]+6,b[2]-6),z=ri(b[1]+6,b[3]-6);if(top(x,z)&&top(x+3,z+2)&&top(x-3,z-2)&&!at(x,z)&&thing(th,'bellpost',x,z,1,0,3))break}
+    for(let n=0,t=0;n<(big?16:8)&&t<500;t++){const x=ri(b[0]+4,b[2]-4),z=ri(b[1]+4,b[3]-4);if(top(x,z)&&top(x+2,z)&&top(x-2,z)&&top(x,z+2)&&top(x,z-2)&&!at(x,z)&&thing(th,pick(['garden','garden','bench','tree','graves','haystack','lamp']),x,z,0,ri(0,3),2))n++}
+    for(let t=0,n=big?5:2;t<140&&n>0;t++){const W=ri(9,14),D=ri(8,12),X=ri(b[0]+1,b[2]-W-1),Z=ri(mz,b[3]-D-1);if(!land(X,Z)&&c.field(X,Z,X+W,Z+D,th))n--}
+    woods(b,th,Math.round(w*d/420));
+  };
+  BLOCK.cove=(b,th)=>{ // cliffs round a bay, a cave with a landing in it, and a ship that nobody asks about
+    const[cx,cz,w,d]=mid(b),pt=th===0?4:th,seed=ri(1,9e4),mz=b[1]+Math.round(d*.5),R1=Math.min(w,d)*.5,bay=R1*.62,H=Math.round(Math.min(26,w*.2)),dry=(x,z)=>Math.hypot((x-cx)*.95,z-mz-d*.08)+(blur(x,z,8,seed)-.5)*7;
+    for(let x=b[0];x<=b[2];x++)for(let z=b[1];z<=b[3];z++){const q=dry(x,z),mouth=z>mz&&Math.abs(x-cx)<bay*.62+(z-mz)*.1;if(solid(x,z)||taken.has(K(x,z)))continue;
+      if(q<bay-7||mouth&&q<R1*1.6){town.height.delete(K(x,z));put(x,z,4)}else if(q<bay&&z>mz-bay*.2)put(x,z,8);
+      else if(!mouth){const m=(q-bay)/(R1-bay),e=Math.min(x-b[0],b[2]-x,z-b[1],b[3]-z);const h=H*Math.sin(Math.min(1,Math.max(0,m*1.5-(z>mz-bay*.2?.28:.02)))*3.14*.62+.0)*(.72+blur(x,z,9,seed+1)*.55)*Math.min(1,e/7);if(h>=1&&z<b[3]-6)lift(x,z,Math.round(h/2)*2+Math.round(blur(x,z,3,seed+2)))}}
+    // the hideout behind the bay
+    const hz=mz-Math.round(bay*1.02)+Math.round(d*.08),hr=Math.round(w*.12);for(let x=cx-hr-2;x<=cx+hr+2;x++)for(let z=hz-hr;z<=hz+hr+4;z++){const q=Math.hypot((x-cx)/hr,(z-hz)/(hr*.9))+(blur(x,z,5,seed+3)-.5)*.2;if(q<1)carve(x,z,Math.max(5,Math.min(13*Math.sqrt(1-q*q)+2,land(x,z)-3)))}
+    for(let z=hz;z<hz+hr+14;z++)for(let u=-3;u<=3;u++){if(land(cx+u,z))carve(cx+u,z,8);if(!at(cx+u,z)&&!taken.has(K(cx+u,z))&&!land(cx+u,z))put(cx+u,z,4)}
+    for(let n=0,t=0;n<9&&t<200;t++)if(cavern(pick(['kegs','brazier','crates','treasure','cannon','brazier','bones']),pt,cx+ri(-hr,hr),hz+ri(-hr,hr),n?0:1,2))n++;
+    // ships
+    const put2=(k,x,z,s,r,rad)=>{add({t:'deco',k,g:1,x:Math.round(x),y:0,z:Math.round(z),s,r,th:pt});things.push([Math.round(x),Math.round(z),rad])};
+    const gs=bay>34?2:bay>23?1:0,gl=[10,14,19][gs];put2('galleon',cx+2,mz+Math.round(d*.06),gs,2,gl);if(w>90)put2('wreck',cx-Math.round(bay*.3),b[3]-12,0,1,9);
+    if(w>84)for(const e of[1,-1]){const x=cx+e*Math.round(bay*.92),z=b[3]-Math.round(d*.13);let ok=true;for(let i=-6;i<7&&ok;i+=3)for(let j=-6;j<7;j+=3)if(land(x+i,z+j)>2){ok=false;break}if(ok){for(let i=-7;i<8;i++)for(let j=-7;j<8;j++)if(Math.hypot(i,j)<7.4&&on(x+i,z+j)&&!solid(x+i,z+j)){town.paths.delete(K(x+i,z+j));put(x+i,z+j,8)}put2('skullrock',x,z,1,0,7);break}}
+    // huts on the sand, piers, guns on the cliffs
+    const pal=styles(pt),near=(x,z)=>{const q=dry(x,z);return q>bay-9&&q<bay+9};for(let n=0,t=0;n<Math.round(w/13)&&t<2500;t++){const s=ri(0,1),S=SIZES[s].S,x=ri(b[0]+3,b[2]-S-3),z=ri(b[1]+3,b[3]-S-3);if(!near(x+3,z+3))continue;const g=land(x,z);let ok=g<4;for(let i=-1;i<=S&&ok;i++)for(let j=-1;j<=S;j++)if(taken.has(K(x+i,z+j))||wet(x+i,z+j)||Math.abs(land(x+i,z+j)-g)>1||things.some(([a,e,r])=>Math.abs(a-x-i)<=r&&Math.abs(e-z-j)<=r)){ok=false;break}if(ok&&rooms(s,x,z,[[0,0,ri(1,2),pick(pal)]]))n++}
+    for(const e of[-1,1]){let x=cx+e*Math.round(bay+4),z=mz+ri(-4,4);for(let n=0;n<16&&!wet(x,z);n++)x-=e;if(wet(x,z)&&wet(x-e*8,z))c.pier(x,z,e>0?3:1,Math.round(bay*.42),1,pt)}
+    for(let n=0,t=0;n<4&&t<300;t++){const x=ri(b[0]+4,b[2]-4),z=ri(b[1]+4,b[3]-8);if(land(x,z)>H*.55&&!(town.rock.get(K(x,z))>0)&&thing(pt,'cannon',x,z,1,ri(0,3),2))n++}
+    for(let t=0;t<200;t++){const x=ri(b[0]+4,b[2]-4),z=ri(b[1]+4,b[3]-4);if(at(x,z)===8&&thing(pt,'treasure',x,z,0,0,2))break}
+    for(let n=0,t=0;n<Math.round(w/6)&&t<400;t++){const x=ri(b[0]+3,b[2]-3),z=ri(b[1]+3,b[3]-3);if(land(x,z)<8&&!wet(x,z)&&thing(pt,pick(['palm','palm','rocks','crates','kegs','fire']),x,z,ri(0,1),ri(0,3),2))n++}
+  };
+  BLOCK.sunken=(b,th)=>{ // a drowned city in a lake inside a ring of hills, and one dome that held
+    const[cx,cz,w,d]=mid(b),el=th===0?4:th,seed=ri(1,9e4),R1=Math.min(w,d)/2-1,ri0=R1*.72,L=Math.max(14,Math.min(26,Math.round(w*.17)));
+    for(let x=b[0];x<=b[2];x++)for(let z=b[1];z<=b[3];z++){const q=Math.hypot(x-cx,z-cz),n=(blur(x,z,9,seed)-.5)*5,m=q+n;if(solid(x,z)||q>R1)continue;let h;
+      if(m<ri0-8)h=0;else if(m<ri0)h=Math.round((m-ri0+8)/8*(L+1));else h=Math.round((L+2+blur(x,z,7,seed+1)*4)*Math.min(1,(R1-q)/(R1-ri0-4)));
+      if(q<ri0+4&&q>ri0-1)h=Math.max(h,L+1);town.paths.delete(K(x,z));if(h>0)lift(x,z,h);if(q<ri0+3&&land(x,z)<L)town.sea.set(K(x,z),L)}
+    const deep=(x,z,r)=>{for(const[a,e]of[[0,0],[r,0],[-r,0],[0,r],[0,-r],[r,r],[-r,r],[r,-r],[-r,-r]])if(!town.sea.has(K(x+a,z+e))||land(x+a,z+e))return false;return true},under=(k,x,z,s,rad)=>deep(x,z,rad)&&thing(el,k,x,z,s,ri(0,3),rad);
+    // the dome, and the houses people still live in
+    const ds=ri0>44?2:ri0>31?1:0,D=[9,13,17][ds],dx=cx+Math.round(ri0*.12),dz=cz-Math.round(ri0*.08),t0=domeTop(D,0);if(t0<L-1){
+      for(let i=-D;i<=D;i++)for(let j=-D;j<=D;j++){const q=Math.hypot(i,j);if(q>D+.4)continue;const k=K(dx+i,dz+j);town.sea.set(k,L+100*(domeTop(D,q)+1));if(q>D-1)taken.add(k);else if((Math.abs(i)<2||Math.abs(j)<2)&&q>1)put(dx+i,dz+j,el*100+12);}
+      town.sea.delete(K(dx,dz));town.sea.set(K(dx,dz),L+100*(t0+1));add({t:'deco',k:'seadome',g:1,x:dx,y:0,z:dz,s:ds,r:0,th:el});
+      for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)taken.add(K(dx+i,dz+j));const pal=styles(el);for(const[e,f]of[[-1,-1],[1,-1],[-1,1],[1,1]]){const s=ds===2?1:0,{S,H}=SIZES[s],g=2,x=e>0?dx+g:dx-g-S+1,z=f>0?dz+g:dz-g-S+1,far=Math.hypot(Math.max(Math.abs(x-dx),Math.abs(x+S-1-dx)),Math.max(Math.abs(z-dz),Math.abs(z+S-1-dz)));let n=0;while(n<3&&(n+1)*H+S-1<domeTop(D,far))n++;if(!n)n=domeTop(D,far)>H+1?1:0;if(n)rooms(s,x,z,[[0,0,n,pick(pal)]])}things.push([dx,dz,D+1])}
+    // ruins along a drowned street
+    for(let z=cz-Math.round(ri0*.8);z<=cz+ri0*.8;z++)for(let u=-2;u<3;u++)if(deep(cx+u-Math.round(ri0*.36),z,0)&&rnd(cx+u,1,z,302)<.72)put(cx+u-Math.round(ri0*.36),z,2);for(let x=cx-Math.round(ri0*.8);x<=cx+ri0*.8;x++)for(let u=-2;u<3;u++)if(deep(x,cz+u+Math.round(ri0*.42),0)&&rnd(x,1,u,303)<.72&&!taken.has(K(x,cz+u+Math.round(ri0*.42))))put(x,cz+u+Math.round(ri0*.42),2);
+    const go=(k,s,n)=>{for(let t=0;t<260&&n>0;t++){const a=R()*6.283,q=Math.sqrt(R())*ri0*.86,r=REACH[k]?REACH[k][s]:2;if(under(k,Math.round(cx+Math.cos(a)*q),Math.round(cz+Math.sin(a)*q),s,r))n--}};
+    go('temple',w>=110?1:0,1);go('temple',0,1);go('ruin',1,3);go('ruin',0,5);if(L>16)go('dwarf',1,1);go('wreck',0,1);go('ruin',0,4);go('coral',2,4);go('kelp',2,Math.round(w/8));go('coral',1,Math.round(w/7));go('kelp',1,Math.round(w/5));go('coral',0,8);
+    // the shore
+    const pal=styles(el);for(let n=0,t=0;n<5&&t<900;t++){const a=R()*6.283,q=ri0+(R1-ri0)*.42,x=Math.round(cx+Math.cos(a)*q)-2,z=Math.round(cz+Math.sin(a)*q)-2,g=land(x+2,z+2);let ok=g>L-1;for(let i=-1;i<6&&ok;i++)for(let j=-1;j<6;j++)if(Math.abs(land(x+i,z+j)-g)>1||taken.has(K(x+i,z+j))||town.sea.has(K(x+i,z+j))){ok=false;break}if(ok&&rooms(0,x,z,[[0,0,ri(1,2),pick(pal)]]))n++}
+    for(let n=0,t=0;n<Math.round(w/5)&&t<500;t++){const a=R()*6.283,q=ri0+4+R()*(R1-ri0-5),x=Math.round(cx+Math.cos(a)*q),z=Math.round(cz+Math.sin(a)*q);if(!town.sea.has(K(x,z))&&!town.sea.has(K(x+2,z))&&!town.sea.has(K(x-2,z))&&!town.sea.has(K(x,z+2))&&!town.sea.has(K(x,z-2))&&thing(el,pick([...TREES[el],'rocks']),x,z,0,0,1))n++}
+  };
+  BLOCK.funfair=(b,th)=>{ // rides round a square, a gate, and a coaster you can ride
+    const[cx,cz,w,d]=mid(b),m=th===0?1:th,P1=m*100+12,P9=m*100+9,big=w>=104,pave=(x0,z0,x1,z1,v)=>{for(let x=x0;x<=x1;x++)for(let z=z0;z<=z1;z++)if(on(x,z)&&!wet(x,z)&&!solid(x,z)&&!isRoad(at(x,z)))put(x,z,v)};
+    pave(cx-3,b[1]+8,cx+3,b[3],P9);pave(b[0]+6,cz-2,b[2]-6,cz+2,P9);const r0=big?13:9;for(let x=-r0;x<=r0;x++)for(let z=-r0;z<=r0;z++)if(Math.hypot(x,z)<=r0+.4&&!wet(cx+x,cz+z)&&!solid(cx+x,cz+z))put(cx+x,cz+z,Math.hypot(x,z)>r0-1?P1:P9);
+    const set=(k,x,z,s,r=0)=>{x=Math.round(x);z=Math.round(z);const q=REACH[k]?REACH[k][s]:3;for(let i=-q;i<=q;i+=2)for(let j=-q;j<=q;j+=2)if(solid(x+i,z+j)||wet(x+i,z+j))return false;if(things.some(([a,e,r2])=>Math.max(Math.abs(a-x),Math.abs(e-z))<q+r2-1))return false;add({t:'deco',k,g:1,x,y:0,z,s,r,th:m});things.push([x,z,q]);return true};
+    set('carousel',cx,cz,big?2:1);add({t:'deco',k:'parkgate',g:1,x:cx,y:0,z:b[3]-2,s:big?2:1,r:0,th:m});things.push([cx,b[3]-2,3]);
+    const X=w*.27,Z=d*.27,S=big?2:w>80?1:0;set('coaster',cx-X-1,cz-Z,S,0);set('ferris',cx+X,cz-Z,big?2:1,0);set('circus',cx-X,cz+Z,S,1);set('droptower',cx+w*.16,cz+d*.17,S,0);set('balloon',cx+X+6,cz+Z+4,big?2:1);set('parkgate',cx,b[1]+5,0,2);
+    for(let i=0;i<8;i++){const a=i/8*6.283+.39,x=cx+Math.cos(a)*(r0+3),z=cz+Math.sin(a)*(r0+3);thing(m,pick(['stall','icecream','stall','bench']),x,z,0,Math.abs(Math.cos(a))>Math.abs(Math.sin(a))?(Math.cos(a)>0?3:1):(Math.sin(a)>0?2:0),2)}
+    for(let z=cz+r0+5;z<b[3]-6;z+=7)for(const e of[-1,1])thing(m,LAMPS[m],cx+e*5,z,0,0,1);for(let x=b[0]+9;x<b[2]-8;x+=9)for(const e of[-1,1])thing(m,LAMPS[m],x,cz+e*4,0,0,1);
+    const pal=styles(m);for(let n=0,t=0;n<(big?6:3)&&t<500;t++){const x=ri(b[0]+3,b[2]-9),z=ri(cz+4,b[3]-10);if(free(x,z,5,5,1,b)&&rooms(0,x,z,[[0,0,1,pick(pal)]]))n++}
+    for(let x=b[0]+1;x<b[2];x++)for(const z of[b[1]+1,b[3]-2])if(Math.abs(x-cx)>7&&!at(x,z)&&!solid(x,z))town.lines.set(K(x,z),6+256*m);for(let z=b[1]+1;z<b[3]-1;z++)for(const x of[b[0]+1,b[2]-1])if(!at(x,z)&&!solid(x,z))town.lines.set(K(x,z),6+256*m);
+    scatter([b[0]+3,b[1]+3,b[2]-3,b[3]-4],m,['stall','bench','hedge','garden','icecream','umbrella'],Math.round(w/8),2);scatter([b[0]+3,b[1]+3,b[2]-3,b[3]-4],m,['tree','tree','balloon'].slice(0,2),Math.round(w*d/480),2);
+  };
 }
