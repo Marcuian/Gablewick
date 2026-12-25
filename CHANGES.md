@@ -2,6 +2,14 @@
 
 The app shows the top list when it offers an update.
 
+## 2.5.0
+
+- Real stairs inside houses, so villagers can go upstairs too. Only the smallest rooms keep a ladder
+- Your own styles: pick the blocks for walls, roof, beams, floors and doors, and share a style with a friend
+- Build on your own land: open a schematic of a piece of your world, build on its real hills and rivers, and put it back in the same place
+- Railways that a minecart can follow over hills and rivers. Pick Railway in the Street tool
+- New places: a railway between two villages, a vineyard, ancient ruins, a caravan stop and a ski village
+
 ## 2.4.0
 
 - The Windows app updates itself: it looks for a new version when it starts and installs it with one click

@@ -1,9 +1,9 @@
 // Builds towns without a screen and checks what comes out. Run with: npm test
 const test=require('node:test'),assert=require('node:assert'),fs=require('fs'),path=require('path'),vm=require('vm'),zlib=require('zlib');
 const src=fs.readFileSync(path.join(__dirname,'..','ui','core.js'),'utf8');
-const sandbox={console,TextEncoder,Blob,Response,CompressionStream,Uint8Array,DataView};
+const sandbox={console,TextEncoder,TextDecoder,Blob,Response,CompressionStream,DecompressionStream,Uint8Array,DataView,atob,btoa};
 vm.createContext(sandbox);
-vm.runInContext(src+'\n;globalThis.T={generate,newTown,STYLES,VERSIONS,REG,THEMES,crop,toSchem,toLitematic,toSchematic,legacy,inVersion,city,PLACES,lightUp,lightMap,homeGround,darkSpots,census,hollowOut,shopping,inHand,update,shiftTown,get BUF(){return BUF}}',sandbox);
+vm.runInContext(src+'\n;globalThis.T={generate,newTown,STYLES,VERSIONS,REG,THEMES,crop,toSchem,toLitematic,toSchematic,legacy,inVersion,city,PLACES,lightUp,lightMap,homeGround,darkSpots,census,hollowOut,shopping,inHand,addOwn,ownDef,ownCode,readCode,partsOf,canCopy,OWNLIST,readSchematic,landOf,landMaps,landSave,landOpen,cropLand,update,shiftTown,get BUF(){return BUF}}',sandbox);
 const T=sandbox.T, opt={inside:true,furn:true,dv:T.VERSIONS[0].dv};
 const town=cells=>{const t=T.newTown();for(const[x,z,floors,style]of cells)for(let y=0;y<floors;y++)t.cells.set(`s1:${x},${y},${z}`,style);return t};
 const styleOf=t=>T.STYLES.findIndex(s=>s&&s.t===t);
@@ -33,14 +33,14 @@ test('every kind of place can be built, by water and on dry land',()=>{
   for(const k of Object.keys(T.PLACES).filter(k=>k!=='metropolis'))for(const w of['none','river','coast','island']){const t=T.newTown();let id=1;T.city(t,{R:dice(5),add:i=>{i.id=id++;t.items.push(i)}}).place(k,[4],w);assert.ok(t.items.length>10,k+' by '+w+' is nearly empty');if(k!=='camp'&&k!=='lair')assert.ok(t.cells.size>=4,k+' by '+w+' has no rooms');if(k!=='city'&&k!=='large'){const g=T.generate(t,opt);assert.ok(g.dead.length<t.items.length/4,k+' by '+w+' lost '+g.dead.length+' of '+t.items.length)}}
 });
 test('mines, caves and sky islands use known blocks in every version',()=>{
-  const t=T.newTown();let id=1;const c=T.city(t,{R:dice(4),add:i=>{i.id=id++;t.items.push(i)}});['mine','hold','elven','sky','lair','burrows','cove','sunken'].forEach((k,i)=>{const x=10+(i%3)*150,z=10+(i/3|0)*155;c.district([x,z,x+130,z+140],k,8+i%2)});
+  const t=T.newTown();let id=1;const c=T.city(t,{R:dice(4),add:i=>{i.id=id++;t.items.push(i)}});['mine','hold','elven','sky','lair','burrows','cove','sunken','ski'].forEach((k,i)=>{const x=10+(i%3)*150,z=10+(i/3|0)*155;c.district([x,z,x+130,z+140],k,8+i%2)});
   assert.ok([...t.rock.values()].some(v=>v>0)&&[...t.rock.values()].some(v=>v<0));
   for(const s of T.STYLES.keys())if(s&&T.STYLES[s].t>7)for(const n of[5,8]){const x=2+n*2,z=60+s-60;t.cells.set('s0:'+x+',0,'+z,s)}
   for(const v of T.VERSIONS){const g=T.generate(t,{...opt,dv:v.dv}),ids=new Set();for(const l of g.tc)for(const i of l)ids.add(g.vox[i]);for(const i of ids){if(!i)continue;const n=T.REG[i].name;assert.equal(T.inVersion(i,v.dv),i,n+' is too new for '+v.n);const l=T.legacy(i);assert.ok(l&&l[0]>=0&&l[1]>=0&&l[1]<16,'no 1.12 id for '+n)}}
 });
 test('everything can be had and placed in survival',()=>{
   const never=/^(light|barrier|bedrock|spawner|trial_spawner|vault|jigsaw|reinforced_deepslate|budding_amethyst|end_portal_frame|petrified_oak_slab|frosted_ice|player_head)$|command_block|structure_|infested_|_spawn_egg/;
-  for(const[k,th]of[['town',5],['large',5],['hold',8],['mine',8],['camp',0],['village',8],['elven',9],['monastery',0],['cove',4],['sunken',4],['funfair',1]]){const t=T.newTown();let id=1;T.city(t,{R:dice(6),add:i=>{i.id=id++;t.items.push(i)}}).place(k,[th],'river');const g=T.generate(t,opt),LY=g.DX*g.DZ;
+  for(const[k,th]of[['town',5],['large',5],['hold',8],['mine',8],['camp',0],['village',8],['elven',9],['monastery',0],['cove',4],['sunken',4],['funfair',1],['railway',0],['vineyard',4],['ruins',0],['caravan',3],['ski',6]]){const t=T.newTown();let id=1;T.city(t,{R:dice(6),add:i=>{i.id=id++;t.items.push(i)}}).place(k,[th],'river');const g=T.generate(t,opt),LY=g.DX*g.DZ;
     for(const l of g.tc)for(const i of l){const b=T.REG[g.vox[i]];if(!g.vox[i])continue;assert.ok(!never.test(b.name),b.name+' in '+k);if(b.kind==='carpet'||b.kind==='rail'){const u=g.vox[i-LY];assert.ok(u&&!['lava','water','air'].includes(T.REG[u].kind),b.name+' in '+k+' has nothing below')}}}
   assert.ok(!T.REG.some(b=>never.test(b.name)));
 });
@@ -59,8 +59,8 @@ test('cheap materials leave no rare block',()=>{
   const rare=/quartz|purpur|prismarine|nether_brick|blackstone|crimson|warped|sea_lantern|glowstone|shroomlight|froglight|end_rod|gold_block|iron_block|amethyst|_ore$/;
   for(const[k,th]of[['town',1],['town',5],['hold',8],['town',4],['town',7],['elven',9]])for(const v of T.VERSIONS){const g=T.generate(place(k,th),{...opt,cheap:true,dv:v.dv}),n=new Set();for(const l of g.tc)for(const i of l)if(g.vox[i])n.add(T.REG[g.vox[i]].name);const bad=[...n].filter(x=>rare.test(x));assert.deepEqual(bad,[],k+' '+th+' '+v.n)}
 });
+const ENDS={north_south:['n','s'],east_west:['e','w'],north_east:['n','e'],north_west:['n','w'],south_east:['s','e'],south_west:['s','w']},D={n:[0,-1],s:[0,1],e:[1,0],w:[-1,0]},back={n:'s',s:'n',e:'w',w:'e'};
 test('the roller coaster is one closed track that a cart can follow',()=>{
-  const ENDS={north_south:['n','s'],east_west:['e','w'],north_east:['n','e'],north_west:['n','w'],south_east:['s','e'],south_west:['s','w']},D={n:[0,-1],s:[0,1],e:[1,0],w:[-1,0]},back={n:'s',s:'n',e:'w',w:'e'};
   for(const s of[0,1,2])for(const r of[0,1,2,3]){const t=T.newTown();t.items.push({t:'deco',k:'coaster',s,r,g:1,x:60,y:0,z:60,th:1,id:1});const g=T.generate(t,opt),LY=g.DX*g.DZ,rails=new Map();for(const l of g.tc)for(const i of l){const b=T.REG[g.vox[i]];if(b.kind==='rail'){rails.set(i,b.p.shape);if(b.name==='powered_rail')assert.ok(b.p.powered==='true'&&T.REG[g.vox[i-LY]].name==='redstone_block')}}
     assert.ok(rails.size>40);const ends=i=>{const sh=rails.get(i);if(sh.startsWith('asc')){const u=sh[10];return[[u,1],[back[u],0]]}return ENDS[sh].map(e=>[e,0])};
     const next=(i,[e,up])=>{const b=i+D[e][0]+g.DX*D[e][1]+up*LY;for(const j of up?[b]:[b,b-LY])if(rails.has(j)){const q=ends(j).find(([f,h])=>f===back[e]&&(up?h===0:j===b?h===0:h===1));if(q)return[j,q]}return null};
@@ -101,4 +101,31 @@ test('the app updates itself, and puts the old version back when something goes 
   d=make();u=on(d,web({'v1.1.0/ui/index.html':'new pa'}));await u.check();await assert.rejects(u.apply(),/whole/);assert.deepEqual([read(d,'main.js'),u.version()],['old main','1.0.0']);
   assert.equal((await on(make(),web({'v1.1.0/update.json':null})).check()).next,undefined);assert.equal((await on(make(),web(),44).check()).fresh,true);
   d=make();fs.mkdirSync(path.join(d,'.git'));assert.equal((await on(d,web()).check()).source,true);
+});
+
+test('stairs lead from floor to floor, and can be walked',()=>{
+  for(const[k,th]of[['town',0],['town',5],['village',6],['hold',8],['castle',3],['town',1]]){const t=place(k,th),g=T.generate(t,opt),c=T.census(g,t),LY=g.DX*g.DZ,ix=(x,y,z)=>x+3+g.DX*(z+3)+LY*(y+5);let n=0,none=0;
+    for(const l of g.groups){if(l[0].S<7||!l.some(q=>q.up===q.c))continue;const q=l.find(q=>g.flights.has(q.key));if(!q){none++;continue}n++;const f=g.flights.get(q.key);if(c.seen[ix(q.X+f.entry[0],q.Y+1,q.Z+f.entry[1])])assert.ok(c.seen[ix(q.X+f.exit[0],q.Y+q.H+1,q.Z+f.exit[1])],k+' '+th+': the stairs in '+q.key+' lead nowhere')}
+    assert.ok(n>4&&none<=Math.max(2,n*.12),k+' '+th+': '+n+' stairs, '+none+' floors without')}
+});
+test('own styles can be made from every shape, shared and used in every version',()=>{
+  const made=[];T.STYLES.forEach((s,i)=>{if(i>=100||!T.canCopy(s))return;const ch={};T.partsOf(s).forEach(([p,,l],n)=>ch[p]=T.OWNLIST[l][(i*7+n*5)%T.OWNLIST[l].length]);const d=T.ownDef(i,'Mine; <b>'+i,ch);assert.equal(d.name,'Mine b '+i);assert.deepEqual({...d.parts},ch);const back=T.readCode(T.ownCode(d));assert.equal(T.ownCode(back),T.ownCode(d));made.push(T.addOwn(d))});
+  assert.ok(made.length>50&&made.every(i=>i>=100));assert.equal(T.readCode('hello'),null);assert.equal(T.addOwn(T.STYLES[made[0]].mine),made[0]);
+  const t=T.newTown();made.forEach((c,i)=>{for(let y=0;y<2;y++)t.cells.set(`s1:${2+(i%11)*3},${y},${2+Math.floor(i/11)*4}`,c)});for(const v of T.VERSIONS){const g=T.generate(t,{...opt,dv:v.dv}),ids=new Set();let doors=0;for(const l of g.tc)for(const i of l){ids.add(g.vox[i]);if(T.REG[g.vox[i]].kind==='door')doors++}assert.ok(doors>=made.length*2);for(const i of ids)if(i){assert.equal(T.inVersion(i,v.dv),i);assert.ok(!T.REG[i].p.axis||/_log$|_stem$|_froglight$|quartz_pillar|bone_block|hay_block/.test(T.REG[i].name),'no such block: '+T.REG[i].key);const l=T.legacy(i);assert.ok(l&&l[0]>=0&&l[1]>=0&&l[1]<16,T.REG[i].name)}}
+  for(const i of made)delete T.STYLES[i];
+});
+test('a town can be built on land from a schematic, and only the changes are written',async()=>{
+  const src=T.newTown();for(let x=100;x<220;x++)for(let z=100;z<200;z++){const h=Math.round(6+5*Math.sin(x/15)*Math.cos(z/19));if(h)src.height.set(x+','+z,h)}for(let z=100;z<200;z++)for(let x=150;x<158;x++){src.paths.set(x+','+z,4);src.height.set(x+','+z,3)}
+  const c0=T.crop(T.generate(src,opt),true);c0.min=[1000,60,-500];c0.org=[1010,64,-480];let first=null;
+  for(const f of['toSchem','toLitematic','toSchematic']){const s=await T.readSchematic(await T[f](c0,'land')),W=T.landOf(s);assert.deepEqual([W.w,W.l],[c0.w,c0.l]);first??=W;if(f!=='toLitematic'){assert.deepEqual([...s.min],[1000,60,-500]);assert.deepEqual([...s.origin],[1010,64,-480])}for(let i=0;i<W.h.length;i++)assert.ok(W.h[i]===first.h[i]&&W.k[i]===first.k[i],f+' reads other land')}
+  const W=T.landOpen(JSON.parse(JSON.stringify(T.landSave(first))));assert.deepEqual([...W.h],[...first.h]);assert.deepEqual([...W.t],[...first.t]);
+  const t=T.newTown(),m=T.landMaps(W);t.world=W;t.height=new Map(m.height);t.paths=new Map(m.paths);assert.equal(T.crop(T.generate(t,opt),true),null,'untouched land is written');
+  let id=1;const x0=W.x+60,z0=W.z+10;T.city(t,{R:dice(4),add:i=>{i.id=id++;t.items.push(i)}}).district([x0,z0,x0+50,z0+70],'village',0);assert.ok(t.cells.size>3);const g=T.generate(t,opt),c=T.crop(g,true);assert.ok(c.count>500&&c.w<90&&c.l<110);assert.deepEqual([...c.min],[W.at[0]+c.x-3-W.x,W.at[1]+c.y-5,W.at[2]+c.z-3-W.z]);
+  await assert.rejects(T.readSchematic(new Uint8Array([1,2,3])));
+});
+test('a cart can follow every railway, over hills and rivers',()=>{
+  const lines=[];for(let k=0;k<14;k++){const R=dice(k+20),t=T.newTown();for(let x=60;x<200;x++)for(let z=60;z<200;z++){const h=Math.round(6+k*.7*Math.sin(x/(9+k))*Math.cos(z/(8+R()*0))+3*Math.sin(x/3.1));if(h>0)t.height.set(x+','+z,h)}if(k&1)for(let z=60;z<200;z++)for(let x=120;x<129;x++){t.paths.set(x+','+z,4);t.height.set(x+','+z,2)}t.items.push({t:'deco',k:'rails',g:1,x:70,y:0,z:80,s:0,r:0,th:0,id:1,pts:[[70,80],[170,80],[170,150],[100,150]].slice(0,2+k%3)});lines.push(t)}lines.push(place('railway',0,'river'),place('railway',6));
+  for(const t of lines){const g=T.generate(t,opt),LY=g.DX*g.DZ,line=t.items.find(i=>i.k==='rails'),rails=new Map();for(const l of g.tc)for(const i of l){const b=T.REG[g.vox[i]];if(b.kind!=='rail')continue;rails.set(i,b.p.shape);assert.ok(g.vox[i-LY]);if(b.name==='powered_rail')assert.equal(T.REG[g.vox[i-LY]].name,'redstone_block')}
+    const ends=i=>{const sh=rails.get(i);if(sh.startsWith('asc')){const u=sh[10];return[[u,1],[back[u],0]]}return ENDS[sh].map(e=>[e,0])},next=(i,[e,up])=>{const b=i+D[e][0]+g.DX*D[e][1]+up*LY;for(const j of up?[b]:[b,b-LY])if(rails.has(j)){const q=ends(j).find(([f,h])=>f===back[e]&&(up?h===0:j===b?h===0:h===1));if(q)return[j,q]}return null};
+    const p=line.pts[0],k0=p[0]+3+g.DX*(p[1]+3),start=[...rails.keys()].find(i=>i%LY===k0);assert.ok(start,'no rail at the start');let i=start,out=ends(i).find(e=>next(i,e)),n=1;while(out){const m=next(i,out);if(!m)break;i=m[0];out=ends(i).find(e=>e[0]!==m[1][0]);n++}const L=line.pts.slice(1).reduce((s,q,k)=>s+Math.abs(q[0]-line.pts[k][0])+Math.abs(q[1]-line.pts[k][1]),1);assert.equal(n,L,'the line breaks off after '+n+' of '+L)}
 });

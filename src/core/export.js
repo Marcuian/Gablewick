@@ -20,7 +20,7 @@ class W{ // big-endian NBT writer
 const Sh=x=>[2,x<<16>>16],In=x=>[3,x],Lo=x=>[4,x],BA=x=>[7,x],Str=x=>[8,x],Li=x=>[9,x],Co=x=>[10,x],IA=x=>[11,x],LA=x=>[12,x];
 async function gz(name,root){const w=new W();w.u1(10);w.str(name);w.val(Co(root));return new Uint8Array(await new Response(new Blob([w.b.subarray(0,w.n)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer())}
 function crop(g,ground,only){ // only: the numbers of the things to keep, when one building is wanted
-  let a=[1e9,1e9,1e9],b=[-1,-1,-1],count=0;const {vox}=g;
+  if(g.world&&ground&&!only)return cropLand(g);let a=[1e9,1e9,1e9],b=[-1,-1,-1],count=0;const {vox}=g;
   for(const t of g.tc)for(const i of t){if(!vox[i])continue;const x=i%DX,z=Math.floor(i/DX)%DZ,y=Math.floor(i/(DX*DZ));if(only?!only.has(g.own[i]):!ground&&g.ents[g.own[i]].ground)continue;count++;a=[Math.min(a[0],x),Math.min(a[1],y),Math.min(a[2],z)];b=[Math.max(b[0],x),Math.max(b[1],y),Math.max(b[2],z)]}
   if(!count)return null;
   const w=b[0]-a[0]+1,h=b[1]-a[1]+1,l=b[2]-a[2]+1,data=new Uint16Array(w*h*l);let n=0;
@@ -45,10 +45,23 @@ const shopping=(data,from=0,to=data.length)=>{const by=[],m=new Map();for(let i=
 let DATAV=5141; // data version of the chosen Minecraft version
 const LITEV=()=>DATAV>=3837?7:DATAV>=2860?6:5;
 function paletteOf(data){const map=new Map([[0,0]]),pal=[0],ids=new Uint16Array(data.length);data.forEach((v,i)=>{let k=map.get(v);if(k===undefined){k=pal.length;map.set(v,k);pal.push(v)}ids[i]=k});return{pal,ids}}
+function cropLand(g){ // on the player's own land only what changed is written, so the world round it stays as it is
+  const {vox,own,town,world:W}=g,LY=LAYER,K=[],D=[];let a=[1e9,1e9,1e9],b=[-1,-1,-1];const seen=new Map(),grow3=i=>{const x=i%DX,z=Math.floor(i/DX)%DZ,y=Math.floor(i/LY);if(x<a[0])a[0]=x;if(y<a[1])a[1]=y;if(z<a[2])a[2]=z;if(x>b[0])b[0]=x;if(y>b[1])b[1]=y;if(z>b[2])b[2]=z};
+  const from=k=>{ // lowest layer that counts in a column of land: 999 when nothing there was touched
+    let v=seen.get(k);if(v===undefined){const x=k%DX-P,z=Math.floor(k/DX)-P,n=landIx(W,x,z);if(n<0)v=-99;else{const h=g.ht(x,z),p=(town.paths.get(x+','+z)||0),t=p%100;v=h===W.h[n]&&p===W.k[n]&&!town.rock.has(x+','+z)&&!town.sea.has(x+','+z)?999:Math.min(h,W.h[n])-(t===4||t===18?5:1)}seen.set(k,v)}return v};
+  for(const l of g.tc)for(const i of l){if(!vox[i])continue;if(g.ents[own[i]].ground&&Math.floor(i/LY)-YB<from(i%LY))continue;K.push(i);grow3(i)}
+  for(let z=0;z<W.l;z++)for(let x=0;x<W.w;x++){const h0=W.h[x+W.w*z],h=g.ht(x+W.x,z+W.z);let i=x+W.x+P+DX*(z+W.z+P)+YB*LY;for(let y=0;y<h0;y++,i+=LY)if(!vox[i]&&(own[i]!==NONE||y>=h)){D.push(i);grow3(i)}}
+  if(!K.length&&!D.length)return null;const w=b[0]-a[0]+1,h=b[1]-a[1]+1,l=b[2]-a[2]+1,data=new Uint16Array(w*h*l),at=i=>i%DX-a[0]+w*(Math.floor(i/DX)%DZ-a[2]+l*(Math.floor(i/LY)-a[1]));for(const i of K)data[at(i)]=vox[i];
+  return{w,h,l,data,count:K.length,dy:a[1]-YB,x:a[0],y:a[1],z:a[2],digs:D.map(at),min:W.at&&[W.at[0]+a[0]-P-W.x,W.at[1]+a[1]-YB,W.at[2]+a[2]-P-W.z],org:W.org};
+}
+// earth that is in the way is written as slime blocks, because pasting without air leaves it standing
+const withDigs=c=>{if(!c.digs||!c.digs.length)return c;const data=c.data.slice(),s=B('slime_block');for(const i of c.digs)data[i]=s;return{...c,data}};
+const spot0=c=>{const m=c.min||[0,0,0],o=c.min&&c.org?m.map((v,i)=>v-c.org[i]):[2,c.dy,2];return{m,o}};
 function toSchem(c,name){
+  c=withDigs(c);const {m:at0,o:off}=spot0(c);
   const {pal,ids}=paletteOf(c.data),buf=new Uint8Array(ids.length*2+8);let m=0;for(let v of ids){while(v>127){buf[m++]=v&127|128;v>>=7}buf[m++]=v}const out=buf.subarray(0,m);
   const p={};pal.forEach((id,i)=>p[REG[id].key]=In(i));
-  return gz('Schematic',{Version:In(2),DataVersion:In(DATAV),Metadata:Co({Name:Str(name),WEOffsetX:In(2),WEOffsetY:In(c.dy),WEOffsetZ:In(2)}),Width:Sh(c.w),Height:Sh(c.h),Length:Sh(c.l),Offset:IA([0,0,0]),PaletteMax:In(pal.length),Palette:Co(p),BlockData:BA(out),BlockEntities:Li([]),Entities:Li([])});
+  return gz('Schematic',{Version:In(2),DataVersion:In(DATAV),Metadata:Co({Name:Str(name),WEOffsetX:In(off[0]),WEOffsetY:In(off[1]),WEOffsetZ:In(off[2])}),Width:Sh(c.w),Height:Sh(c.h),Length:Sh(c.l),Offset:IA(at0),PaletteMax:In(pal.length),Palette:Co(p),BlockData:BA(out),BlockEntities:Li([]),Entities:Li([])});
 }
 function toLitematic(c,name){
   const {pal,ids}=paletteOf(c.data),bits=Math.max(2,Math.ceil(Math.log2(pal.length))),longs=Math.ceil(ids.length*bits/64),le=new Uint8Array(longs*8);
@@ -59,8 +72,9 @@ function toLitematic(c,name){
     Regions:Co({[name]:Co({Position:xyz(0,0,0),Size:xyz(c.w,c.h,c.l),BlockStatePalette:Li(pal.map(id=>{const b=REG[id],q={Name:Str('minecraft:'+b.name)},ks=Object.keys(b.p);if(ks.length)q.Properties=Co(Object.fromEntries(ks.map(k=>[k,Str(b.p[k])])));return Co(q)})),BlockStates:LA(le),Entities:Li([]),TileEntities:Li([]),PendingBlockTicks:Li([]),PendingFluidTicks:Li([])})})});
 }
 function toSchematic(c){
+  c=withDigs(c);const {m:at0,o:off}=spot0(c);
   const b=new Uint8Array(c.data.length),d=new Uint8Array(c.data.length),L=[];c.data.forEach((v,i)=>{const q=L[v]||(L[v]=legacy(v));b[i]=q[0];d[i]=q[1]});
-  return gz('Schematic',{Width:Sh(c.w),Height:Sh(c.h),Length:Sh(c.l),Materials:Str('Alpha'),Blocks:BA(b),Data:BA(d),Entities:Li([]),TileEntities:Li([]),WEOffsetX:In(2),WEOffsetY:In(c.dy),WEOffsetZ:In(2),WEOriginX:In(0),WEOriginY:In(0),WEOriginZ:In(0)});
+  return gz('Schematic',{Width:Sh(c.w),Height:Sh(c.h),Length:Sh(c.l),Materials:Str('Alpha'),Blocks:BA(b),Data:BA(d),Entities:Li([]),TileEntities:Li([]),WEOffsetX:In(off[0]),WEOffsetY:In(off[1]),WEOffsetZ:In(off[2]),WEOriginX:In(at0[0]),WEOriginY:In(at0[1]),WEOriginZ:In(at0[2])});
 }
 function zip(files){ // stored entries: the schematics are already compressed
   const T=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^n>>>1:n>>>1;return n>>>0}),crc=a=>{let c=-1;for(const x of a)c=T[(c^x)&255]^c>>>8;return~c>>>0};

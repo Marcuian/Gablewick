@@ -1,7 +1,8 @@
 
 /* ---------- 9. Editing ---------- */
-const snap=()=>JSON.stringify({lats:town.lats,cells:[...town.cells],paths:[...town.paths],lines:[...town.lines],height:[...town.height],rock:[...town.rock],sea:[...town.sea],lights:[...town.lights],cheap:!!town.cheap,items:town.items,nid});
-function load(j){const s=typeof j==='string'?JSON.parse(j):j;town={lats:{...newTown().lats,...s.lats},cells:new Map(s.cells),paths:new Map(s.paths),lines:new Map(s.lines),height:new Map(s.height||[]),rock:new Map(s.rock||[]),sea:new Map(s.sea||[]),lights:new Map(s.lights||[]),cheap:!!s.cheap,items:s.items||[]};nid=s.nid||1}
+const WORLDS=[],worldNo=W=>{if(!W)return-1;let i=WORLDS.indexOf(W);if(i<0)i=WORLDS.push(W)-1;return i};
+const snap=()=>JSON.stringify({world:worldNo(town.world),lats:town.lats,cells:[...town.cells],paths:town.world?landDiff(town.paths,landMaps(town.world).paths):[...town.paths],lines:[...town.lines],height:town.world?landDiff(town.height,landMaps(town.world).height):[...town.height],rock:[...town.rock],sea:[...town.sea],lights:[...town.lights],cheap:!!town.cheap,items:town.items,nid});
+function load(j){const s=typeof j==='string'?JSON.parse(j):j;town={lats:{...newTown().lats,...s.lats},cells:new Map(s.cells),world:WORLDS[s.world]||null,paths:landJoin(WORLDS[s.world]?landMaps(WORLDS[s.world]).paths:[],s.paths),lines:new Map(s.lines),height:landJoin(WORLDS[s.world]?landMaps(WORLDS[s.world]).height:[],s.height||[]),rock:new Map(s.rock||[]),sea:new Map(s.sea||[]),lights:new Map(s.lights||[]),cheap:!!s.cheap,items:s.items||[]};nid=s.nid||1}
 const mark=()=>{undo.push(snap());let n=0;for(let i=undo.length-1;i>=0;i--){n+=undo[i].length;if(n>6e7||undo.length-i>120){undo.splice(0,i+1);break}};redo=[]};
 function step(a,b){if(!a.length)return;b.push(snap());load(a.pop());quiet=true;rebuild();quiet=false}
 function pop(...ks){ // makes new pieces spring up
@@ -127,16 +128,16 @@ addEventListener('keydown',e=>{
 });
 
 /* ---------- 10. Controls, saving, export ---------- */
-const PICKS={district:DISTRICT,terrain:[[0,'Raise'],[1,'Lower'],[2,'Flatten'],[3,'Smooth'],[4,'Cliff'],[5,'Water'],[6,'Land'],[7,'Island'],[8,'Cave'],[9,'Sky island']],stairs:[[0,'Stone'],[1,'Timber'],[2,'Covered'],[3,'Zigzag'],[4,'Turret'],[5,'Grand'],[6,'Spiral'],[7,'Corner'],[8,'Angled'],[9,'Curved'],[10,'Double'],[11,'Ladder']],bridge:[[0,'Stone arches'],[1,'Timber'],[2,'Covered'],[3,'Rope'],[4,'Drawbridge'],[5,'Fortified'],[6,'Plank walk'],[7,'Garden'],[8,'Market'],[9,'Ruined']],
+const PICKS={street:[[0,'Road'],[1,'Railway']],district:DISTRICT,terrain:[[0,'Raise'],[1,'Lower'],[2,'Flatten'],[3,'Smooth'],[4,'Cliff'],[5,'Water'],[6,'Land'],[7,'Island'],[8,'Cave'],[9,'Sky island']],stairs:[[0,'Stone'],[1,'Timber'],[2,'Covered'],[3,'Zigzag'],[4,'Turret'],[5,'Grand'],[6,'Spiral'],[7,'Corner'],[8,'Angled'],[9,'Curved'],[10,'Double'],[11,'Ladder']],bridge:[[0,'Stone arches'],[1,'Timber'],[2,'Covered'],[3,'Rope'],[4,'Drawbridge'],[5,'Fortified'],[6,'Plank walk'],[7,'Garden'],[8,'Market'],[9,'Ruined']],
   deck:[[0,'Timber'],[1,'Railed'],[2,'Stone quay'],[3,'Pontoon'],[4,'Round'],[5,'Garden terrace'],[6,'Fishing dock']],canopy:[[0,'Red cloth'],[1,'Blue cloth'],[2,'Shingle'],[3,'Pergola'],[4,'Green cloth'],[5,'Thatch'],[6,'Lantern strings']],path:[[1,'Gravel'],[2,'Cobble'],[3,'Dirt'],[9,'Paving'],[10,'Boardwalk'],[8,'Sand'],[4,'Stream'],[5,'Hedge'],[6,'Fence'],[7,'Low wall']],
   decor:[]};
 const DECOR={all:[['tree','Tree'],['pine','Pine'],['lamp','Lamp post'],['lantern','Lantern'],['ivy','Ivy'],['banner','Banner'],['garden','Flower bed'],['fountain','Fountain'],['bench','Bench'],['boat','Boat'],['rocks','Rocks'],['bellpost','Village bell']],
-  0:[['well','Well'],['stall','Market stall'],['cart','Hay cart'],['crates','Crates'],['fire','Campfire'],['haystack','Haystack'],['woodpile','Woodpile'],['statue','Statue'],['gate','Garden gate'],['scarecrow','Scarecrow'],['graves','Graves'],['ruin','Ruins']],
+  0:[['well','Well'],['stall','Market stall'],['cart','Hay cart'],['crates','Crates'],['vines','Vines'],['winepress','Wine press'],['fire','Campfire'],['haystack','Haystack'],['woodpile','Woodpile'],['statue','Statue'],['gate','Garden gate'],['scarecrow','Scarecrow'],['graves','Graves'],['ruin','Ruins']],
   1:[['pool','Pool'],['sunbed','Sunbeds'],['streetlight','Street light'],['car','Car'],['sculpture','Sculpture'],['hedge','Planter'],['balloon','Hot-air balloon']],
   2:[['torii','Torii gate'],['toro','Stone lantern'],['koi','Koi pond'],['zen','Zen garden'],['bamboo','Bamboo'],['bonsai','Bonsai'],['gate','Garden gate'],['well','Well']],
-  3:[['palm','Palm'],['cactus','Cactus'],['tent','Tent'],['oasis','Oasis'],['rug','Rug seller'],['obelisk','Obelisk'],['well','Well'],['stall','Market stall'],['fire','Campfire']],
+  3:[['palm','Palm'],['cactus','Cactus'],['tent','Tent'],['oasis','Oasis'],['rug','Rug seller'],['camel','Camels'],['obelisk','Obelisk'],['well','Well'],['stall','Market stall'],['fire','Campfire']],
   4:[['palm','Palm'],['umbrella','Beach umbrella'],['lighthouse','Lighthouse'],['icecream','Ice cream cart'],['surf','Surfboards'],['stall','Market stall'],['crates','Crates'],['cannon','Cannon'],['treasure','Treasure'],['ruin','Ruins']],
-  6:[['runestone','Runestone'],['firepit','Fire pit'],['longship','Longship'],['dryrack','Drying rack'],['snowman','Snowman'],['sled','Sled'],['woodpile','Woodpile'],['well','Well']],
+  6:[['runestone','Runestone'],['firepit','Fire pit'],['longship','Longship'],['dryrack','Drying rack'],['snowman','Snowman'],['sled','Sled'],['rink','Ice rink'],['woodpile','Woodpile'],['well','Well']],
   7:[['gears','Gears'],['boiler','Boiler'],['steamlamp','Steam lamp'],['pipes','Pipes'],['engine','Steam engine'],['clockpost','Street clock'],['crane','Crane'],['tesla','Tesla coil'],['crates','Crates'],['statue','Statue']],
   5:[['neonsign','Neon sign'],['hologram','Hologram'],['vending','Vending machines'],['hovercar','Hover car'],['noodles','Noodle bar'],['pylon','Pylon'],['streetlight','Street light']],
   8:[['dwarf','Stone dwarf'],['pillar','Great pillar'],['anvil','Smithy'],['brazier','Brazier'],['minecart','Mine carts'],['crystal','Crystals'],['kegs','Ale kegs'],['bones','Dragon bones']],
@@ -144,7 +145,7 @@ const DECOR={all:[['tree','Tree'],['pine','Pine'],['lamp','Lamp post'],['lantern
 // landmarks: ready-made arrangements of rooms (x, z, floors), and special buildings that belong to one theme
 const PLANS={cottage:['Cottage',[[0,0,1],[1,0,2]]],rows:['Row houses',[[0,0,2],[1,0,1],[2,0,2],[3,0,1],[4,0,2]]],inn:['Inn',[[0,0,2],[1,0,3],[2,0,2],[0,1,1],[1,1,1]]],church:['Church',[[0,0,4],[1,0,2],[2,0,2],[3,0,2]]],manor:['Manor',[[0,0,2],[1,0,2],[2,0,2],[0,1,1],[2,1,1]]],hall:['Great hall',[[1,0,1],[0,1,1],[1,1,2],[2,1,1],[1,2,1]]],cloister:['Cloister',[[0,0,2],[1,0,1],[2,0,2],[0,1,1],[2,1,1],[0,2,2],[1,2,1],[2,2,2]]],tower:['Tall tower',[[0,0,6]]],gate:['Gatehouse',[[0,0,3],[2,0,3]]],twins:['Twin towers',[[0,0,5],[2,0,5]]],quad:['Four towers',[[0,0,3],[2,0,3],[0,2,3],[2,2,3]]],
   castle:['Castle',[[0,0,4],[1,0,2],[2,0,2],[3,0,4],[0,1,2],[3,1,2],[0,2,2],[3,2,2],[0,3,4],[1,3,2],[2,3,2],[3,3,4]]],palace:['Palace',[[0,0,2],[1,0,1],[2,0,1],[3,0,1],[4,0,2],[0,1,1],[1,1,2],[2,1,3],[3,1,2],[4,1,1],[1,2,1],[2,2,1],[3,2,1]]],steps:['Stepped hall',[...Array(25)].map((_,n)=>{const x=n%5,z=n/5|0;return[x,z,1+Math.min(x,z,4-x,4-z)]})]};
-const SPECIAL={0:[['chapel','Chapel'],['barn','Barn'],['abbey','Abbey'],['garth','Garden walk']],1:[['greenhouse','Greenhouse'],['coaster','Roller coaster'],['carousel','Carousel'],['circus','Circus tent'],['droptower','Drop tower'],['parkgate','Park gate'],['ferris','Ferris wheel']],2:[['teahouse','Tea house']],3:[['pyramid','Pyramid']],4:[['ferris','Ferris wheel'],['lighthouse','Lighthouse'],['galleon','Galleon'],['wreck','Shipwreck'],['skullrock','Skull rock'],['temple','Old temple']],5:[['reactor','Reactor']],6:[['stave','Stave church']],7:[['clockhall','Clock hall'],['factory','Factory'],['airdock','Airship dock']],8:[['minehead','Mine head'],['greatforge','Great forge'],['greatgate','Great gate'],['dragon','Sleeping dragon']],9:[['greattree','Great tree'],['wizard','Wizard tower'],['portal','Portal'],['dragon','Sleeping dragon']]};
+const SPECIAL={0:[['chapel','Chapel'],['barn','Barn'],['abbey','Abbey'],['garth','Garden walk'],['station','Railway station'],['arena','Old theatre']],1:[['greenhouse','Greenhouse'],['coaster','Roller coaster'],['carousel','Carousel'],['circus','Circus tent'],['droptower','Drop tower'],['parkgate','Park gate'],['ferris','Ferris wheel']],2:[['teahouse','Tea house']],3:[['pyramid','Pyramid']],4:[['ferris','Ferris wheel'],['lighthouse','Lighthouse'],['galleon','Galleon'],['wreck','Shipwreck'],['skullrock','Skull rock'],['temple','Old temple']],5:[['reactor','Reactor']],6:[['stave','Stave church']],7:[['clockhall','Clock hall'],['factory','Factory'],['airdock','Airship dock']],8:[['minehead','Mine head'],['greatforge','Great forge'],['greatgate','Great gate'],['dragon','Sleeping dragon']],9:[['greattree','Great tree'],['wizard','Wizard tower'],['portal','Portal'],['dragon','Sleeping dragon']]};
 const ALLMARKS=[...Object.keys(PLANS),...Object.values(SPECIAL).flat().map(d=>d[0])].map(k=>[k]);
 const ALLDECOR=[...DECOR.all,...THEMES.flatMap((_,i)=>DECOR[i])];
 const setTheme=t=>{theme=t;PICKS.decor=[...DECOR[t],...DECOR.all];PICKS.landmark=[...SPECIAL[t],...Object.entries(PLANS).map(([k,v])=>[k,v[0]])];if(!PICKS.landmark.some(p=>p[0]===variant.landmark))variant.landmark=PICKS.landmark[0][0];if(!PICKS.decor.some(p=>p[0]===variant.decor))variant.decor=PICKS.decor[0][0];if(STYLES[paint].t!==t)paint=STYLES.findIndex(q=>q&&q.t===t)};
@@ -157,13 +158,13 @@ $('ver').replaceChildren(...verOptions());$('sver').replaceChildren(...verOption
 $('ver').onchange=()=>{setVersion(+$('ver').value);rebuild(true);notice('Using only blocks from Minecraft '+VERSIONS[ver].n.split(' ')[0]+'.')};
 function strip(){
   $('themes').hidden=tool==='terrain'||tool==='erase'||tool==='copy';
-  const s=$('strip'),sw=()=>STYLES.map((q,i)=>q&&q.t===theme?`<button class="sw" role="radio" data-p="${i}" title="${q.name}" aria-label="${q.name}"><i style="background:${q.css[0]}"></i><i style="background:${q.css[1]}"></i></button>`:'').join('');
+  const s=$('strip'),sw=()=>STYLES.map((q,i)=>q&&q.t===theme?`<button class="sw" role="radio" data-p="${i}" title="${q.name}" aria-label="${q.name}"><i style="background:${q.css[0]}"></i><i style="background:${q.css[1]}"></i></button>`:'').join('')+`<button class="pick" id="ownstyle">${STYLES[paint]?.mine?'Change style':'New style'}</button>`;
   if(PICKS[tool]){s.innerHTML=PICKS[tool].map(([v,n])=>`<button class="pick" role="radio" data-v="${v}">${tool==='path'&&v===3&&theme===6?'Snow':n}</button>`).join('')+(tool==='landmark'?'<button class="pick turn" id="turn">Turn</button><span class="cut"></span>'+sw():tool==='decor'?'<button class="pick turn" id="turn">Turn</button>':'')}
   else if(tool==='copy')s.innerHTML=clip?'<button class="pick" id="another">Pick another building</button><button class="pick turn" id="turn">Turn</button>':'';
   else s.innerHTML=tool==='erase'||tool==='street'?'':sw();
-  s.classList.toggle('many',tool==='landmark');s.hidden=tool==='erase'||tool==='street'||tool==='copy'&&!clip;
+  s.classList.toggle('many',tool==='landmark');s.hidden=tool==='erase'||tool==='copy'&&!clip;
 }
-$('strip').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='another'){clip=null;strip();notice(HINT.copy)}else if(b.id==='turn'&&tool==='copy')turnClip();else if(b.id==='turn'){turn=(turn+1)&3;notice('Turned to face '+['south','west','north','east'][turn]+'.')}else if(b.dataset.p)paint=+b.dataset.p;else if(tool==='district')variant.district=DIST.kind=b.dataset.v;else variant[tool]=tool==='decor'||tool==='landmark'?b.dataset.v:+b.dataset.v;ui()};
+$('strip').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='ownstyle'){openStyle();return}if(b.id==='another'){clip=null;strip();notice(HINT.copy)}else if(b.id==='turn'&&tool==='copy')turnClip();else if(b.id==='turn'){turn=(turn+1)&3;notice('Turned to face '+['south','west','north','east'][turn]+'.')}else if(b.dataset.p)paint=+b.dataset.p;else if(tool==='district')variant.district=DIST.kind=b.dataset.v;else variant[tool]=tool==='decor'||tool==='landmark'?b.dataset.v:+b.dataset.v;ui()};
 document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
 function ui(){
   $('strip').querySelectorAll('[role=radio]').forEach(b=>b.setAttribute('aria-checked',b.dataset.p?+b.dataset.p===paint:b.dataset.v===String(variant[tool])));
@@ -173,13 +174,15 @@ function ui(){
   const {S,H}=SIZES[size];$('dims').textContent=tool==='stairs'?(variant.stairs===6?[5,7,9][size]+' across':variant.stairs===4?'Stair tower':variant.stairs===11?'Ladder':[2,3,4][size]+' wide'):tool==='bridge'?([5,8].includes(variant.bridge)?[5,7,9]:variant.bridge===3?[3,3,5]:[3,5,7])[size]+' wide':tool==='terrain'?2*TR()+1+' across':tool==='deck'?[5,7,9][size]+' wide, or drag':tool==='canopy'?[3,4,5][size]+' high':tool==='erase'?'Rubs '+[3,5,7][size]+' wide':tool==='district'&&OPEN.has(DIST.kind)?'Drag out an area':tool==='street'||tool==='district'?'Streets '+[3,5,7][size]+' wide':tool==='path'?(isLine()?(variant.path===6?'Fence':[1,2,3][size]+' high'):[1,3,5][size]+' wide'):tool==='copy'?(clip?clip.cells.length+(clip.cells.length>1?' rooms':' room'):'Pick a building'):tool==='landmark'?'Next building':tool==='decor'?'Next decoration':`${S} × ${S}, ${H} high`;
   $('knob').style.transform=`rotate(${[-128,0,128][size]}deg)`;document.querySelectorAll('#dial [role=radio]').forEach((e,i)=>e.setAttribute('aria-checked',i===size));
 }
-const state=()=>({v:3,...JSON.parse(snap()),size,paint,theme,ver:VERSIONS[ver].dv,variant,night,hour,motion,sound,view:{...view},name:$('nm').value});
+const state=()=>({v:3,...JSON.parse(snap()),mine:usedOwn(),world:town.world?town.world.saved||(town.world.saved=landSave(town.world)):undefined,size,paint,theme,ver:VERSIONS[ver].dv,variant,night,hour,motion,sound,view:{...view},name:$('nm').value});
 let storeT;const store=()=>{clearTimeout(storeT);storeT=setTimeout(()=>{try{localStorage.setItem('gablewick',JSON.stringify(state()))}catch{}},250)};
 function restore(s){
-  if(!s||!Array.isArray(s.cells))return false;const int=Number.isInteger,t=newTown();let top=1;
+  let own;if(!s||!Array.isArray(s.cells))return false;const int=Number.isInteger,t=newTown();let top=1;
   if(s.v===2||s.v===3){
     for(const l in s.lats||{}){const L=s.lats[l];if(/^[a-z0-9_-]+$/i.test(l)&&L&&[0,1,2].includes(L.s)&&int(L.ox)&&int(L.oy)&&int(L.oz))t.lats[l]={s:L.s,ox:L.ox,oy:L.oy,oz:L.oz}}
-    for(const e of s.cells){if(!Array.isArray(e)||typeof e[0]!=='string')continue;const[l,x,y,z]=parseKey(e[0]);if(!t.lats[l]||!int(x)||!int(y)||!int(z)||!STYLES[e[1]])continue;const b=boxOf(t.lats[l],x,y,z);if(b.X>=0&&b.Y>=0&&b.Z>=0&&b.X+b.S<=WS&&b.Z+b.S<=WS&&b.Y+b.H<=TOP)t.cells.set(e[0],e[1])}
+    own=new Map();for(const e of Array.isArray(s.mine)?s.mine.slice(0,OWNMAX):[])if(Array.isArray(e)&&e[1]&&typeof e[1]==='object'){const i=addOwn(e[1]);if(i)own.set(e[0],i)}if(own.size)keepOwn();
+    for(const e of s.cells){if(!Array.isArray(e)||typeof e[0]!=='string')continue;if(e[1]>=OWN0)e[1]=own.get(e[1])||(s.mine?1:e[1]);const[l,x,y,z]=parseKey(e[0]);if(!t.lats[l]||!int(x)||!int(y)||!int(z)||!STYLES[e[1]])continue;const b=boxOf(t.lats[l],x,y,z);if(b.X>=0&&b.Y>=0&&b.Z>=0&&b.X+b.S<=WS&&b.Z+b.S<=WS&&b.Y+b.H<=TOP)t.cells.set(e[0],e[1])}
+    if(s.world&&typeof s.world==='object')try{const W=landOpen(s.world),m=landMaps(W);t.world=W;t.height=new Map(m.height);t.paths=new Map(m.paths);for(const e of s.height||[])if(e[1]===null)t.height.delete(e[0]);for(const e of s.paths||[])if(e[1]===null)t.paths.delete(e[0])}catch{return false}
     for(const k of['paths','lines'])for(const e of s[k]||[])if(Array.isArray(e)&&/^\d+,\d+$/.test(e[0])&&int(e[1])&&e[1]>0&&e[1]<2000)t[k].set(e[0],e[1]);
     for(const e of s.height||[])if(Array.isArray(e)&&/^\d+,\d+$/.test(e[0])&&int(e[1])&&e[1]>0&&e[1]<=HMAX)t.height.set(e[0],e[1]);
     for(const e of s.sea||[])if(Array.isArray(e)&&/^\d+,\d+$/.test(e[0])&&int(e[1])&&e[1]>0&&e[1]%100<=TOP-8&&e[1]<1e4)t.sea.set(e[0],e[1]);
@@ -191,7 +194,7 @@ function restore(s){
     const z=[0,1,2].includes(s.size)?s.size:1,off=Math.floor((WS/SIZES[z].S-16)/2);
     for(let i=0;i+1<s.cells.length;i+=2){const k=s.cells[i],v=s.cells[i+1];if(int(k)&&k>=0&&k<3072&&STYLES[v])t.cells.set(`s${z}:${k%16+off},${Math.floor(k/256)},${Math.floor(k/16)%16+off}`,v)}
   }
-  town=t;nid=top;if([0,1,2].includes(s.size))size=s.size;if(THEMES[s.theme])theme=s.theme;if(STYLES[s.paint])paint=s.paint;{const i=VERSIONS.findIndex(v=>v.dv===s.ver);setVersion(i<0?0:i)}if(s.hour>=0&&s.hour<=24)hour=+s.hour;else if('night'in s)hour=s.night?22:12;if('motion'in s&&!still&&!window.__quiet){motion=!!s.motion;$('motion').setAttribute('aria-pressed',motion)}if('sound'in s)sound=!!s.sound;if(typeof s.name==='string')$('nm').value=s.name.slice(0,40);
+  town=t;nid=top;if([0,1,2].includes(s.size))size=s.size;if(THEMES[s.theme])theme=s.theme;{const p=s.paint>=OWN0?own?.get(s.paint):s.paint;if(STYLES[p])paint=p}{const i=VERSIONS.findIndex(v=>v.dv===s.ver);setVersion(i<0?0:i)}if(s.hour>=0&&s.hour<=24)hour=+s.hour;else if('night'in s)hour=s.night?22:12;if('motion'in s&&!still&&!window.__quiet){motion=!!s.motion;$('motion').setAttribute('aria-pressed',motion)}if('sound'in s)sound=!!s.sound;if(typeof s.name==='string')$('nm').value=s.name.slice(0,40);
   if(s.view)for(const k in view)if(Number.isFinite(s.view[k]))view[k]=s.view[k];
   if(s.variant)for(const k in variant)if((k==='decor'?ALLDECOR:k==='landmark'?ALLMARKS:PICKS[k]).some(p=>p[0]===s.variant[k]))variant[k]=s.variant[k];DIST.kind=variant.district;setTheme(theme);return true;
 }
@@ -205,7 +208,7 @@ let setupTheme=0;
 function openSetup(first){setupTheme=theme;$('sver').value=ver;$('setup').dataset.first=first?1:'';$('scancel').hidden=!!first;drawSetup();$('setup').showModal()}
 const drawSetup=()=>{$('sthemes').innerHTML=THEMES.map((n,i)=>`<button type="button" role="radio" aria-checked="${i===setupTheme}" data-t="${i}">${n}</button>`).join('')};
 $('sthemes').onclick=e=>{const b=e.target.closest('button');if(b){setupTheme=+b.dataset.t;drawSetup()}};$('scancel').onclick=()=>$('setup').close();
-const begin=example=>{setVersion(+$('sver').value);setTheme(setupTheme);if($('setup').dataset.first){undo=[];redo=[]}else if(town.cells.size||town.items.length||town.paths.size||town.height.size||town.rock.size)mark();town=newTown();regen();if(example==='random')randomTown();else if(example==='city')newPlace();else if(example)sample();$('setup').close();tool='build';refresh();notice(example==='city'&&CAVES.has(picked('cplace'))?'Slide Cutaway down, or walk in, to see the inside.':undo.length?'New map. Undo brings the old one back.':HINT[tool])};
+const begin=example=>{setVersion(+$('sver').value);setTheme(setupTheme);if($('setup').dataset.first){undo=[];redo=[]}else if(town.cells.size||town.items.length||town.paths.size||town.height.size||town.rock.size||town.world)mark();town=newTown();regen();if(example==='random')randomTown();else if(example==='city')newPlace();else if(example)sample();$('setup').close();tool='build';refresh();notice(example==='city'&&CAVES.has(picked('cplace'))?'Slide Cutaway down, or walk in, to see the inside.':undo.length?'New map. Undo brings the old one back.':HINT[tool])};
 $('sempty').onclick=()=>begin(false);$('sexample').onclick=()=>begin(true);$('srandom').onclick=()=>begin('random');$('scity').onclick=()=>{$('setup').close();busy('Building…',()=>begin('city'))};
 $('clear').onclick=()=>openSetup(false);
 $('night').onclick=()=>{hour=night?12:22;mood();store()};$('hour').oninput=e=>{hour=+e.target.value;mood();store()};
@@ -219,7 +222,7 @@ async function deliver(name,data){
 const fname=()=>$('nm').value.trim().toLowerCase().replace(/[^\p{L}\d_-]+/gu,'_').replace(/^_+|_+$/g,'')||'my_town';
 $('save').onclick=()=>deliver(fname()+'.json',JSON.stringify(state())).then(()=>notice('Town saved.')).catch(e=>notice(e.code==='declined'?'Save cancelled.':e.message||'Could not save.'));
 $('open').onclick=()=>$('file').click();
-$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const before=snap();if(!restore(JSON.parse(await f.text())))throw 0;undo.push(before);redo=[];refresh();notice('Town opened.')}catch{notice('That file is not a saved Gablewick town.')}};
+$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(/\.(schem|schematic|litematic)$/i.test(f.name)){readLand(f);return}try{const before=snap();if(!restore(JSON.parse(await f.text())))throw 0;undo.push(before);redo=[];refresh();notice('Town opened.')}catch{notice('That file is not a saved Gablewick town.')}};
 const FM=['schem','litematic','schematic'], wanted=f=>$('f-'+f).checked&&!$('f-'+f).disabled;
 const swatch=n=>{let id=REG.findIndex(b=>b.name===n);if(id<1)id=REG.findIndex((b,i)=>i&&inHand(i).some(([a])=>a===n));if(id<1)return'#7a6a55';const bx=boxes(id),t=TILES[bx[0]?.[6]??tileFor(REG[id],0)];let r=0,g=0,b=0;for(let i=0;i<1024;i+=4){r+=t[i];g+=t[i+1];b+=t[i+2]}return`rgb(${r>>8},${g>>8},${b>>8})`};
 const tally=c=>c?shopping(c.data):[];
@@ -227,9 +230,9 @@ const stacks=k=>k<64?'':[Math.floor(k/64)+(k<128?' stack':' stacks'),k%64||''].f
 function blockList(c){ // what the town is made of, counted the way a chest is
   $('blocks').innerHTML=tally(c).map(([n,k])=>`<li><i style="background:${swatch(n)}"></i><span>${nice(n)}<small>${stacks(k)}</small></span><b>${k.toLocaleString('en')}</b></li>`).join('');
 }
-function sum(){const c=crop(G,$('o-ground').checked,only);$('sum').textContent=c?`${only?'One building. ':''}${c.w} × ${c.l} blocks, ${c.h} high. ${c.count.toLocaleString('en')} blocks in all.`:'The meadow is empty.';blockList(c);const n=FM.filter(wanted).length;$('go').disabled=!c||!n;$('go').textContent=app?'Export':hosted?'Download zip':n>1?`Download ${n} files`:'Download'}
+function sum(){const c=crop(G,$('o-ground').checked,only);$('sum').textContent=c?`${only?'One building. ':town.world?'Only what you built or changed. ':''}${c.w} × ${c.l} blocks, ${c.h} high. ${c.count.toLocaleString('en')} blocks in all.`:'The meadow is empty.';blockList(c);const n=FM.filter(wanted).length;$('go').disabled=!c||!n;$('go').textContent=app?'Export':hosted?'Download zip':n>1?`Download ${n} files`:'Download'}
 $('openExport').onclick=()=>{only=null;openExport()};
-function openExport(){if(lastRun.part){flush();regen(true);dirtySq.clear();freshSq.clear()}$('msg').textContent='';$('what').value=only?'one':'all';$('o-ground').disabled=!!only;sum();if(app)targets();$('dlg').showModal()}
+function openExport(){landText();if(lastRun.part){flush();regen(true);dirtySq.clear();freshSq.clear()}$('msg').textContent='';$('what').value=only?'one':'all';$('o-ground').disabled=!!only;sum();if(app)targets();$('dlg').showModal()}
 $('what').onchange=e=>{if(e.target.value==='one'){choosing=true;$('dlg').close();notice('Click the building you want to export. Esc goes back.')}else{only=null;$('o-ground').disabled=false;sum()}};
 $('close').onclick=()=>$('dlg').close();
 $('o-furn').onchange=$('o-inside').onchange=()=>{rebuild(true);sum()};for(const f of FM)$('f-'+f).onchange=sum;$('o-ground').onchange=sum;$('nm').onchange=store;
@@ -247,7 +250,7 @@ $('go').onclick=async()=>{
 };
 function refresh(){fitGrid();mood();aim();$('sound').setAttribute('aria-pressed',sound);rebuild(true);setTool(tool)}
 function sample(){ // a small harbour under a castle hill
-  const mine=STYLES.map((q,i)=>q&&q.t===theme?i:0).filter(Boolean), keepV={...variant};
+  const mine=STYLES.map((q,i)=>q&&q.t===theme&&!q.mine?i:0).filter(Boolean), keepV={...variant};
   const at=(s,X,Y,Z,c0,n)=>{const c=theme?mine[c0===8?mine.length-1:(c0-1)%mine.length]:c0,t=gridFor(s,X,Y,Z);if(t.lat)town.lats[t.l]=t.lat;for(let y=t.y;y<t.y+n;y++)town.cells.set(`${t.l}:${t.x},${y},${t.z}`,c);return t.l+':'+t.x+','+t.y+','+t.z};
   const up=(k,n)=>{const[l,x,y,z]=parseKey(k);return G.byKey.get(`${l}:${x},${y+n},${z}`)}, item=t=>{if(t?.item){addItem(t);regen()}};
   // land and water
@@ -289,7 +292,7 @@ function start(d){
   fit();refresh();$('load').hidden=true;requestAnimationFrame(frame);if(fresh&&!window.__quiet)openSetup(true);
 }
 addEventListener('resize',fit);
-window.gablewick={groups,flush,regen,update,scene,AREA,planner,DIST,newPlace,markAct,markTarget,startWalk,stopWalk,walkStep,randomTown,copyAct,turnClip,found,ALLDISC,get walker(){return walker},get clip(){return clip},held,setTheme(t){setTheme(t);strip();ui()},setVersion(i){setVersion(i);rebuild(true)},sample(){town=newTown();regen();sample();refresh()},setPaint(p){paint=p},files,state,restore,refresh,get G(){return G},get town(){return town},view,aim,setSize,setTool,pick,roomTarget,stairTarget,bridgeTarget,bridgeFrom,deckTarget,canopyTarget,restyle,checkTrack,anchor,attach,decorTarget,addRoom,place,rebuild,set(k,v){variant[k]=v},cam,cv};
+window.gablewick={tileOfId:id=>tileFor(REG[id],1),groups,flush,regen,update,scene,AREA,planner,DIST,newPlace,markAct,markTarget,startWalk,stopWalk,walkStep,randomTown,copyAct,turnClip,found,ALLDISC,get walker(){return walker},get clip(){return clip},held,setTheme(t){setTheme(t);strip();ui()},setVersion(i){setVersion(i);rebuild(true)},sample(){town=newTown();regen();sample();refresh()},setPaint(p){paint=p},files,state,restore,refresh,get G(){return G},get town(){return town},view,aim,setSize,setTool,pick,roomTarget,stairTarget,bridgeTarget,bridgeFrom,deckTarget,canopyTarget,restyle,checkTrack,anchor,attach,decorTarget,addRoom,place,rebuild,set(k,v){variant[k]=v},cam,cv};
 window.claude?.hot?.snapshot(()=>state());
 if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data);
 }

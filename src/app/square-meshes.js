@@ -32,6 +32,7 @@ const DARK=()=>TI.window_dark??(TI.window_dark=TI.black_concrete??0);
 function meshSquare(c,inside){ // inside: build only what is indoors
   const {vox,own,ents}=G,list=G.tc[c],cx=c%CN*CH,cz=Math.floor(c/CN)*CH;for(const k in BUFS)BUFS[k].n=0;
   const {out,glass,inside:inn,back}=BUFS,cap=cutY>=1e9?DY:cutY,LY=DX*DZ,top=(cap+YB)*LY,at=j=>j>=top?0:vox[j]||0,op=j=>j<top&&sortOf(vox[j]||0)&1;let lo=1e9,hi=-1e9;
+  const buried=G.world?j=>{if(j<YB*LY||vox[j]||own[j]!==NONE)return false;const n=j%LY;return Math.floor(j/LY)-YB<G.ht(n%DX-P,Math.floor(n/DX)-P)}:null;
   const k=[0,0,0],ao=[1,1,1,1],V=[[0,0],[1,0],[1,1],[0,1]];
   for(const i of list){
     const id=vox[i];if(!id||i>=top)continue;const s=sortOf(id),i2=Math.floor(i/LY),y=i2-YB;
@@ -45,7 +46,7 @@ function meshSquare(c,inside){ // inside: build only what is indoors
     for(const q of boxes(id))for(let ax=0;ax<3;ax++)for(let sd=0;sd<2;sd++){
       if(wetUp&&ax===1&&sd)continue;
       const e=q[ax+sd*3],edge=e===(sd?16:0),j=i+(sd?STEP[ax]:-STEP[ax]);
-      let hid=enc;if(edge){if(y===-YB+1&&ax===1&&!sd)continue;const n=at(j);if(op(j)||clr&&sameGlass(b,n,ax))continue;hid=j<top&&ENC[j]||enc===1||enc===2?1:0}
+      let hid=enc;if(edge){if(y===-YB+1&&ax===1&&!sd)continue;const n=at(j);if(buried&&buried(j))continue;if(op(j)||clr&&sameGlass(b,n,ax))continue;hid=j<top&&ENC[j]||enc===1||enc===2?1:0}
       if(clr&&!enc)hid=0;
       if(!inside&&clr&&edge&&ENC[j]===1)hid=0;
       if(!!hid!==!!inside)continue;

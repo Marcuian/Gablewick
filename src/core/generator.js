@@ -6,17 +6,18 @@
    town.rock   "x,z" -> lo+100*hi: a cave, with rock from lo up to hi over a floor at town.height
                          -lo: a sky island, with rock from lo up to town.height and air below
    town.sea    "x,z" -> level+100*lo: deep water from lo (or the ground) up to level, over whatever stands there
+   town.world  the player's own land, read from a schematic: heights, water and top blocks as they were (see export-land)
    town.lights "x,z" -> lanterns against mobs, such as "3h 0p": height, then h hanging, s standing, p on a post
    town.items  stairs, bridges and decorations, in block coordinates                              */
 const WS=480, TOP=96, YB=5, HMAX=72; // YB: layers kept below the meadow, for lakes and piles
-const newTown=()=>({lats:{s0:{s:0,ox:0,oy:0,oz:0},s1:{s:1,ox:0,oy:0,oz:0},s2:{s:2,ox:0,oy:0,oz:0}},cells:new Map(),paths:new Map(),lines:new Map(),height:new Map(),rock:new Map(),sea:new Map(),lights:new Map(),items:[]});
+const newTown=()=>({lats:{s0:{s:0,ox:0,oy:0,oz:0},s1:{s:1,ox:0,oy:0,oz:0},s2:{s:2,ox:0,oy:0,oz:0}},cells:new Map(),paths:new Map(),lines:new Map(),height:new Map(),rock:new Map(),sea:new Map(),lights:new Map(),items:[],world:null});
 const DX=WS+2*P, DZ=DX, DY=YB+TOP+32, VOL=DX*DY*DZ;
 const ix=(x,y,z)=>x+P+DX*(z+P+DZ*(y+YB)), inb=(x,y,z)=>x>=-P&&z>=-P&&x<DX-P&&z<DZ-P&&y>=-YB&&y<DY-YB;
 const LEAF=n=>B((n||'oak')+'_leaves',{persistent:'true'});
 let BUF=null; const NONE=65535, CH=24, CN=WS/CH, chunkOf=(x,z)=>Math.max(0,Math.min(CN-1,Math.floor(x/CH)))+CN*Math.max(0,Math.min(CN-1,Math.floor(z/CH)));
 const LAYER=(WS+2*P)*(WS+2*P), CHUNKS=new Uint16Array(LAYER);for(let i=0;i<LAYER;i++)CHUNKS[i]=chunkOf(i%(WS+2*P)-P,Math.floor(i/(WS+2*P))-P); // block column -> square of land
-const THEMED=new Set('pool sunbed streetlight car sculpture hedge torii toro koi zen bamboo bonsai palm cactus tent oasis rug obelisk umbrella lighthouse icecream surf neonsign hologram vending hovercar noodles pylon runestone firepit dryrack snowman sled longship gears boiler steamlamp pipes engine barn chapel greenhouse teahouse pyramid ferris reactor stave factory airdock clockpost crane tesla clockhall anvil dwarf brazier crystal minecart kegs pillar bones minehead greatforge greatgate dragon moonwell mushroom glowtree leafarch greattree wizard portal bellpost abbey garth galleon wreck skullrock cannon treasure ruin temple kelp coral seadome carousel coaster droptower circus parkgate balloon'.split(' '));
-const FANTASY=new Set('anvil dwarf brazier crystal minecart kegs pillar bones minehead greatforge greatgate dragon moonwell mushroom glowtree leafarch greattree wizard portal bellpost abbey garth galleon wreck skullrock cannon treasure ruin temple kelp coral seadome carousel coaster droptower circus parkgate balloon'.split(' '));
+const THEMED=new Set('pool sunbed streetlight car sculpture hedge torii toro koi zen bamboo bonsai palm cactus tent oasis rug obelisk umbrella lighthouse icecream surf neonsign hologram vending hovercar noodles pylon runestone firepit dryrack snowman sled longship gears boiler steamlamp pipes engine barn chapel greenhouse teahouse pyramid ferris reactor stave factory airdock clockpost crane tesla clockhall anvil dwarf brazier crystal minecart kegs pillar bones minehead greatforge greatgate dragon moonwell mushroom glowtree leafarch greattree wizard portal bellpost abbey garth galleon wreck skullrock cannon treasure ruin temple kelp coral seadome carousel coaster droptower circus parkgate balloon station vines winepress arena camel rink'.split(' '));
+const FANTASY=new Set('anvil dwarf brazier crystal minecart kegs pillar bones minehead greatforge greatgate dragon moonwell mushroom glowtree leafarch greattree wizard portal bellpost abbey garth galleon wreck skullrock cannon treasure ruin temple kelp coral seadome carousel coaster droptower circus parkgate balloon station vines winepress arena camel rink'.split(' '));
 const NORTH=new Set('runestone firepit dryrack snowman sled longship gears boiler steamlamp pipes engine barn chapel greenhouse teahouse pyramid ferris reactor stave factory airdock clockpost crane tesla clockhall'.split(' '));
 const parseKey=k=>{const i=k.indexOf(':'),a=k.slice(i+1).split(',');return[k.slice(0,i),+a[0],+a[1],+a[2]]};
 const boxOf=(L,x,y,z)=>{const {S,H}=SIZES[L.s];return{X:L.ox+x*S,Y:L.oy+y*H,Z:L.oz+z*S,S,H}};
@@ -87,10 +88,14 @@ function generate(town,opt,prev,area){ // area: only this rectangle is built aga
   const hot=new Set(); // ground round a crater is burnt black
   if(town.rock.size)for(const[k,t]of near(town.paths,40))if(t%100===18){const[x,z]=num(k);if(ht(x,z)>20&&DV.every(([a,b])=>(town.paths.get((x+a*2)+','+(z+b*2))||0)%100===18))for(let i=-4;i<5;i++)for(let j=-4;j<5;j++)if(i*i+j*j<20)hot.add(((x>>3)+i)+','+((z>>3)+j))}
   if(town.height.size)for(let z=Math.max(0,rz0);z<=Math.min(WS-1,rz1);z++)for(let x=Math.max(0,rx0);x<=Math.min(WS-1,rx1);x++){
-    const h=HT[x+WS*z]; if(!h)continue; let low=h;for(const[a,b]of DV)low=Math.min(low,ht(x+a,z+b)); const isle=town.rock.size?-(town.rock.get(x+','+z)||0):0, cliff=h>32&&h-low>2, burnt=hot.size>0&&h>6&&hot.has((x>>3)+','+(z>>3));
+    const h=HT[x+WS*z]; if(!h||town.world&&landIx(town.world,x,z)>=0)continue; let low=h;for(const[a,b]of DV)low=Math.min(low,ht(x+a,z+b)); const isle=town.rock.size?-(town.rock.get(x+','+z)||0):0, cliff=h>32&&h-low>2, burnt=hot.size>0&&h>6&&hot.has((x>>3)+','+(z>>3));
     for(let y=isle>0?isle:0;y<h;y++){if(cellAt(x,y,z))continue;if(burnt&&y>=h-3){const e=rnd(x,y,z,54);set(x,y,z,B(e<.025?'magma_block':e<.5?'black_terracotta':e<.8?'gray_terracotta':'cobblestone'),GR);continue}
       if(h>32&&y>=h-2&&(cliff||h>50)){set(x,y,z,B(h>50+rnd(x>>2,1,z>>2,55)*8&&h-low<5?'snow_block':rnd(x,y,z,54)<.7?'stone':'andesite'),GR);continue}const d=h-1-y,q=rnd(x>>1,y,z>>1,50);set(x,y,z,B(d===0?'grass_block':d<3&&h-low<(h>14?2:3)?'dirt':q<.62?'stone':q<.8?'andesite':q<.93?'cobblestone':'mossy_cobblestone'),GR)}
   }
+  // the player's own land: only a crust of it is made, as thick as anyone can see
+  if(town.world){const W=town.world,tops=W.pal.map(n=>B(n)),unders=W.pal.map(n=>B(/^sand$|sandstone/.test(n)?(n==='red_sandstone'?n:'sandstone'):/^(grass_block|coarse_dirt|dirt|snow_block|clay|gravel)$/.test(n)?'dirt':/terracotta/.test(n)?n:'stone')),ST=B('stone');
+    for(let z=Math.max(W.z,rz0,0);z<=Math.min(W.z+W.l-1,WS-1,rz1);z++)for(let x=Math.max(W.x,rx0,0);x<=Math.min(W.x+W.w-1,WS-1,rx1);x++){const n=landIx(W,x,z),h=ht(x,z),same=h===W.h[n]&&!W.k[n];if(!h){if(same&&W.pal[W.t[n]]!=='grass_block'&&!cellAt(x,-1,z))set(x,-1,z,tops[W.t[n]],GR);continue}
+      let low=h;for(const[a,b]of DV)low=Math.min(low,ht(x+a,z+b));const from=Math.max(0,Math.min(low-4,W.h[n]-2));for(let y=from;y<h;y++){if(cellAt(x,y,z))continue;const d=h-1-y;set(x,y,z,d===0?(same?tops[W.t[n]]:B('grass_block')):d<4?unders[W.t[n]]:ST,GR)}}}
   // caves: the roof of rock, seams of ore, a few lights and a stone floor
   if(town.rock.size)for(const[k,v]of near(town.rock,1)){if(v<=0)continue;const[x,z]=num(k),lo=v%100,hi=Math.floor(v/100),f=ht(x,z);if(!inWorld(x,z))continue;
     const seam=(x,y,z)=>{const q=rnd(x>>1,y>>1,z>>1,56);return q<.03?['coal_ore','iron_ore','gold_ore','redstone_ore','emerald_ore','diamond_ore'][Math.min(5,Math.floor(Math.pow(q/.03,2.2)*6))]:rnd(x>>1,y,z>>1,50)<.66?'stone':rnd(x,y,z,57)<.6?'andesite':'cobblestone'};
@@ -103,9 +108,9 @@ function generate(town,opt,prev,area){ // area: only this rectangle is built aga
   for(const[k,t]of paths)if(t===4){
     const[x,z]=num(k),h=ht(x,z),d=depth[x+WS*z]; let fall=h; for(const[a,b]of DV)if(wet(x+a,z+b))fall=Math.min(fall,ht(x+a,z+b));
     const bot=Math.min(h-d,fall-1);for(let y=h-1;y>=bot;y--)if(!cellAt(x,y,z))set(x,y,z,B('water'),GR);
-    const r=rnd(x,7,z,51);if(!cellAt(x,bot-1,z))set(x,bot-1,z,B(r<.5?'gravel':r<.8?'sand':'clay'),GR);
-    if(d<3&&!cellAt(x,h,z)&&rnd(x,8,z,52)<.045)add(x,h,z,B('lily_pad'),GR);
-    for(const[a,b]of DV){const X=x+a,Z=z+b;if(X<0||Z<0||X>=WS||Z>=WS||wet(X,Z)||town.paths.has(X+','+Z)||cellAt(X,ht(X,Z),Z)||ht(X,Z)!==h)continue;const e=rnd(X>>1,9,Z>>1,53),f=rnd(X,6,Z,31);
+    const r=rnd(x,7,z,51);if(!cellAt(x,bot-1,z))set(x,bot-1,z,B((town.rock.get(k)||0)<0?'clay':r<.5?'gravel':r<.8?'sand':'clay'),GR);
+    const own0=town.world&&landIx(town.world,x,z)>=0;if(!own0&&d<3&&!cellAt(x,h,z)&&rnd(x,8,z,52)<.045)add(x,h,z,B('lily_pad'),GR);
+    for(const[a,b]of DV){const X=x+a,Z=z+b;if(X<0||Z<0||X>=WS||Z>=WS||wet(X,Z)||town.paths.has(X+','+Z)||cellAt(X,ht(X,Z),Z)||ht(X,Z)!==h||own0||town.rock.size&&h>1&&!get(X,h-2,Z))continue;const e=rnd(X>>1,9,Z>>1,53),f=rnd(X,6,Z,31);
       if(e<.3)set(X,h-1,Z,B(e<.18||f<.13?'sand':'gravel'),GR);else if(f<.24)set(X,h-1,Z,B('grass_block'),GR);else continue;
       if(f<.13&&!get(X,h,Z)){for(let y=0;y<=(f<.07?1:2);y++)add(X,h+y,Z,B('sugar_cane',{age:'0'}),GR)}else if(f<.24&&e>=.3)add(X,h,Z,B('fern'),GR)}
   }
@@ -121,6 +126,8 @@ function generate(town,opt,prev,area){ // area: only this rectangle is built aga
   const flatAt=(x,y,z)=>{const o=cellAt(x,y-1,z);return!!o&&ents[o].flat&&ents[o].Y+ents[o].H===y&&!cellAt(x,y,z)};
 
   // ---- doors: a few per house, plus those that stairs and bridges need
+  const flights=new Map(), arrivals=new Map(); // room -> the way in at the bottom, and where people arrive upstairs
+  const FLIGHT=[['spruce','spruce_fence'],['smooth_quartz','iron_bars'],['spruce','dark_oak_fence'],['acacia','acacia_fence'],['birch','birch_fence'],['polished_blackstone_brick','iron_bars'],['spruce','spruce_fence'],['dark_oak','iron_bars'],['dark_oak','dark_oak_fence'],['birch','birch_fence']];
   const doors=new Set(), forced=new Map(), groups=[], seen=new Set();
   for(const q of rooms)if(!seen.has(q.key)){const g=[q];seen.add(q.key);for(let i=0;i<g.length;i++)for(let d=0;d<4;d++){const e=g[i],k=e.l+':'+(e.x+DV[d][0])+','+e.y+','+(e.z+DV[d][1]),r=byKey.get(k);if(r&&r.c===q.c&&!seen.has(k)){seen.add(k);g.push(r)}}groups.push(g)}
   for(const g of groups)if(g.some(q=>q.g)){
@@ -257,9 +264,11 @@ function generate(town,opt,prev,area){ // area: only this rectangle is built aga
   joinRooms();
   // ---- ladders and lights
   if(opt.inside){
+    planFlights();
     for(const g of groups){
+      const fl=g.find(q=>flights.has(q.key));if(fl){buildFlight(fl,flights.get(fl.key));if(!g.some(q=>q.flat&&q.up===0))continue}
       const c=g[0].c; let best=null;
-      for(const q of g){const roof=q.flat&&q.up===0;if(!(q.up===c||roof))continue;for(let d=0;d<4&&!best;d++)if(nb(q,d)!==c&&(q.up!==c||nb(q,d,1)!==c)&&cube(get(...((p)=>[p[0],q.Y+1,p[1]])(at(q,d,1,0)))))best=[q,d];if(best)break}
+      for(const q of g){const roof=q.flat&&q.up===0;if(!(q.up===c&&!fl||roof))continue;for(let d=0;d<4&&!best;d++)if(nb(q,d)!==c&&(q.up!==c||nb(q,d,1)!==c)&&cube(get(...((p)=>[p[0],q.Y+1,p[1]])(at(q,d,1,0)))))best=[q,d];if(best)break}
       if(best){const[q,d]=best,[bx,bz]=at(q,d,1,-1);for(let r=1;r<=q.H;r++)set(bx,q.Y+r,bz,B('ladder',{facing:DIRN[opp(d)]}),q.o)}
     }
     for(const q of rooms){if((q.up||q.flat)&&q.m.lamp)set(q.X+q.M,q.Y+q.H-1,q.Z+q.M,B(q.m.lamp,q.m.lamp.endsWith('_froglight')?{axis:'y'}:{}),q.o);else if(q.up||q.flat)set(q.X+q.M,q.Y+q.H-1,q.Z+q.M,B('lantern',{hanging:'true'}),q.o);else set(q.X+q.S-2,q.Y+1,q.Z+q.S-2,B('lantern',{hanging:'false'}),q.o)}
@@ -397,7 +406,7 @@ function generate(town,opt,prev,area){ // area: only this rectangle is built aga
   function pathAt(x,z){const t=town.paths.get(x+','+z);return t&&t!==4&&(t%100<15)}
   const pathAt0=(x,z)=>{const t=town.paths.get(x+','+z);return t&&t!==4};
   for(const[k,t0]of paths){
-    const t=t0%100;if(t===4)continue;if(t>14&&t<18){const[x,z]=num(k),h=ht(x,z);if(!inWorld(x,z)||cellAt(x,h,z)||cellAt(x,h-1,z))continue;skin(0);set(x,h-1,z,B('farmland',{moisture:'7'}));add(x,h,z,B(['wheat','carrots','potatoes'][t-15],{age:'7'}),GR);continue}const snowy=t===3&&t0>=600&&t0<700;skin(Math.floor(t0/100));const[x,z]=num(k),h=ht(x,z); if(!inWorld(x,z)||cellAt(x,h,z)||cellAt(x,h-1,z))continue; const r=rnd(x,5,z,30);
+    const t=t0%100;if(t===4)continue;if(t===20){const[x,z]=num(k),h=ht(x,z);skin(0);if(inWorld(x,z)&&!cellAt(x,h,z)&&!cellAt(x,h-1,z))set(x,h-1,z,B('snow_block'),GR);continue}if(t>14&&t<18){const[x,z]=num(k),h=ht(x,z);if(!inWorld(x,z)||cellAt(x,h,z)||cellAt(x,h-1,z))continue;skin(0);set(x,h-1,z,B('farmland',{moisture:'7'}));add(x,h,z,B(['wheat','carrots','potatoes'][t-15],{age:'7'}),GR);continue}const snowy=t===3&&t0>=600&&t0<700;skin(Math.floor(t0/100));const[x,z]=num(k),h=ht(x,z); if(!inWorld(x,z)||cellAt(x,h,z)||cellAt(x,h-1,z))continue; const r=rnd(x,5,z,30);
     if(t===18){skin(0);let low=h;for(const[a,b]of DV)if((town.paths.get((x+a)+','+(z+b))||0)%100===18)low=Math.min(low,ht(x+a,z+b));for(let y=h-1;y>=Math.min(h-1,low-1);y--)set(x,y,z,B('lava'),GR);if(!cellAt(x,Math.min(h-1,low-1)-1,z))set(x,Math.min(h-1,low-1)-1,z,B('magma_block'),GR);continue}
     if(t===19){skin(0);set(x,h-1,z,B(r<.6?'gravel':r<.8?'coarse_dirt':'cobblestone'),GR);const N=[0,1,2,3].map(d=>(town.paths.get((x+DV[d][0])+','+(z+DV[d][1]))||0)%100===19&&ht(x+DV[d][0],z+DV[d][1])===h),n=N.filter(Boolean).length,ns=N[0]||N[2],ew=N[1]||N[3],shape=n===2&&ns&&ew?(N[0]?'north':'south')+'_'+(N[1]?'east':'west'):ew&&!ns?'east_west':'north_south';add(x,h,z,B('rail',{shape}),GR);
       // props hold up the roof of a tunnel
@@ -427,7 +436,7 @@ function generate(town,opt,prev,area){ // area: only this rectangle is built aga
   const canopyOwner=new Map(), roofs=canopyLayout();
   for(const it of items){
     if(it.t==='deck')continue; const o=idOf('i'+it.id,{key:'i'+it.id,item:it});skin(it.th);
-    if(it.pts)buildTrack(it,o);else if(it.t==='canopy'){canopyOwner.set(it,o);roofs.joint.has(it)?buildJoined(it,o):buildCanopy(it,o);seating(it,o)}else if(it.t==='stairs')buildStairs(it,o);else if(it.t==='bridge')buildBridge(it,o);else buildDeco(it,o);
+    if(it.k==='rails')buildRails(it,o);else if(it.k==='skilift')buildLift(it,o);else if(it.pts)buildTrack(it,o);else if(it.t==='canopy'){canopyOwner.set(it,o);roofs.joint.has(it)?buildJoined(it,o):buildCanopy(it,o);seating(it,o)}else if(it.t==='stairs')buildStairs(it,o);else if(it.t==='bridge')buildBridge(it,o);else buildDeco(it,o);
   }
   strings(); skin(0);
   // where stairs or a bridge arrive at a flat roof, its parapet opens
@@ -539,8 +548,8 @@ function generate(town,opt,prev,area){ // area: only this rectangle is built aga
     else if((b.kind==='pot'||b.name==='lily_pad'||b.name==='sugar_cane')&&!get(x,y-1,z))vox[i]=0;
     else if(b.kind==='button'){const[dx,dz]=DV[DIRN.indexOf(b.p.facing)];if(!cube(get(x-dx,y,z-dz)))vox[i]=0}
   }
-  if(town.lights.size)for(const[k,v]of near(town.lights,0)){const[x,z]=num(k);for(const e of v.split(' ')){const y=parseInt(e),t=e.slice(-1),up=get(x,y+1,z),lo=get(x,y-1,z);if(!inWorld(x,z)||get(x,y,z))continue;
-    if(t==='h'){if(isOp(up))set(x,y,z,B('lantern',{hanging:'true'}),GR)}else if(!isOp(lo)&&!(REG[lo].kind==='slab'&&REG[lo].p.type==='top')&&y!==ht(x,z))continue;else if(t==='p'&&!up){set(x,y,z,B('dark_oak_fence'),GR);set(x,y+1,z,B('lantern',{hanging:'false'}),GR)}else set(x,y,z,B('lantern',{hanging:'false'}),GR)}}
+  const firm=v=>isOp(v)||!!v&&isOp(inVersion(v,opt.dv||5141));if(town.lights.size)for(const[k,v]of near(town.lights,0)){const[x,z]=num(k);for(const e of v.split(' ')){const y=parseInt(e),t=e.slice(-1),up=get(x,y+1,z),lo=get(x,y-1,z);if(!inWorld(x,z)||get(x,y,z))continue;
+    if(t==='h'){if(firm(up))set(x,y,z,B('lantern',{hanging:'true'}),GR)}else if(!firm(lo)&&!(REG[lo].kind==='slab'&&REG[lo].p.type==='top')&&y!==ht(x,z))continue;else if(t==='p'&&!up){set(x,y,z,B('dark_oak_fence'),GR);set(x,y+1,z,B('lantern',{hanging:'false'}),GR)}else set(x,y,z,B('lantern',{hanging:'false'}),GR)}}
   // keep to the blocks of the chosen Minecraft version, and to cheap ones if asked
   const dv=opt.dv||5141,older=[];joins=[];for(const i of touched){const v=vox[i];if(v){const n=vox[i]=older[v]??(older[v]=opt.cheap?cheapIn(v,dv):inVersion(v,dv));if(CARE(n)&2)joins.push(i)}}
   // connections: stair corners, fences, panes, walls (same rules as the game)
@@ -570,5 +579,5 @@ function generate(town,opt,prev,area){ // area: only this rectangle is built aga
   const dead=items.filter(it=>{const o=ids.get('i'+it.id);if(alive.has(o))return false;if(!part)return true;const b=itemBox(it,town);return b[0]>=rx0&&b[1]>=rz0&&b[2]<=rx1&&b[3]<=rz1});
   if(part){for(const l of plan)prev.plan.set(l[0],l[1]);for(const f of finds)prev.finds.add(f);for(const it of town.items){const o=ids.get('i'+it.id);if(o!==undefined&&ents[o])ents[o].item=it}
     Object.assign(prev,{got:finds,dead,ht,wet,standAt,get,cellAt,flatAt,C,nb,at});return prev}
-  return{finds,got:finds,dead,plan:new Map(plan),HT,WET,ids,tc,ht,wet,standAt,surf,vox,own,occ,ents,byKey,DX,DY,DZ,get,inb,ix,cellAt,flatAt,C,nb,at,get touched(){return[].concat(...tc)}};
+  return{finds,got:finds,dead,plan:new Map(plan),HT,WET,ids,tc,ht,wet,standAt,surf,vox,own,occ,ents,byKey,groups,flights,town,world:town.world,DX,DY,DZ,get,inb,ix,cellAt,flatAt,C,nb,at,get touched(){return[].concat(...tc)}};
 }

@@ -23,7 +23,7 @@ const SLABS={acacia:[126,4],oak:[126,0],spruce:[126,1],birch:[126,2],jungle:[126
 const HUES=['white','orange','magenta','light_blue','yellow','lime','pink','gray','light_gray','cyan','purple','blue','brown','green','red','black'];
 const DYED={concrete:251,terracotta:159,wool:35,carpet:171,stained_glass:95,stained_glass_pane:160};
 const FENCEID={oak:85,spruce:188,birch:189,jungle:190,dark_oak:191,acacia:192}, DOORID={spruce:193,birch:194,jungle:195,acacia:196,dark_oak:197}, LOGID={oak:[17,0],spruce:[17,1],birch:[17,2],jungle:[17,3],acacia:[162,0],dark_oak:[162,1]};
-const CUBES={redstone_block:[152,0],gold_ore:[14,0],iron_ore:[15,0],coal_ore:[16,0],emerald_ore:[129,0],diamond_ore:[56,0],redstone_ore:[73,0],lava:[11,0],magma_block:[213,0],red_mushroom_block:[100,14],brown_mushroom_block:[99,14],mushroom_stem:[99,10],snow_block:[80,0],cauldron:[118,3],bookshelf:[47,0],crafting_table:[58,0],farmland:[60,7],wheat:[59,7],carrots:[141,7],potatoes:[142,7],terracotta:[172,0],sandstone:[24,0],red_sandstone:[179,0],cut_red_sandstone:[179,2],smooth_quartz:[155,0],smooth_sandstone:[24,2],polished_andesite:[1,6],polished_diorite:[1,4],acacia_planks:[5,4],jungle_planks:[5,3],red_nether_bricks:[215,0],prismarine:[168,0],prismarine_bricks:[168,1],dark_prismarine:[168,2],purpur_block:[201,0],sea_lantern:[169,0],glowstone:[89,0],iron_block:[42,0],gold_block:[41,0],daylight_detector:[151,0],cactus:[81,0],birch_leaves:[18,6],jungle_leaves:[18,7],acacia_leaves:[161,4],green_wool:[35,13],birch_planks:[5,2],lime_terracotta:[159,5],orange_terracotta:[159,1],carved_pumpkin:[86,0],dirt:[3,0],stone:[1,0],sand:[12,0],clay:[82,0],blue_wool:[35,11],lily_pad:[111,0],sugar_cane:[83,0],coarse_dirt:[3,1],campfire:[213,0],white_wool:[35,0],spruce_leaves:[18,5],andesite:[1,5],barrel:[17,1],hay_block:[170,0],fern:[31,2],quartz_block:[155,0],cut_sandstone:[24,2],yellow_terracotta:[159,4],pink_terracotta:[159,6],light_blue_terracotta:[159,3],bricks:[45,0],stone_bricks:[98,0],mossy_stone_bricks:[98,1],cracked_stone_bricks:[98,2],cobblestone:[4,0],mossy_cobblestone:[48,0],spruce_planks:[5,1],dark_oak_planks:[5,5],oak_planks:[5,0],nether_bricks:[112,0],gravel:[13,0],grass_block:[2,0],oak_leaves:[18,4],red_wool:[35,14],
+const CUBES={packed_ice:[174,0],slime_block:[165,0],redstone_block:[152,0],gold_ore:[14,0],iron_ore:[15,0],coal_ore:[16,0],emerald_ore:[129,0],diamond_ore:[56,0],redstone_ore:[73,0],lava:[11,0],magma_block:[213,0],red_mushroom_block:[100,14],brown_mushroom_block:[99,14],mushroom_stem:[99,10],snow_block:[80,0],cauldron:[118,3],bookshelf:[47,0],crafting_table:[58,0],farmland:[60,7],wheat:[59,7],carrots:[141,7],potatoes:[142,7],terracotta:[172,0],sandstone:[24,0],red_sandstone:[179,0],cut_red_sandstone:[179,2],smooth_quartz:[155,0],smooth_sandstone:[24,2],polished_andesite:[1,6],polished_diorite:[1,4],acacia_planks:[5,4],jungle_planks:[5,3],red_nether_bricks:[215,0],prismarine:[168,0],prismarine_bricks:[168,1],dark_prismarine:[168,2],purpur_block:[201,0],sea_lantern:[169,0],glowstone:[89,0],iron_block:[42,0],gold_block:[41,0],daylight_detector:[151,0],cactus:[81,0],birch_leaves:[18,6],jungle_leaves:[18,7],acacia_leaves:[161,4],green_wool:[35,13],birch_planks:[5,2],lime_terracotta:[159,5],orange_terracotta:[159,1],carved_pumpkin:[86,0],dirt:[3,0],stone:[1,0],sand:[12,0],clay:[82,0],blue_wool:[35,11],lily_pad:[111,0],sugar_cane:[83,0],coarse_dirt:[3,1],campfire:[213,0],white_wool:[35,0],spruce_leaves:[18,5],andesite:[1,5],barrel:[17,1],hay_block:[170,0],fern:[31,2],quartz_block:[155,0],cut_sandstone:[24,2],yellow_terracotta:[159,4],pink_terracotta:[159,6],light_blue_terracotta:[159,3],bricks:[45,0],stone_bricks:[98,0],mossy_stone_bricks:[98,1],cracked_stone_bricks:[98,2],cobblestone:[4,0],mossy_cobblestone:[48,0],spruce_planks:[5,1],dark_oak_planks:[5,5],oak_planks:[5,0],nether_bricks:[112,0],gravel:[13,0],grass_block:[2,0],oak_leaves:[18,4],red_wool:[35,14],
   water:[9,0],glass_pane:[102,0],iron_bars:[101,0],cobblestone_wall:[139,0],spruce_fence:[188,0],dark_oak_fence:[191,0],poppy:[38,0],dandelion:[37,0],azure_bluet:[38,3],allium:[38,2],oxeye_daisy:[38,8],flower_pot:[140,0]};
 function legacy(id){ // Minecraft 1.12 numeric id and data value
   id=inVersion(id,1343); const b=REG[id], p=b.p, n=b.name, f=DIRN.indexOf(p.facing), pre=k=>n.slice(0,-k.length-1);
@@ -84,7 +84,7 @@ since(2586,`brick_wall>cobblestone_wall mossy_cobblestone_stairs>cobblestone_sta
  dark_prismarine_stairs>stone_brick_stairs dark_prismarine_slab>stone_brick_slab prismarine_brick_stairs>stone_brick_stairs prismarine_brick_slab>stone_brick_slab
  crimson_planks>acacia_planks crimson_stem>acacia_log warped_planks>birch_planks warped_trapdoor>spruce_trapdoor shroomlight>glowstone bamboo>jungle_fence birch_trapdoor>spruce_trapdoor acacia_trapdoor>spruce_trapdoor
  red_sandstone_wall>cobblestone_wall stripped_spruce_log>spruce_log stripped_birch_log>birch_log warped_door>birch_door`);
-family(2586,'crimson','acacia',WOODS);
+family(2586,'crimson','acacia',WOODS);family(2586,'warped','birch',['stairs','slab','fence']);
 since(2586,`kelp>water kelp_plant>water tube_coral_block>blue_concrete brain_coral_block>pink_concrete bubble_coral_block>purple_concrete fire_coral_block>red_concrete horn_coral_block>yellow_concrete polished_diorite_stairs>quartz_stairs polished_diorite_slab>quartz_slab composter>cauldron lectern>bookshelf grindstone>iron_block stonecutter>crafting_table blast_furnace>furnace smoker>furnace cartography_table>crafting_table fletching_table>crafting_table smithing_table>crafting_table loom>crafting_table`);
 since(2724,`calcite>white_concrete deepslate_tiles>polished_blackstone_bricks deepslate_tile_stairs>polished_blackstone_brick_stairs deepslate_tile_slab>polished_blackstone_brick_slab deepslate_tile_wall>polished_blackstone_brick_wall
  waxed_cut_copper>orange_terracotta waxed_cut_copper_stairs>acacia_stairs waxed_cut_copper_slab>acacia_slab waxed_oxidized_cut_copper>cyan_terracotta waxed_oxidized_cut_copper_stairs>dark_prismarine_stairs waxed_oxidized_cut_copper_slab>dark_prismarine_slab lightning_rod>end_rod amethyst_block>purple_concrete`);
@@ -189,6 +189,40 @@ addStyles(9,'japanese',[
  {name:'Starlight',wall:'white_concrete',roof:'purpur',css:['#ab7dab','#e9edef']},
  {name:'Dawn',wall:'smooth_sandstone',frame:'stripped_birch_log',roof:'smooth_quartz',css:['#ece5da','#e4d9ae']},
  {name:'Twilight',wall:'light_blue_terracotta',roof:'dark_prismarine',css:['#335e4d','#716d8a']}].map(s=>({base:[[.8,'smooth_quartz'],[1,'calcite']],frame:'birch_log',trim:'birch',floor:'birch_planks',door:'birch',...s})));
+/* ---------- Your own styles: the shape of one that is there, with other blocks ---------- */
+Object.assign(FULL,{mangrove:'mangrove_planks',crimson:'crimson_planks',warped:'warped_planks',pale_oak:'pale_oak_planks',bamboo:'bamboo_planks',polished_diorite:'polished_diorite'});
+const OWN0=100, OWNMAX=80; // own styles sit at these numbers in STYLES
+const OWNWOOD=['spruce','oak','birch','jungle','acacia','dark_oak','mangrove','cherry','pale_oak','bamboo','crimson','warped'];
+const OWNCUBE=[...['terracotta','concrete','wool'].flatMap(k=>HUES.map(h=>h+'_'+k)),'terracotta',...OWNWOOD.map(w=>w+'_planks'),
+  'cobblestone','mossy_cobblestone','stone_bricks','mossy_stone_bricks','cracked_stone_bricks','andesite','polished_andesite','polished_diorite','smooth_stone','stone','calcite','deepslate_tiles','polished_blackstone_bricks','bricks','mud_bricks','nether_bricks','red_nether_bricks','sandstone','smooth_sandstone','cut_sandstone','red_sandstone','cut_red_sandstone','quartz_block','smooth_quartz','purpur_block','prismarine_bricks','dark_prismarine','waxed_cut_copper','waxed_oxidized_cut_copper','gold_block','iron_block','amethyst_block','snow_block','hay_block','bookshelf'].filter(n=>n!=='hay_block');
+const OWNLOG=[...['spruce','oak','birch','jungle','acacia','dark_oak','mangrove','cherry','pale_oak'].map(w=>w+'_log'),'stripped_spruce_log','stripped_birch_log','quartz_pillar'];
+const OWNFAMILY=['spruce','birch','acacia','dark_oak','mangrove','cherry','pale_oak','bamboo','crimson','warped','stone_brick','mossy_cobblestone','polished_andesite','polished_diorite','deepslate_tile','polished_blackstone_brick','brick','mud_brick','nether_brick','red_nether_brick','sandstone','smooth_sandstone','red_sandstone','quartz','smooth_quartz','purpur','prismarine_brick','dark_prismarine','waxed_cut_copper','waxed_oxidized_cut_copper'];
+const OWNDOOR=['spruce','birch','acacia','dark_oak','mangrove','cherry','bamboo','warped','crimson'];
+const OWNLIST={log:OWNLOG,cube:OWNCUBE,beam:[...OWNLOG,...OWNCUBE],family:OWNFAMILY,door:OWNDOOR,glow:HUES};
+// which parts can be changed, by the shape of the house: [part, its name, the list it is picked from]
+const OWNPARTS={
+  plain:[['wall','Walls','cube'],['frame','Beams','beam'],['roof','Roof','family'],['trim','Edges','family'],['base','Ground floor','cube'],['floor','Floors','cube'],['door','Doors','door']],
+  modern:[['wall','Walls','cube'],['accent','Second wall','cube'],['top','Roof','cube'],['trim','Edges','family'],['base','Ground floor','cube'],['floor','Floors','cube'],['door','Doors','door']],
+  desert:[['wall','Walls','cube'],['band','Bands','cube'],['dome','Domes','cube'],['trim','Edges','family'],['frame','Beams','log'],['floor','Floors','cube'],['door','Doors','door']],
+  cyber:[['wall','Walls','cube'],['panel','Panels','cube'],['neon','Neon','glow'],['neon2','Second neon','glow'],['frame','Frame','cube'],['trim','Edges','family'],['floor','Floors','cube'],['door','Doors','door']],
+  steam:[['wall','Walls','cube'],['metal','Metal','cube'],['trim','Roof and edges','family'],['frame','Beams','log'],['base','Ground floor','cube'],['floor','Floors','cube'],['door','Doors','door']]};
+const partsOf=s=>OWNPARTS[s.look]||OWNPARTS.plain, canCopy=s=>!!s&&!s.castle&&!s.mine;
+const partNow=(s,k)=>{let v=k==='base'?s.base[0][1]:k==='floor'?s.floor||'spruce_planks':k==='door'?s.door||'spruce':s[k];return v};
+const blockOfPart=(kind,v)=>kind==='family'?FULL[v]:kind==='glow'?v+'_stained_glass':kind==='door'?v+'_door':v;
+const cleanName=n=>String(n||'').replace(/[;=<>&"\n\r]/g,' ').replace(/\s+/g,' ').trim().slice(0,24)||'My style';
+function ownDef(like,name,change={}){ // everything a style needs to be made again: {name, like, parts}
+  const s=STYLES[like];if(!canCopy(s))return null;const parts={};for(const[k,,list]of partsOf(s)){const v=change[k],now=partNow(s,k),l=OWNLIST[list];parts[k]=l.includes(v)?v:l.includes(now)?now:l[0]}return{name:cleanName(name),like,parts};
+}
+function ownStyle(def){
+  const d=def&&ownDef(+def.like,def.name,def.parts||{});if(!d)return null;const s={...STYLES[d.like],name:d.name,mine:d},p=d.parts,same=k=>p[k]===partNow(STYLES[d.like],k);
+  for(const k in p)if(k!=='base'||!same('base'))s[k]=k==='base'?[[1,p[k]]]:p[k];
+  if(s.look==='modern'){s.frame=s.wall}else if(s.look==='desert'){if(!same('wall'))s.mix=s.base=[[1,p.wall]];s.roof=s.trim}else if(s.look==='steam')s.roof=s.trim;
+  if(!same('door')&&s.shutter)s.shutter=['spruce','birch','acacia','dark_oak','mangrove','cherry','warped'].includes(p.door)?p.door:s.shutter;return s;
+}
+const ownCode=d=>'Gablewick style; name='+d.name+'; like='+d.like+Object.entries(d.parts).map(([k,v])=>'; '+k+'='+v).join('');
+function readCode(t){const m={};if(!/^\s*Gablewick style\s*;/i.test(t))return null;for(const e of t.split(';').slice(1)){const i=e.indexOf('=');if(i>0)m[e.slice(0,i).trim()]=e.slice(i+1).trim()}return ownDef(+m.like,m.name,m)}
+const ownAt=d=>{const c=ownCode(d);for(let i=OWN0;i<OWN0+OWNMAX;i++)if(STYLES[i]&&ownCode(STYLES[i].mine)===c)return i;return 0};
+function addOwn(d,at=0){d=d&&ownDef(+d.like,d.name,d.parts||{});if(!d)return 0;if(!at){at=ownAt(d);if(at)return at;for(at=OWN0;STYLES[at];at++);if(at>=OWN0+OWNMAX)return 0}STYLES[at]=ownStyle(d);return at}
 /* ---------- 3. The town and its generator ----------
    town.lats   grids of rooms; each has a size (0 small, 1 medium, 2 large) and an origin in blocks
    town.cells  "grid:x,y,z" -> style number
@@ -197,17 +231,18 @@ addStyles(9,'japanese',[
    town.rock   "x,z" -> lo+100*hi: a cave, with rock from lo up to hi over a floor at town.height
                          -lo: a sky island, with rock from lo up to town.height and air below
    town.sea    "x,z" -> level+100*lo: deep water from lo (or the ground) up to level, over whatever stands there
+   town.world  the player's own land, read from a schematic: heights, water and top blocks as they were (see export-land)
    town.lights "x,z" -> lanterns against mobs, such as "3h 0p": height, then h hanging, s standing, p on a post
    town.items  stairs, bridges and decorations, in block coordinates                              */
 const WS=480, TOP=96, YB=5, HMAX=72; // YB: layers kept below the meadow, for lakes and piles
-const newTown=()=>({lats:{s0:{s:0,ox:0,oy:0,oz:0},s1:{s:1,ox:0,oy:0,oz:0},s2:{s:2,ox:0,oy:0,oz:0}},cells:new Map(),paths:new Map(),lines:new Map(),height:new Map(),rock:new Map(),sea:new Map(),lights:new Map(),items:[]});
+const newTown=()=>({lats:{s0:{s:0,ox:0,oy:0,oz:0},s1:{s:1,ox:0,oy:0,oz:0},s2:{s:2,ox:0,oy:0,oz:0}},cells:new Map(),paths:new Map(),lines:new Map(),height:new Map(),rock:new Map(),sea:new Map(),lights:new Map(),items:[],world:null});
 const DX=WS+2*P, DZ=DX, DY=YB+TOP+32, VOL=DX*DY*DZ;
 const ix=(x,y,z)=>x+P+DX*(z+P+DZ*(y+YB)), inb=(x,y,z)=>x>=-P&&z>=-P&&x<DX-P&&z<DZ-P&&y>=-YB&&y<DY-YB;
 const LEAF=n=>B((n||'oak')+'_leaves',{persistent:'true'});
 let BUF=null; const NONE=65535, CH=24, CN=WS/CH, chunkOf=(x,z)=>Math.max(0,Math.min(CN-1,Math.floor(x/CH)))+CN*Math.max(0,Math.min(CN-1,Math.floor(z/CH)));
 const LAYER=(WS+2*P)*(WS+2*P), CHUNKS=new Uint16Array(LAYER);for(let i=0;i<LAYER;i++)CHUNKS[i]=chunkOf(i%(WS+2*P)-P,Math.floor(i/(WS+2*P))-P); // block column -> square of land
-const THEMED=new Set('pool sunbed streetlight car sculpture hedge torii toro koi zen bamboo bonsai palm cactus tent oasis rug obelisk umbrella lighthouse icecream surf neonsign hologram vending hovercar noodles pylon runestone firepit dryrack snowman sled longship gears boiler steamlamp pipes engine barn chapel greenhouse teahouse pyramid ferris reactor stave factory airdock clockpost crane tesla clockhall anvil dwarf brazier crystal minecart kegs pillar bones minehead greatforge greatgate dragon moonwell mushroom glowtree leafarch greattree wizard portal bellpost abbey garth galleon wreck skullrock cannon treasure ruin temple kelp coral seadome carousel coaster droptower circus parkgate balloon'.split(' '));
-const FANTASY=new Set('anvil dwarf brazier crystal minecart kegs pillar bones minehead greatforge greatgate dragon moonwell mushroom glowtree leafarch greattree wizard portal bellpost abbey garth galleon wreck skullrock cannon treasure ruin temple kelp coral seadome carousel coaster droptower circus parkgate balloon'.split(' '));
+const THEMED=new Set('pool sunbed streetlight car sculpture hedge torii toro koi zen bamboo bonsai palm cactus tent oasis rug obelisk umbrella lighthouse icecream surf neonsign hologram vending hovercar noodles pylon runestone firepit dryrack snowman sled longship gears boiler steamlamp pipes engine barn chapel greenhouse teahouse pyramid ferris reactor stave factory airdock clockpost crane tesla clockhall anvil dwarf brazier crystal minecart kegs pillar bones minehead greatforge greatgate dragon moonwell mushroom glowtree leafarch greattree wizard portal bellpost abbey garth galleon wreck skullrock cannon treasure ruin temple kelp coral seadome carousel coaster droptower circus parkgate balloon station vines winepress arena camel rink'.split(' '));
+const FANTASY=new Set('anvil dwarf brazier crystal minecart kegs pillar bones minehead greatforge greatgate dragon moonwell mushroom glowtree leafarch greattree wizard portal bellpost abbey garth galleon wreck skullrock cannon treasure ruin temple kelp coral seadome carousel coaster droptower circus parkgate balloon station vines winepress arena camel rink'.split(' '));
 const NORTH=new Set('runestone firepit dryrack snowman sled longship gears boiler steamlamp pipes engine barn chapel greenhouse teahouse pyramid ferris reactor stave factory airdock clockpost crane tesla clockhall'.split(' '));
 const parseKey=k=>{const i=k.indexOf(':'),a=k.slice(i+1).split(',');return[k.slice(0,i),+a[0],+a[1],+a[2]]};
 const boxOf=(L,x,y,z)=>{const {S,H}=SIZES[L.s];return{X:L.ox+x*S,Y:L.oy+y*H,Z:L.oz+z*S,S,H}};
@@ -242,7 +277,7 @@ function remember(town){for(const m of['cells','paths','lines','height','rock','
 let lastRun={part:false};
 function update(town,opt,G){ // builds as little as it can, and says which squares of land changed
   const os=JSON.stringify(opt),whole=()=>{remember(town);SEEN.opt=os;const g=generate(town,opt);lastRun={part:false};g.dirty=null;return g};
-  if(!G||SEEN.opt!==os||!SEEN.cells.size&&!SEEN.items.size&&!SEEN.paths.size&&!SEEN.height.size||G.ents.length>60000)return whole();
+  if(!G||G.world!==town.world||SEEN.opt!==os||!SEEN.cells.size&&!SEEN.items.size&&!SEEN.paths.size&&!SEEN.height.size||G.ents.length>60000)return whole();
   const E=noBox(),soft=noBox(),gone=[],cells=[],many=()=>{const w=E[2]-E[0],h=E[3]-E[1];return w>0&&w*h>WS*WS*.3},num=k=>{const i=k.indexOf(',');return[+k.slice(0,i),+k.slice(i+1)]};
   diffMap(SEEN.cells,town.cells,(k,v)=>{const b=roomBox(town,k)||(q=>q&&[q.X,q.Z,q.X+q.S-1,q.Z+q.S-1])(G.byKey.get(k));if(v===undefined)gone.push(k);if(b){grow(E,...b);cells.push(k)}});
   diffMap(SEEN.height,town.height,(k,v)=>{const[x,z]=num(k);G.HT[x+WS*z]=v||0;grow(E,x-2,z-2,x+2,z+2)});
@@ -349,10 +384,14 @@ function generate(town,opt,prev,area){ // area: only this rectangle is built aga
   const hot=new Set(); // ground round a crater is burnt black
   if(town.rock.size)for(const[k,t]of near(town.paths,40))if(t%100===18){const[x,z]=num(k);if(ht(x,z)>20&&DV.every(([a,b])=>(town.paths.get((x+a*2)+','+(z+b*2))||0)%100===18))for(let i=-4;i<5;i++)for(let j=-4;j<5;j++)if(i*i+j*j<20)hot.add(((x>>3)+i)+','+((z>>3)+j))}
   if(town.height.size)for(let z=Math.max(0,rz0);z<=Math.min(WS-1,rz1);z++)for(let x=Math.max(0,rx0);x<=Math.min(WS-1,rx1);x++){
-    const h=HT[x+WS*z]; if(!h)continue; let low=h;for(const[a,b]of DV)low=Math.min(low,ht(x+a,z+b)); const isle=town.rock.size?-(town.rock.get(x+','+z)||0):0, cliff=h>32&&h-low>2, burnt=hot.size>0&&h>6&&hot.has((x>>3)+','+(z>>3));
+    const h=HT[x+WS*z]; if(!h||town.world&&landIx(town.world,x,z)>=0)continue; let low=h;for(const[a,b]of DV)low=Math.min(low,ht(x+a,z+b)); const isle=town.rock.size?-(town.rock.get(x+','+z)||0):0, cliff=h>32&&h-low>2, burnt=hot.size>0&&h>6&&hot.has((x>>3)+','+(z>>3));
     for(let y=isle>0?isle:0;y<h;y++){if(cellAt(x,y,z))continue;if(burnt&&y>=h-3){const e=rnd(x,y,z,54);set(x,y,z,B(e<.025?'magma_block':e<.5?'black_terracotta':e<.8?'gray_terracotta':'cobblestone'),GR);continue}
       if(h>32&&y>=h-2&&(cliff||h>50)){set(x,y,z,B(h>50+rnd(x>>2,1,z>>2,55)*8&&h-low<5?'snow_block':rnd(x,y,z,54)<.7?'stone':'andesite'),GR);continue}const d=h-1-y,q=rnd(x>>1,y,z>>1,50);set(x,y,z,B(d===0?'grass_block':d<3&&h-low<(h>14?2:3)?'dirt':q<.62?'stone':q<.8?'andesite':q<.93?'cobblestone':'mossy_cobblestone'),GR)}
   }
+  // the player's own land: only a crust of it is made, as thick as anyone can see
+  if(town.world){const W=town.world,tops=W.pal.map(n=>B(n)),unders=W.pal.map(n=>B(/^sand$|sandstone/.test(n)?(n==='red_sandstone'?n:'sandstone'):/^(grass_block|coarse_dirt|dirt|snow_block|clay|gravel)$/.test(n)?'dirt':/terracotta/.test(n)?n:'stone')),ST=B('stone');
+    for(let z=Math.max(W.z,rz0,0);z<=Math.min(W.z+W.l-1,WS-1,rz1);z++)for(let x=Math.max(W.x,rx0,0);x<=Math.min(W.x+W.w-1,WS-1,rx1);x++){const n=landIx(W,x,z),h=ht(x,z),same=h===W.h[n]&&!W.k[n];if(!h){if(same&&W.pal[W.t[n]]!=='grass_block'&&!cellAt(x,-1,z))set(x,-1,z,tops[W.t[n]],GR);continue}
+      let low=h;for(const[a,b]of DV)low=Math.min(low,ht(x+a,z+b));const from=Math.max(0,Math.min(low-4,W.h[n]-2));for(let y=from;y<h;y++){if(cellAt(x,y,z))continue;const d=h-1-y;set(x,y,z,d===0?(same?tops[W.t[n]]:B('grass_block')):d<4?unders[W.t[n]]:ST,GR)}}}
   // caves: the roof of rock, seams of ore, a few lights and a stone floor
   if(town.rock.size)for(const[k,v]of near(town.rock,1)){if(v<=0)continue;const[x,z]=num(k),lo=v%100,hi=Math.floor(v/100),f=ht(x,z);if(!inWorld(x,z))continue;
     const seam=(x,y,z)=>{const q=rnd(x>>1,y>>1,z>>1,56);return q<.03?['coal_ore','iron_ore','gold_ore','redstone_ore','emerald_ore','diamond_ore'][Math.min(5,Math.floor(Math.pow(q/.03,2.2)*6))]:rnd(x>>1,y,z>>1,50)<.66?'stone':rnd(x,y,z,57)<.6?'andesite':'cobblestone'};
@@ -365,9 +404,9 @@ function generate(town,opt,prev,area){ // area: only this rectangle is built aga
   for(const[k,t]of paths)if(t===4){
     const[x,z]=num(k),h=ht(x,z),d=depth[x+WS*z]; let fall=h; for(const[a,b]of DV)if(wet(x+a,z+b))fall=Math.min(fall,ht(x+a,z+b));
     const bot=Math.min(h-d,fall-1);for(let y=h-1;y>=bot;y--)if(!cellAt(x,y,z))set(x,y,z,B('water'),GR);
-    const r=rnd(x,7,z,51);if(!cellAt(x,bot-1,z))set(x,bot-1,z,B(r<.5?'gravel':r<.8?'sand':'clay'),GR);
-    if(d<3&&!cellAt(x,h,z)&&rnd(x,8,z,52)<.045)add(x,h,z,B('lily_pad'),GR);
-    for(const[a,b]of DV){const X=x+a,Z=z+b;if(X<0||Z<0||X>=WS||Z>=WS||wet(X,Z)||town.paths.has(X+','+Z)||cellAt(X,ht(X,Z),Z)||ht(X,Z)!==h)continue;const e=rnd(X>>1,9,Z>>1,53),f=rnd(X,6,Z,31);
+    const r=rnd(x,7,z,51);if(!cellAt(x,bot-1,z))set(x,bot-1,z,B((town.rock.get(k)||0)<0?'clay':r<.5?'gravel':r<.8?'sand':'clay'),GR);
+    const own0=town.world&&landIx(town.world,x,z)>=0;if(!own0&&d<3&&!cellAt(x,h,z)&&rnd(x,8,z,52)<.045)add(x,h,z,B('lily_pad'),GR);
+    for(const[a,b]of DV){const X=x+a,Z=z+b;if(X<0||Z<0||X>=WS||Z>=WS||wet(X,Z)||town.paths.has(X+','+Z)||cellAt(X,ht(X,Z),Z)||ht(X,Z)!==h||own0||town.rock.size&&h>1&&!get(X,h-2,Z))continue;const e=rnd(X>>1,9,Z>>1,53),f=rnd(X,6,Z,31);
       if(e<.3)set(X,h-1,Z,B(e<.18||f<.13?'sand':'gravel'),GR);else if(f<.24)set(X,h-1,Z,B('grass_block'),GR);else continue;
       if(f<.13&&!get(X,h,Z)){for(let y=0;y<=(f<.07?1:2);y++)add(X,h+y,Z,B('sugar_cane',{age:'0'}),GR)}else if(f<.24&&e>=.3)add(X,h,Z,B('fern'),GR)}
   }
@@ -383,6 +422,8 @@ function generate(town,opt,prev,area){ // area: only this rectangle is built aga
   const flatAt=(x,y,z)=>{const o=cellAt(x,y-1,z);return!!o&&ents[o].flat&&ents[o].Y+ents[o].H===y&&!cellAt(x,y,z)};
 
   // ---- doors: a few per house, plus those that stairs and bridges need
+  const flights=new Map(), arrivals=new Map(); // room -> the way in at the bottom, and where people arrive upstairs
+  const FLIGHT=[['spruce','spruce_fence'],['smooth_quartz','iron_bars'],['spruce','dark_oak_fence'],['acacia','acacia_fence'],['birch','birch_fence'],['polished_blackstone_brick','iron_bars'],['spruce','spruce_fence'],['dark_oak','iron_bars'],['dark_oak','dark_oak_fence'],['birch','birch_fence']];
   const doors=new Set(), forced=new Map(), groups=[], seen=new Set();
   for(const q of rooms)if(!seen.has(q.key)){const g=[q];seen.add(q.key);for(let i=0;i<g.length;i++)for(let d=0;d<4;d++){const e=g[i],k=e.l+':'+(e.x+DV[d][0])+','+e.y+','+(e.z+DV[d][1]),r=byKey.get(k);if(r&&r.c===q.c&&!seen.has(k)){seen.add(k);g.push(r)}}groups.push(g)}
   for(const g of groups)if(g.some(q=>q.g)){
@@ -519,9 +560,11 @@ function generate(town,opt,prev,area){ // area: only this rectangle is built aga
   joinRooms();
   // ---- ladders and lights
   if(opt.inside){
+    planFlights();
     for(const g of groups){
+      const fl=g.find(q=>flights.has(q.key));if(fl){buildFlight(fl,flights.get(fl.key));if(!g.some(q=>q.flat&&q.up===0))continue}
       const c=g[0].c; let best=null;
-      for(const q of g){const roof=q.flat&&q.up===0;if(!(q.up===c||roof))continue;for(let d=0;d<4&&!best;d++)if(nb(q,d)!==c&&(q.up!==c||nb(q,d,1)!==c)&&cube(get(...((p)=>[p[0],q.Y+1,p[1]])(at(q,d,1,0)))))best=[q,d];if(best)break}
+      for(const q of g){const roof=q.flat&&q.up===0;if(!(q.up===c&&!fl||roof))continue;for(let d=0;d<4&&!best;d++)if(nb(q,d)!==c&&(q.up!==c||nb(q,d,1)!==c)&&cube(get(...((p)=>[p[0],q.Y+1,p[1]])(at(q,d,1,0)))))best=[q,d];if(best)break}
       if(best){const[q,d]=best,[bx,bz]=at(q,d,1,-1);for(let r=1;r<=q.H;r++)set(bx,q.Y+r,bz,B('ladder',{facing:DIRN[opp(d)]}),q.o)}
     }
     for(const q of rooms){if((q.up||q.flat)&&q.m.lamp)set(q.X+q.M,q.Y+q.H-1,q.Z+q.M,B(q.m.lamp,q.m.lamp.endsWith('_froglight')?{axis:'y'}:{}),q.o);else if(q.up||q.flat)set(q.X+q.M,q.Y+q.H-1,q.Z+q.M,B('lantern',{hanging:'true'}),q.o);else set(q.X+q.S-2,q.Y+1,q.Z+q.S-2,B('lantern',{hanging:'false'}),q.o)}
@@ -659,7 +702,7 @@ function generate(town,opt,prev,area){ // area: only this rectangle is built aga
   function pathAt(x,z){const t=town.paths.get(x+','+z);return t&&t!==4&&(t%100<15)}
   const pathAt0=(x,z)=>{const t=town.paths.get(x+','+z);return t&&t!==4};
   for(const[k,t0]of paths){
-    const t=t0%100;if(t===4)continue;if(t>14&&t<18){const[x,z]=num(k),h=ht(x,z);if(!inWorld(x,z)||cellAt(x,h,z)||cellAt(x,h-1,z))continue;skin(0);set(x,h-1,z,B('farmland',{moisture:'7'}));add(x,h,z,B(['wheat','carrots','potatoes'][t-15],{age:'7'}),GR);continue}const snowy=t===3&&t0>=600&&t0<700;skin(Math.floor(t0/100));const[x,z]=num(k),h=ht(x,z); if(!inWorld(x,z)||cellAt(x,h,z)||cellAt(x,h-1,z))continue; const r=rnd(x,5,z,30);
+    const t=t0%100;if(t===4)continue;if(t===20){const[x,z]=num(k),h=ht(x,z);skin(0);if(inWorld(x,z)&&!cellAt(x,h,z)&&!cellAt(x,h-1,z))set(x,h-1,z,B('snow_block'),GR);continue}if(t>14&&t<18){const[x,z]=num(k),h=ht(x,z);if(!inWorld(x,z)||cellAt(x,h,z)||cellAt(x,h-1,z))continue;skin(0);set(x,h-1,z,B('farmland',{moisture:'7'}));add(x,h,z,B(['wheat','carrots','potatoes'][t-15],{age:'7'}),GR);continue}const snowy=t===3&&t0>=600&&t0<700;skin(Math.floor(t0/100));const[x,z]=num(k),h=ht(x,z); if(!inWorld(x,z)||cellAt(x,h,z)||cellAt(x,h-1,z))continue; const r=rnd(x,5,z,30);
     if(t===18){skin(0);let low=h;for(const[a,b]of DV)if((town.paths.get((x+a)+','+(z+b))||0)%100===18)low=Math.min(low,ht(x+a,z+b));for(let y=h-1;y>=Math.min(h-1,low-1);y--)set(x,y,z,B('lava'),GR);if(!cellAt(x,Math.min(h-1,low-1)-1,z))set(x,Math.min(h-1,low-1)-1,z,B('magma_block'),GR);continue}
     if(t===19){skin(0);set(x,h-1,z,B(r<.6?'gravel':r<.8?'coarse_dirt':'cobblestone'),GR);const N=[0,1,2,3].map(d=>(town.paths.get((x+DV[d][0])+','+(z+DV[d][1]))||0)%100===19&&ht(x+DV[d][0],z+DV[d][1])===h),n=N.filter(Boolean).length,ns=N[0]||N[2],ew=N[1]||N[3],shape=n===2&&ns&&ew?(N[0]?'north':'south')+'_'+(N[1]?'east':'west'):ew&&!ns?'east_west':'north_south';add(x,h,z,B('rail',{shape}),GR);
       // props hold up the roof of a tunnel
@@ -689,7 +732,7 @@ function generate(town,opt,prev,area){ // area: only this rectangle is built aga
   const canopyOwner=new Map(), roofs=canopyLayout();
   for(const it of items){
     if(it.t==='deck')continue; const o=idOf('i'+it.id,{key:'i'+it.id,item:it});skin(it.th);
-    if(it.pts)buildTrack(it,o);else if(it.t==='canopy'){canopyOwner.set(it,o);roofs.joint.has(it)?buildJoined(it,o):buildCanopy(it,o);seating(it,o)}else if(it.t==='stairs')buildStairs(it,o);else if(it.t==='bridge')buildBridge(it,o);else buildDeco(it,o);
+    if(it.k==='rails')buildRails(it,o);else if(it.k==='skilift')buildLift(it,o);else if(it.pts)buildTrack(it,o);else if(it.t==='canopy'){canopyOwner.set(it,o);roofs.joint.has(it)?buildJoined(it,o):buildCanopy(it,o);seating(it,o)}else if(it.t==='stairs')buildStairs(it,o);else if(it.t==='bridge')buildBridge(it,o);else buildDeco(it,o);
   }
   strings(); skin(0);
   // where stairs or a bridge arrive at a flat roof, its parapet opens
@@ -1149,7 +1192,7 @@ function generate(town,opt,prev,area){ // area: only this rectangle is built aga
   // ---- buildings of the other themes
   function mixAt(t,x,y,z){const r=rnd(x,y,z,9);return B(t.find(m=>r<=m[0])[1])}
   function neon(c){return B(c==='white'?'sea_lantern':c+'_concrete')}
-  function beam(m,ax='y'){return/_(log|stem)$/.test(m.frame)?log(m.frame,ax):B(m.frame)}
+  function beam(m,ax='y'){return/_(log|stem|pillar)$/.test(m.frame)?log(m.frame,ax):B(m.frame)}
   function doorSteps(q,d,M,sm,fill){const Y=q.Y,f=opp(d);for(let k=0;k<9;k++){const[bx,bz]=at(q,d,M,1+k);if(Y-k<standAt(bx,bz))break;for(const a of k||Y>standAt(...at(q,d,M,1))?[M-1,M,M+1]:[M]){const[cx,cz]=at(q,d,a,1+k);if(Y-k<standAt(cx,cz))continue;add(cx,Y-k,cz,stairs(sm,f),q.o);for(let by=Y-k-1;by>=standAt(cx,cz);by--)add(cx,by,cz,mixAt(fill,cx,by,cz),q.o)}}}
   function themeShell(q){
     const {m,x,y,z,l,c,X,Y,Z,S,H,o,g}=q,T=m.look,above=q.up;
@@ -1717,6 +1760,29 @@ function generate(town,opt,prev,area){ // area: only this rectangle is built aga
       }
     }
   }
+  // ---- staircases: up along one wall, round a corner and along the next, with an opening in the floor above
+  function flight(q,cn,flip){ // cells counted from the corner cn; flip swaps the two walls
+    const {S,H}=q,n=H-2,hiX=cn===1||cn===2,hiZ=cn>1,w=(u,v)=>{const a=1+u,b=1+v,[i,k]=flip?[b,a]:[a,b];return[hiX?S-1-i:i,hiZ?S-1-k:k]};
+    const steps=[];for(let h=1;h<=n;h++)steps.push([...w(0,n-h+1),h,1]);steps.push([...w(0,0),n,0],[...w(1,0),n+1,2],[...w(2,0),n+2,2]);
+    return{steps,entry:w(0,n+1),exit:w(3,0),hole:[w(0,2),w(0,1),w(0,0),w(1,0)],rail:[w(1,1),w(1,2)],wall:flip?(hiZ?2:0):(hiX?1:3),wall2:flip?(hiX?1:3):(hiZ?2:0)};
+  }
+  function planFlights(){
+    for(const g of [...groups].sort((a,b)=>a[0].Y-b[0].Y)){
+      const c=g[0].c;let best=null;if(g[0].S<7)continue;
+      for(const q of g){if(q.up!==c)continue;const low=arrivals.get(q.key),used=low?new Set([...low.hole,low.exit,...low.rail,low.top].map(String)):null;
+        for(let cn=0;cn<4;cn++)for(const flip of[false,true]){const f=flight(q,cn,flip);if(nb(q,f.wall)===c||nb(q,f.wall,1)===c)continue;
+          if(used&&[...f.steps.map(s=>[s[0],s[1]]),f.entry].some(p=>used.has(p+'')))continue;
+          let ok=true;for(const[i,k,h]of f.steps.slice(0,q.H-2)){const x=q.X+i+DV[f.wall][0],z=q.Z+k+DV[f.wall][1];if(h<3&&['door','air','stairs'].includes(kindAt(x,q.Y+1,z)))ok=false}{const[x,z]=at(q,f.wall,q.M,0);if(['door','air','stairs'].includes(kindAt(x,q.Y+q.H+1,z)))ok=false}if(!ok)continue;
+          const sc=(nb(q,f.wall2)===c?0:4)+(low?1:0)+rnd(q.X+cn,q.Y,q.Z+(flip?1:0),411);if(!best||sc>best[0])best=[sc,q,f]}}
+      if(best){const[,q,f]=best,up=byKey.get(q.l+':'+q.x+','+(q.y+1)+','+q.z);flights.set(q.key,f);f.top=f.steps[f.steps.length-1].slice(0,2);if(up)arrivals.set(up.key,f)}
+    }
+  }
+  function buildFlight(q,f){
+    const [wd,fence]=q.m.castle?['stone_brick','cobblestone_wall']:FLIGHT[q.m.t]||FLIGHT[0],up=byKey.get(q.l+':'+q.x+','+(q.y+1)+','+q.z),Y=q.Y;
+    for(const[i,k]of f.hole)set(q.X+i,Y+q.H,q.Z+k,0,up.o);
+    f.steps.forEach(([i,k,h,t],n)=>{const x=q.X+i,z=q.Z+k,o=h===q.H?up.o:q.o,to=f.steps[n+1]||[f.exit[0],f.exit[1]],a=to[0]-i,b=to[1]-k;set(x,Y+h,z,t?stairs(wd,a>0?1:a<0?3:b>0?2:0):B(FULL[wd]),o)});
+    for(const[i,k]of f.rail)if(kindAt(q.X+i,Y+q.H+1,q.Z+k)==='air')set(q.X+i,Y+q.H+1,q.Z+k,B(fence),up.o);
+  }
   // ---- furniture: every room gets a job, and each quarter of it a piece that suits the theme
   function interiors(){
     const PAL=[
@@ -1738,6 +1804,7 @@ function generate(town,opt,prev,area){ // area: only this rectangle is built aga
       const loc=(d,a,v)=>{const[x,z]=at(q,d,a,v);return[x-X,z-Z]};
       for(let d=0;d<4;d++){if(nb(q,d)===c){path(...loc(d,M,-1));continue}for(let a=1;a<S-1;a++){const[x,z]=at(q,d,a,0),k=kindAt(x,Y+1,z);if(k==='door'||k==='air'||k==='stairs'){path(...loc(d,a,-1));path(...loc(d,a,-2))}}}
       for(let i=1;i<S-1;i++)for(let k=1;k<S-1;k++){const f=kindAt(X+i,Y,Z+k),b=kindAt(X+i,Y+1,Z+k);if(f==='ladder'||f==='trapdoor'||f==='air'||b==='ladder'||b==='stairs'||kindAt(X+i,Y+H-1,Z+k)==='ladder'){path(i,k);if(f==='ladder'||b==='ladder')for(const[a,c2]of DV)keep.add((i+a)+','+(k+c2))}}
+      {const f=flights.get(q.key),a=arrivals.get(q.key);if(f){path(...f.entry);for(const[i,k]of f.steps)keep.add(i+','+k)}if(a){path(...a.exit);path(...a.top);for(const[i,k]of a.hole)keep.add(i+','+k)}}
       const glassy=(x,y,z)=>DV.some(([a,b])=>{const n=REG[get(x+a,y,z+b)];return n.kind==='pane'||n.name.endsWith('_stained_glass')});
       const free=(i,k)=>inner(i,k)&&!keep.has(i+','+k)&&!get(X+i,Y+1,Z+k)&&!!get(X+i,Y,Z+k);
       const hall=[0,1,2,3].every(d=>nb(q,d)===c), vault=hall&&q.up===c&&!q.g&&!hoard.has(house.get(q));
@@ -1968,10 +2035,10 @@ function generate(town,opt,prev,area){ // area: only this rectangle is built aga
         const mt=Math.ceil(Math.max(3,Y*.45));for(let i=-hw;i<=hw;i++)if(i%2===0)p(i,mt-1,Math.round(R*.86),B('smooth_quartz'));for(const e of[-1,1]){const X=Math.round(e*R*.4),q=Math.round(Y*1.12-R*.25);p(X,q-1,Math.round(R*.45),bone(1,1,1));p(X,q,Math.round(R*.45),B('lantern',{hanging:'false'}))}p(0,0,-Math.round(R*.3),B('chest',{facing:'south',type:'single'}));p(1,0,-Math.round(R*.3),GO);p(-1,0,-Math.round(R*.3),B('barrel',{facing:'up',open:'false'}));break}
       case'cannon':{const n=[1,1,2][s];for(let j=-1;j<=n+1;j++)p(0,1,j,B(j===-1?'black_concrete':'black_terracotta'));for(const e of[-1,1]){p(e,0,0,B('dark_oak_planks'));if(s)p(e,0,n,B('dark_oak_planks'));p(e,1,0,slab('dark_oak'))}p(0,0,0,B('dark_oak_planks'));if(s)p(0,0,n,B('dark_oak_planks'));p(2,0,-1,B('black_concrete'));if(s){p(2,0,0,B('black_concrete'));p(2,1,0,B('black_concrete'));p(-2,0,-1,B('barrel',{facing:'up',open:'false'}))}break}
       case'treasure':{const w=[2,3,4][s];foot(-w,-w,w,w,(i,j)=>Math.hypot(i,j)>w+.4?B('grass_block'):Math.abs(i)===Math.abs(j)&&Math.abs(i)>0?B('red_terracotta'):B('sand'));{const[X,Z]=spot(x,z,r,0,0);if(!cellAt(X,y-1,Z))set(X,y-1,Z,B('chest',{facing:'south',type:'single'}),o)}p(1,0,w,B('barrel',{facing:'up',open:'false'}));p(w,0,0,B('spruce_fence'));p(w,1,0,B('spruce_fence'));p(w,2,0,B('black_wool'));if(s)p(w,2,1,B('black_wool'));if(s>1){p(-w,0,1,GO);p(-w,0,0,B('chest',{facing:'east',type:'single'}))}break}
-      case'ruin':{const R=[3,5,8][s],H=[4,7,11][s],wt=(i,j,q)=>B(jit(i,j,q)<.45?'stone_bricks':jit(i,j,q)<.65?'mossy_stone_bricks':jit(i,j,q)<.82?'cracked_stone_bricks':'prismarine_bricks'),n=[4,6,8][s];foot(-R,-R,R,R,(i,j)=>Math.hypot(i,j)<R+.5&&jit(i,3,j)<.72?wt(i,0,j):B(jit(i,4,j)<.5?'gravel':'sand'));
+      case'ruin':{const R=[3,5,8][s],H=[4,7,11][s],wt=(i,j,q)=>B(jit(i,j,q)<.45?'stone_bricks':jit(i,j,q)<.65?'mossy_stone_bricks':jit(i,j,q)<.82?'cracked_stone_bricks':(town.sea.has(x+','+z)?'prismarine_bricks':'mossy_cobblestone')),n=[4,6,8][s];foot(-R,-R,R,R,(i,j)=>Math.hypot(i,j)<R+.5&&jit(i,3,j)<.72?wt(i,0,j):B(jit(i,4,j)<.5?'gravel':town.sea.has(x+','+z)?'sand':'grass_block'));
         for(let e=0;e<n;e++){const a=e/n*6.283+.4,X=Math.round(Math.cos(a)*R),Z=Math.round(Math.sin(a)*R),h2=Math.round(H*(.3+jit(e,8,1)*.7));for(let q=0;q<h2;q++){p(X,q,Z,wt(X,q,Z));if(s>1)for(const[u,v]of DV)if(q===0||q===h2-1&&h2>H*.8)p(X+u,q,Z+v,wt(X+u,q,Z))}if(h2>=H*.75&&s){const a2=(e+1)/n*6.283+.4,X2=Math.round(Math.cos(a2)*R),Z2=Math.round(Math.sin(a2)*R),m=Math.max(Math.abs(X2-X),Math.abs(Z2-Z));for(let u=0;u<m*(.4+jit(e,2,2)*.6);u++)p(Math.round(X+(X2-X)*u/m),h2,Math.round(Z+(Z2-Z)*u/m),wt(u,h2,e))}else for(let u=1;u<4;u++)if(jit(e,u,5)<.6)p(X+Math.round(Math.cos(a+1)*u),0,Z+Math.round(Math.sin(a+1)*u),wt(u,0,e))}
         if(s)for(let q=0;q<3;q++)for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)if(q<1||!i&&!j)p(i,q,j,wt(i,q,j));break}
-      case'temple':{const w=[4,6,8][s],L=[6,9,12][s],H=[5,8,11][s],wh=(i,j,q)=>B(jit(i,j,q)<.62?'smooth_quartz':jit(i,j,q)<.8?'calcite':jit(i,j,q)<.92?'prismarine_bricks':'mossy_stone_bricks'),fall=(i,j,q)=>jit(i>>1,j>>1,q>>1)<.16;foot(-w-2,-L-2,w+2,L+2,wh);box(-w-1,0,-L-1,w+1,0,L+1,wh);box(-w,1,-L,w,1,L,wh);
+      case'temple':{const w=[4,6,8][s],L=[6,9,12][s],H=[5,8,11][s],wh=(i,j,q)=>B(jit(i,j,q)<.62?'smooth_quartz':jit(i,j,q)<.8?'calcite':jit(i,j,q)<.92?(town.sea.has(x+','+z)?'prismarine_bricks':'mossy_cobblestone'):'mossy_stone_bricks'),fall=(i,j,q)=>jit(i>>1,j>>1,q>>1)<.16;foot(-w-2,-L-2,w+2,L+2,wh);box(-w-1,0,-L-1,w+1,0,L+1,wh);box(-w,1,-L,w,1,L,wh);
         const col=(X,Z,h2)=>{for(let q=2;q<2+h2;q++)p(X,q,Z,B('quartz_pillar',{axis:'y'}))};for(let j=-L;j<=L;j+=3)for(const e of[-1,1])col(e*w,j,fall(e,0,j*2)?2+Math.floor(jit(e,1,j)*3):H);for(let i=-w+Math.floor(w%3||3);i<w;i+=3)for(const e of[-1,1])if(Math.abs(i)>0)col(i,e*L,H);
         for(let i=-w-1;i<=w+1;i++)for(let j=-L-1;j<=L+1;j++){const m=Math.abs(i)>=w||Math.abs(j)>=L;if(m&&!fall(i,9,j))p(i,2+H,j,wh(i,H,j));for(let q=1;q<=(w+1-Math.abs(i))*.5;q++)if((Math.abs(j)===L+1||q+1>(w+1-Math.abs(i))*.5)&&!fall(i,q+20,j))p(i,2+H+q,j,wh(i,q,j))}
         for(let i=-w+3;i<=w-3;i++)for(let q=2;q<H;q++)if(Math.abs(i)>0||q>4)p(i,q,-L+4,wh(i,q,1));p(0,2,-L+6,GO);p(0,3,-L+6,B('sea_lantern'));for(const e of[-1,1]){p(e*2,2,-L+6,B('sea_lantern'));p(e*(w-2),2,L-3,B('sea_lantern'))}break}
@@ -1987,6 +2054,17 @@ function generate(town,opt,prev,area){ // area: only this rectangle is built aga
         for(let q=0;q<H+T;q++)p(0,q,0,log('spruce_log'));for(let q=0;q<3;q++)p(0,H+T+1+q,0,B('spruce_fence'));p(1,H+T+3,0,B('yellow_wool'));p(2,H+T+3,0,B('yellow_wool'));const g=Math.round(R*.45);for(let e=0;e<20;e++){const a=e/20*6.283,X=Math.round(Math.cos(a)*g),Z=Math.round(Math.sin(a)*g);if(Z<g-.5||Math.abs(X)>1)p(X,0,Z,slab('smooth_quartz'))}for(let e=0;e<28;e++){const a=e/28*6.283,X=Math.round(Math.cos(a)*(R-2)),Z=Math.round(Math.sin(a)*(R-2));if(Z<0||Math.abs(X)>2)away(X,0,Z,stairs('spruce',Math.abs(X)>Math.abs(Z)?(X>0?1:3):(Z>0?2:0)))}for(const[a,b]of DV)p(a,H,b,lit);break}
       case'parkgate':{const w=[2,3,4][s],H=[6,8,11][s];for(const e of[-1,1]){for(let q=0;q<H;q++)for(let i=0;i<2;i++)for(let j=-1;j<1;j++)p(e*(w+1+i),q,j,B(q%4<2?'magenta_concrete':'white_concrete'));for(let r=0;r<3;r++)for(let i=-1+r;i<=2-r;i++)for(let j=-2+r;j<=1-r;j++)p(e*(w+1)+(e>0?i:-i),H+r,j,B(r&1?'white_wool':'light_blue_wool'));p(e*(w+1),H+2,0,GO)}for(let i=-w;i<=w;i++){const q=H-3+Math.round((1-(i/(w+1))**2)*2);p(i,q,0,B('light_blue_concrete'));p(i,q+1,0,B((i+w)&1?'sea_lantern':'yellow_concrete'));p(i,q+2,0,B('light_blue_concrete'))}for(let i=-w;i<=w;i++)for(let j=-2;j<3;j++){const[X,Z]=spot(x,z,r,i,j);if(!cellAt(X,y-1,Z))over(X,y-1,Z,B((i+j)&1?'pink_concrete':'white_concrete'),o)}break}
       case'balloon':{const R=[2.6,4,5.6][s],Y=[9,13,18][s],w=Math.ceil(R),c=[['red','white'],['light_blue','yellow'],['orange','purple']][(x+z)%3];for(let i=-w;i<=w;i++)for(let q=-w-2;q<=w;q++)for(let j=-w;j<=w;j++){const sq=q<0?1-(-q/(w+3))**2*.75:Math.sqrt(Math.max(0,1-(q/(R+.4))**2)),d=Math.hypot(i,j);if(d<=R*sq+.3&&(d>R*sq-1.2||q===w))p(i,Y+q,j,B(c[Math.floor((Math.atan2(j,i)+3.15)/6.3*10)%2]+'_wool'))}const b=Y-w-5;for(const a of[-1,1])for(const e of[-1,1])for(let q=1;q<4;q++)p(a,b+q,e,B('spruce_fence'));for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){p(i,b,j,B('spruce_planks'));if(i||j)p(i,b+1,j,B('spruce_planks'))}p(0,b+3,0,B('campfire',{facing:'north',lit:'true',signal_fire:'false'}));p(0,b+2,0,B('iron_bars'));for(let q=0;q<b;q++)p(0,q,0,B('iron_bars'));p(1,0,0,B('stone_bricks'));p(-1,0,0,B('stone_bricks'));break}
+      // ---- stations, vineyards, ruins, caravans and winter
+      case'station':{const L=[4,6,9][s],PL=B('spruce_planks');for(let i=-L;i<=L;i++)for(let j=-5;j<=-1;j++){p(i,0,j,j===-1?B('polished_andesite'):PL);const[X,Z]=spot(x,z,r,i,j);down(X,y-1,Z,()=>B('cobblestone'),o);for(let q=1;q<6;q++)p(i,q,j,0)}for(const e of[-1,1])for(let j=-4;j<=-2;j++)away(e*(L+1),0,j,stairs('spruce',e>0?3:1));
+        for(let i=-L;i<=L;i++){away(i,4,-6,stairs('dark_oak',2));for(let j=-5;j<=-2;j++)p(i,4,j,B('dark_oak_planks'));away(i,4,-1,stairs('dark_oak',0))}for(let i=-L+1;i<=L-1;i+=L-1)for(let q=1;q<4;q++)p(i,q,-2,log('stripped_spruce_log'));
+        const w=[2,3,4][s];for(let i=-w;i<=w;i++)for(let q=1;q<4;q++)p(i,q,-5,q===2&&i&&Math.abs(i)<w?B('glass_pane'):B('bricks'));for(const e of[-1,1])for(let q=1;q<4;q++)p(e*L,q,-5,log('stripped_spruce_log'));for(const e of[-1,1]){away(e*(w-1),1,-4,stairs('spruce',0));p(e*(L-1),1,-4,B('barrel',{facing:'up',open:'false'}));p(e*(L-1),3,-3,lit)}p(0,3,-3,lit);if(s)away(0,3,-2,B('bell',{attachment:'ceiling',facing:'north',powered:'false'}));if(s>1){p(L-1,2,-4,B('barrel',{facing:'up',open:'false'}));p(-L+2,1,-4,B('hay_block',{axis:'y'}))}break}
+      case'vines':{const L=[3,5,7][s];for(let i=-L;i<=L;i++){const[X,Z]=spot(x,z,r,i,0);if(cellAt(X,y-1,Z)||ht(X,Z)!==y)continue;over(X,y-1,Z,B('coarse_dirt'),o);const post=(i+L)%3===0;if(post){p(i,0,0,B('spruce_fence'));p(i,1,0,B('spruce_fence'));if(jit(i,2,0)<.6)p(i,2,0,LEAF('oak'))}else if(jit(i,1,0)<.88)p(i,1,0,LEAF(jit(i,3,0)<.25?'spruce':'oak'))}break}
+      case'winepress':{const w=[1,1,2][s];foot(-w-1,-w-1,w+1,w+1,B('cobblestone'));for(const a of[-1,1])for(const b of[-1,1])for(let q=0;q<4;q++)p(a*(w+1),q,b*(w+1),log('spruce_log'));for(let i=-w-1;i<=w+1;i++)for(let j=-w-1;j<=w+1;j++)p(i,4,j,slab('dark_oak'));for(let i=-w-1;i<=w+1;i++)away(i,3,0,log('spruce_log','x'));p(0,0,0,B('cauldron'));p(0,2,0,B('spruce_fence'));p(0,1,0,B('spruce_slab',{type:'top'}));p(w,0,w,B('barrel',{facing:'up',open:'false'}));p(-w,0,w,B('barrel',{facing:'up',open:'false'}));p(-w,1,w,B('barrel',{facing:'up',open:'false'}));p(w,1,w,B('lantern',{hanging:'false'}));break}
+      case'arena':{const R=[6,9,13][s],r0=R*.45,old=(i,q,j)=>B(jit(i,q,j)<.45?'stone_bricks':jit(i,q,j)<.65?'cracked_stone_bricks':jit(i,q,j)<.88?'mossy_stone_bricks':'mossy_cobblestone');
+        for(let i=-R;i<=R;i++)for(let j=-3;j<=R;j++){const d=Math.hypot(i,j);if(d>R+.3)continue;if(d<r0){const[X,Z]=spot(x,z,r,i,j);if(!cellAt(X,y-1,Z))over(X,y-1,Z,B(jit(i,0,j)<.75?'smooth_stone':jit(i,1,j)<.5?'gravel':'grass_block'),o);continue}if(j<0)continue;const t=Math.floor((d-r0)/1.6),gone=jit(i>>1,9,j>>1)<.13?2:0,H=Math.max(0,t+1-gone);if(Math.abs(i)<1)continue;for(let q=0;q<H;q++)p(i,q,j,old(i,q,j));if(!H||jit(i,5,j)<.05)p(i,H,j,LEAF())}
+        for(let j=Math.ceil(r0);j<=R;j++){const t=Math.floor((j-r0)/1.6);for(let q=0;q<t;q++)p(0,q,j,B('stone_bricks'));away(0,t,j,Math.floor((j-1-r0)/1.6)<t?stairs('stone_brick',2):slab('stone_brick'))}for(let i=-R+1;i<R;i+=3){const H=2+Math.floor(jit(i,3,-3)*[3,4,6][s]);for(let q=0;q<H;q++)p(i,q,-3,q?B('quartz_pillar',{axis:'y'}):B('smooth_quartz'))}break}
+      case'camel':{const n=s+1;for(let c=0;c<n;c++){const X=c*6-(n-1)*3,Z=c%2,S1=B('smooth_sandstone'),lg=B('sandstone_wall'),up=jit(c,1,1)<.3?0:2;for(const a of[-1,1])for(let q=0;q<up;q++)p(X+a,q,Z,lg);for(let a=-1;a<2;a++)p(X+a,up,Z,S1);p(X,up+1,Z,S1);p(X+2,up,Z,S1);p(X+2,up+1,Z,lg);p(X+2,up+2,Z,S1);away(X+3,up+2,Z,slab('smooth_sandstone'));p(X-1,up+1,Z,B(['red','orange','cyan'][c%3]+'_carpet'))}break}
+      case'rink':{const A=[4,6,9][s],C0=[3,4,6][s];for(let i=-A-1;i<=A+1;i++)for(let j=-C0-1;j<=C0+1;j++){const d=Math.hypot(i/(A+.4),j/(C0+.4)),e=Math.hypot(i/(A+1.5),j/(C0+1.5));if(e>1)continue;const[X,Z]=spot(x,z,r,i,j);if(cellAt(X,y-1,Z))continue;if(d<=1)over(X,y-1,Z,B('packed_ice'),o);else{over(X,y-1,Z,B('snow_block'),o);if(!(j>0&&Math.abs(i)<2))p(i,0,j,B('spruce_fence'));if((i+j*2+60)%7===0&&!(j>0&&Math.abs(i)<2))p(i,1,j,B('lantern',{hanging:'false'}))}}break}
     }
   }
   // a ride that works: rails all the way round, powered ones on redstone where the cart needs a push
@@ -2005,6 +2083,36 @@ function generate(town,opt,prev,area){ // area: only this rectangle is built aga
       if(n%4===0||corner(n))for(let u=q-2;u>=0;u--)p(i,u,j,B(u===q-2||u%5===4?'white_concrete':'birch_fence'))});
     // the station
     for(let i=-4;i<=4;i++)for(let j=b+1;j<=b+3;j++){p(i,1,j,B('spruce_planks'));for(let u=2;u<5;u++)p(i,u,j,0);p(i,0,j,B('white_concrete'));if(Math.abs(i)%4===0&&j===b+3)for(let u=2;u<5;u++)p(i,u,j,B('birch_fence'))}for(let i=-5;i<=5;i++)for(let j=b-1;j<=b+4;j++)p(i,5,j,B(((i+20)>>1)&1?'yellow_wool':'red_wool'));for(const i of[-4,4])for(let u=0;u<5;u++)p(i,u,b-1,B('birch_fence'));for(const i of[-3,0,3])p(i,4,b+2,B('lantern',{hanging:'true'}));for(let i=-1;i<2;i++)for(const e of[0,1])away(i,1-e,b+4+e,stairs('spruce',0));for(let i=-1;i<2;i++)p(i,0,b+4,B('spruce_planks'));
+  }
+  // ---- a railway: it.pts are the corners. The line keeps to slopes a cart can climb, on ballast, banks or trestles
+  function railCells(pts){const c=[];for(let i=0;i+1<pts.length;i++){let[x,z]=pts[i];const[a,b]=pts[i+1];if(!i)c.push([x,z]);while(x!==a||z!==b){if(x!==a)x+=Math.sign(a-x);else z+=Math.sign(b-z);c.push([x,z])}}return c}
+  function railLine(pts){ // height of the rails in every cell
+    const c=railCells(pts),N=c.length,H=c.map(([x,z])=>ht(x,z)+(wet(x,z)?2:0)),bend=n=>n>0&&n<N-1&&c[n-1][0]!==c[n+1][0]&&c[n-1][1]!==c[n+1][1];
+    for(let t=0,again=true;again&&t<400;t++){again=false;const up=(n,v)=>{if(H[n]<v){H[n]=v;again=true}};for(let n=1;n<N;n++)up(n,H[n-1]-1);for(let n=N-2;n>=0;n--)up(n,H[n+1]-1);
+      for(let n=0;n<N;n++){if(bend(n)){const m=Math.max(H[n-1],H[n],H[n+1]);for(const e of[-1,0,1])up(n+e,m)}else if(n>0&&n<N-1&&H[n]<H[n-1]&&H[n]<H[n+1])up(n,Math.min(H[n-1],H[n+1]))}up(1,H[0]);up(0,H[1]);up(N-2,H[N-1]);up(N-1,H[N-2])}
+    return{c,H,bend};
+  }
+  function buildRails(it,o){
+    const {c,H,bend}=railLine(it.pts),N=c.length,BALLAST=(x,z)=>B(rnd(x,2,z,70)<.75?'gravel':rnd(x,3,z,70)<.6?'andesite':'coarse_dirt'),dir=(a,b)=>DIRN[DV.findIndex(e=>e[0]===Math.sign(b[0]-a[0])&&e[1]===Math.sign(b[1]-a[1]))],pair=(e,f)=>['north','south'].includes(e)?e+'_'+f:f+'_'+e;
+    c.forEach(([x,z],n)=>{
+      const y=H[n],h=ht(x,z),w=wet(x,z),a=c[n-1],b=c[n+1],dp=a&&dir([x,z],a),dn=b&&dir([x,z],b),qp=a?H[n-1]:y,qn=b?H[n+1]:y,ns=(dn||dp)==='north'||(dn||dp)==='south',road=y===h&&isRoad(town.paths.get(x+','+z));if(cellAt(x,y,z)||cellAt(x,y-1,z))return;
+      let shape;if(bend(n))shape=pair(dp,dn);else if(qn>y)shape='ascending_'+dn;else if(qp>y)shape='ascending_'+dp;else shape=ns?'north_south':'east_west';
+      const climb=shape.startsWith('asc'),pw=!bend(n)&&!road&&(n<2||n>N-3||(climb?n%2===0:n%8===4)),sides=bend(n)?[]:ns?[[1,0],[-1,0]]:[[0,1],[0,-1]],high=y-h;
+      for(let q=y;q<y+3;q++)if(get(x,q,z))over(x,q,z,0,o);
+      if(high>2||w){over(x,y-1,z,pw?B('redstone_block'):B('spruce_planks'),o);for(const[u,v]of sides){if(get(x+u,y-1,z+v)&&!w)continue;over(x+u,y-1,z+v,slab('spruce','top'),o)}if(n%5===2){down(x,y-2,z,()=>log('spruce_log'),o);for(const[u,v]of sides){over(x+u,y-2,z+v,B('spruce_fence'),o);down(x+u,y-3,z+v,()=>B('spruce_fence'),o)}}}
+      else{for(let q=h;q<y-1;q++)over(x,q,z,B('coarse_dirt'),o);if(pw)over(x,y-1,z,B('redstone_block'),o);else if(!road)over(x,y-1,z,BALLAST(x,z),o);
+        for(const[u,v]of sides){const X=x+u,Z=z+v,g=ht(X,Z);if(wet(X,Z)||isRoad(town.paths.get(X+','+Z))||cellAt(X,g,Z))continue;for(let q=g;q<y-1;q++)over(X,q,Z,B('coarse_dirt'),o);if(g<=y)over(X,Math.max(g,y-1)-(g>=y?1:0),Z,BALLAST(X,Z),o)}}
+      if(pw)over(x,y,z,B('powered_rail',{shape,powered:'true'}),o);else over(x,y,z,B('rail',{shape}),o);
+    });
+    for(const[e,f]of[[0,1],[N-1,N-2]]){const x=2*c[e][0]-c[f][0],z=2*c[e][1]-c[f][1],y=H[e];if(!inWorld(x,z)||wet(x,z)||cellAt(x,y,z)||ht(x,z)<y-1)continue;for(let q=ht(x,z);q<y;q++)over(x,q,z,B('coarse_dirt'),o);over(x,y,z,log('stripped_spruce_log',c[e][0]===c[f][0]?'x':'z'),o)}
+  }
+  // ---- a chair lift up a mountain side: two ropes on pylons
+  function buildLift(it,o){
+    const c=railCells(it.pts),N=c.length,alongZ=c[0][0]===c[1][0],H=c.map(([x,z])=>ht(x,z)+7),side=(n,k)=>alongZ?[c[n][0]+k,c[n][1]]:[c[n][0],c[n][1]+k],rope=B('dark_oak_fence');for(let n=1;n<N;n++)H[n]=Math.max(H[n],H[n-1]-1);for(let n=N-2;n>=0;n--)H[n]=Math.max(H[n],H[n+1]-1);
+    const smooth=H.map((_,n)=>{let s=0,k=0;for(let e=-4;e<=4;e++)if(H[n+e]!==undefined){s+=H[n+e];k++}return Math.round(s/k)});
+    for(let n=0;n<N;n++)for(const k of[-2,2]){const[x,z]=side(n,k),y=smooth[n],p=n?smooth[n-1]:y;for(let q=Math.min(y,p);q<=Math.max(y,p);q++)if(q===y||n)over(x,q,z,rope,o);if(n%9===(k>0?4:8)&&n>3&&n<N-4){over(x,y-1,z,B('spruce_fence'),o);over(x,y-2,z,B('spruce_fence'),o);over(x,y-3,z,slab('spruce'),o)}}
+    for(let n=0;n<N;n+=n+13>N-1&&n<N-1?N-1-n:13){const y=smooth[n];for(let k=-2;k<=2;k++){const[x,z]=side(n,k);over(x,y+1,z,log('spruce_log',alongZ?'x':'z'),o)}const[x,z]=side(n,0);down(x,y,z,()=>log('spruce_log'),o)}
+    for(const n of[0,N-1])for(let u=-2;u<=2;u++)for(let k=-3;k<=3;k++){const x=c[n][0]+(alongZ?k:u),z=c[n][1]+(alongZ?u:k),g=ht(x,z),y=ht(...c[n]);if(cellAt(x,y,z)||!inWorld(x,z))continue;for(let q=g;q<y;q++)over(x,q,z,B('cobblestone'),o);over(x,y-1,z,B('spruce_planks'),o)}
   }
   function buildDeco(it,o){
     const {x,z,k,r,s}=it, y=it.wall===undefined&&(it.g||it.y===0)?standAt(x,z):it.y;
@@ -2109,8 +2217,8 @@ function generate(town,opt,prev,area){ // area: only this rectangle is built aga
     else if((b.kind==='pot'||b.name==='lily_pad'||b.name==='sugar_cane')&&!get(x,y-1,z))vox[i]=0;
     else if(b.kind==='button'){const[dx,dz]=DV[DIRN.indexOf(b.p.facing)];if(!cube(get(x-dx,y,z-dz)))vox[i]=0}
   }
-  if(town.lights.size)for(const[k,v]of near(town.lights,0)){const[x,z]=num(k);for(const e of v.split(' ')){const y=parseInt(e),t=e.slice(-1),up=get(x,y+1,z),lo=get(x,y-1,z);if(!inWorld(x,z)||get(x,y,z))continue;
-    if(t==='h'){if(isOp(up))set(x,y,z,B('lantern',{hanging:'true'}),GR)}else if(!isOp(lo)&&!(REG[lo].kind==='slab'&&REG[lo].p.type==='top')&&y!==ht(x,z))continue;else if(t==='p'&&!up){set(x,y,z,B('dark_oak_fence'),GR);set(x,y+1,z,B('lantern',{hanging:'false'}),GR)}else set(x,y,z,B('lantern',{hanging:'false'}),GR)}}
+  const firm=v=>isOp(v)||!!v&&isOp(inVersion(v,opt.dv||5141));if(town.lights.size)for(const[k,v]of near(town.lights,0)){const[x,z]=num(k);for(const e of v.split(' ')){const y=parseInt(e),t=e.slice(-1),up=get(x,y+1,z),lo=get(x,y-1,z);if(!inWorld(x,z)||get(x,y,z))continue;
+    if(t==='h'){if(firm(up))set(x,y,z,B('lantern',{hanging:'true'}),GR)}else if(!firm(lo)&&!(REG[lo].kind==='slab'&&REG[lo].p.type==='top')&&y!==ht(x,z))continue;else if(t==='p'&&!up){set(x,y,z,B('dark_oak_fence'),GR);set(x,y+1,z,B('lantern',{hanging:'false'}),GR)}else set(x,y,z,B('lantern',{hanging:'false'}),GR)}}
   // keep to the blocks of the chosen Minecraft version, and to cheap ones if asked
   const dv=opt.dv||5141,older=[];joins=[];for(const i of touched){const v=vox[i];if(v){const n=vox[i]=older[v]??(older[v]=opt.cheap?cheapIn(v,dv):inVersion(v,dv));if(CARE(n)&2)joins.push(i)}}
   // connections: stair corners, fences, panes, walls (same rules as the game)
@@ -2140,7 +2248,7 @@ function generate(town,opt,prev,area){ // area: only this rectangle is built aga
   const dead=items.filter(it=>{const o=ids.get('i'+it.id);if(alive.has(o))return false;if(!part)return true;const b=itemBox(it,town);return b[0]>=rx0&&b[1]>=rz0&&b[2]<=rx1&&b[3]<=rz1});
   if(part){for(const l of plan)prev.plan.set(l[0],l[1]);for(const f of finds)prev.finds.add(f);for(const it of town.items){const o=ids.get('i'+it.id);if(o!==undefined&&ents[o])ents[o].item=it}
     Object.assign(prev,{got:finds,dead,ht,wet,standAt,get,cellAt,flatAt,C,nb,at});return prev}
-  return{finds,got:finds,dead,plan:new Map(plan),HT,WET,ids,tc,ht,wet,standAt,surf,vox,own,occ,ents,byKey,DX,DY,DZ,get,inb,ix,cellAt,flatAt,C,nb,at,get touched(){return[].concat(...tc)}};
+  return{finds,got:finds,dead,plan:new Map(plan),HT,WET,ids,tc,ht,wet,standAt,surf,vox,own,occ,ents,byKey,groups,flights,town,world:town.world,DX,DY,DZ,get,inb,ix,cellAt,flatAt,C,nb,at,get touched(){return[].concat(...tc)}};
 }
 /* Height of a bridge along its length: by = block level, st = step up or down, half = lower slab.
    y0 and y1 are the levels of the surfaces it joins; g0 and g1 say which ends rest on open ground. Null: too short. */
@@ -2187,7 +2295,7 @@ const domeTop=(R,d)=>d>R+.4?-1:Math.round(R*.28+Math.sqrt(Math.max(0,(R+.4)**2-d
 /* ---------- Streets, districts and whole cities ----------
    Everything here only writes to the plan of the town (cells, paths, items); generate() turns it into blocks.
    Path types: 11 roadway, 12 pavement, 13 painted line, 14 zebra stripe, 15 wheat, 16 carrots, 17 potatoes. */
-const REACH={barn:[5,7,9],chapel:[8,10,14],greenhouse:[4,6,9],teahouse:[5,6,8],pyramid:[7,10,15],ferris:[7,10,14],lighthouse:[2,3,4],reactor:[4,5,7],stave:[4,5,6],factory:[7,9,12],airdock:[3,3,3],clockhall:[5,5,6],minehead:[4,5,7],greatforge:[5,6,8],greatgate:[5,7,10],dragon:[7,10,15],greattree:[8,11,14],wizard:[5,7,9],portal:[4,5,7],abbey:[12,15,21],garth:[6,8,10],galleon:[12,18,25],wreck:[10,14,19],skullrock:[5,7,10],temple:[8,11,14],seadome:[10,14,18],carousel:[5,7,9],coaster:[11,15,19],droptower:[4,4,4],circus:[6,9,12],ruin:[4,6,10]};
+const REACH={barn:[5,7,9],chapel:[8,10,14],greenhouse:[4,6,9],teahouse:[5,6,8],pyramid:[7,10,15],ferris:[7,10,14],lighthouse:[2,3,4],reactor:[4,5,7],stave:[4,5,6],factory:[7,9,12],airdock:[3,3,3],clockhall:[5,5,6],minehead:[4,5,7],greatforge:[5,6,8],greatgate:[5,7,10],dragon:[7,10,15],greattree:[8,11,14],wizard:[5,7,9],portal:[4,5,7],abbey:[12,15,21],garth:[6,8,10],galleon:[12,18,25],wreck:[10,14,19],skullrock:[5,7,10],temple:[8,11,14],seadome:[10,14,18],carousel:[5,7,9],coaster:[11,15,19],droptower:[4,4,4],circus:[6,9,12],ruin:[4,6,10],station:[7,9,12],vines:[4,6,8],winepress:[3,3,4],arena:[7,10,14],camel:[4,7,10],rink:[6,8,11]};
 const ROADS=[ // per theme: roadway, its odd stones, pavement, painted line
   ['cobblestone','andesite','stone_bricks','polished_andesite'],['gray_concrete','gray_concrete','smooth_stone','white_concrete'],['polished_andesite','andesite','stone_bricks','polished_diorite'],['smooth_sandstone','sandstone','cut_sandstone','orange_terracotta'],
   ['stone_bricks','andesite','smooth_sandstone','quartz_block'],['black_concrete','black_concrete','gray_concrete','magenta_concrete'],['andesite','cobblestone','spruce_planks','polished_andesite'],['bricks','bricks','polished_andesite','waxed_cut_copper'],['polished_andesite','andesite','deepslate_tiles','gold_block'],['calcite','smooth_quartz','birch_planks','prismarine_bricks']];
@@ -2195,15 +2303,15 @@ const isRoad=t=>{t=(t||0)%100;return t===11||t===13||t===14}, WALKW=[1,2,2]; // 
 const LAMPS=['lamp','streetlight','toro','lamp','lamp','streetlight','lamp','steamlamp','brazier','lamp'], TREES=[['tree','pine'],['tree'],['tree','bamboo'],['palm','palm','cactus'],['palm','tree'],['tree','pylon'],['pine'],['tree'],['pine'],['glowtree','tree','mushroom']], YARD=[['well','garden','bench','haystack','woodpile'],['pool','sunbed','hedge','bench'],['toro','koi','bonsai','zen'],['cactus','rug','oasis'],['umbrella','crates','bench'],['vending','hologram'],['firepit','woodpile','dryrack'],['pipes','crates','boiler'],['kegs','anvil','minecart'],['mushroom','moonwell','leafarch','garden']];
 const SQUARE=[['stall','stall','cart','bench','crates'],['sculpture','bench','hedge'],['toro','bonsai','bench'],['stall','rug','tent'],['stall','icecream','bench'],['noodles','vending','neonsign'],['firepit','sled','stall'],['clockpost','gears','stall'],['kegs','anvil','stall','brazier'],['bench','mushroom','leafarch']], STAR=[['fountain','statue'],['fountain','sculpture'],['fountain','torii'],['oasis','obelisk'],['fountain'],['hologram','fountain'],['runestone','firepit'],['gears','statue'],['dwarf','anvil'],['moonwell']];
 const MARKS=[['chapel'],['greenhouse'],['teahouse'],['pyramid'],['ferris'],['reactor'],['stave'],['clockhall','factory'],['minehead','greatforge'],['greattree','wizard','portal']];
-const DISTRICT=[['houses','Houses'],['town','Town'],['centre','City centre'],['high','High-rise'],['works','Workshops'],['square','Square'],['park','Park'],['village','Village'],['farm','Farm'],['castle','Castle'],['harbour','Harbour'],['camp','Camp'],['mine','Mine'],['hold','Dwarf city'],['elven','Elven forest'],['sky','Sky islands'],['lair','Dragon mountain'],['burrows','Burrow hills'],['monastery','Monastery'],['cove','Pirate cove'],['sunken','Sunken city'],['funfair','Theme park']];
-const OPEN=new Set(['village','farm','castle','harbour','camp','mine','hold','elven','sky','lair','burrows','monastery','cove','sunken','funfair']), LEGEND=new Set(['mine','hold','elven','sky','lair','burrows','monastery','cove','sunken']); // these stand on their own, without streets round them
+const DISTRICT=[['houses','Houses'],['town','Town'],['centre','City centre'],['high','High-rise'],['works','Workshops'],['square','Square'],['park','Park'],['village','Village'],['farm','Farm'],['castle','Castle'],['harbour','Harbour'],['camp','Camp'],['mine','Mine'],['hold','Dwarf city'],['elven','Elven forest'],['sky','Sky islands'],['lair','Dragon mountain'],['burrows','Burrow hills'],['monastery','Monastery'],['cove','Pirate cove'],['sunken','Sunken city'],['funfair','Theme park'],['railway','Railway'],['vineyard','Vineyard'],['ruins','Ancient ruins'],['caravan','Caravan stop'],['ski','Ski village']];
+const OPEN=new Set(['village','farm','castle','harbour','camp','mine','hold','elven','sky','lair','burrows','monastery','cove','sunken','funfair','railway','vineyard','ruins','caravan','ski']), LEGEND=new Set(['mine','hold','elven','sky','lair','burrows','monastery','cove','sunken','railway','vineyard','ruins','ski']); // these stand on their own, without streets round them
 // what a new map can start with: [name, blocks across]; the last ones are single places
-const PLACES={village:['Village',110],town:['Town',150],large:['Large town',210],city:['City',330],metropolis:['Metropolis',450],castle:['Castle',84],farm:['Farm',84],harbour:['Harbour',96],camp:['Camp',52],mine:['Mine',104],hold:['Dwarf city',176],elven:['Elven forest',132],sky:['Sky islands',140],lair:['Dragon mountain',140],burrows:['Burrow hills',96],monastery:['Monastery',108],cove:['Pirate cove',124],sunken:['Sunken city',136],funfair:['Theme park',116]};
+const PLACES={village:['Village',110],town:['Town',150],large:['Large town',210],city:['City',330],metropolis:['Metropolis',450],castle:['Castle',84],farm:['Farm',84],harbour:['Harbour',96],camp:['Camp',52],mine:['Mine',104],hold:['Dwarf city',176],elven:['Elven forest',132],sky:['Sky islands',140],lair:['Dragon mountain',140],burrows:['Burrow hills',96],monastery:['Monastery',108],cove:['Pirate cove',124],sunken:['Sunken city',136],funfair:['Theme park',116],railway:['Railway and two villages',206],vineyard:['Vineyard',96],ruins:['Ancient ruins',96],caravan:['Caravan stop',84],ski:['Ski village',116]};
 /* city(town,{R,theme,add,solid}) returns the tools that draw on a town.
    R: random numbers, add: puts an item in the town, solid(x,z): is something already standing here? */
-function city(town,{R=Math.random,add,solid=()=>false}){
+function city(town,{R=Math.random,add,solid=()=>false,mine=false}){
   const P2=town.paths,at=(x,z)=>P2.get(x+','+z),put=(x,z,v)=>P2.set(x+','+z,v),pick=a=>a[Math.floor(R()*a.length)],ri=(a,b)=>a+Math.floor(R()*(b-a+1)),land=(x,z)=>town.height.get(x+','+z)||0,on=(x,z)=>x>=0&&z>=0&&x<WS&&z<WS,wet=(x,z)=>at(x,z)===4;
-  const ofTheme=[];const styles=t=>ofTheme[t]??=STYLES.map((q,i)=>q&&q.t===t?i:0).filter(Boolean);
+  const ofTheme=[];const styles=t=>ofTheme[t]??=(all=>{const own=mine?all.filter(i=>STYLES[i].mine):[];return own.length?own:all.filter(i=>!STYLES[i].mine)})(STYLES.map((q,i)=>q&&q.t===t?i:0).filter(Boolean));
   const things=[]; // [x,z,r] of what was put down, so that nothing stands on top of anything else
   const thing=(th,k,x,z,s=0,r=0,rad=2)=>{x=Math.round(x);z=Math.round(z);if(!on(x-rad,z-rad)||!on(x+rad,z+rad))return false;for(const[a,b,c]of things)if(Math.max(Math.abs(a-x),Math.abs(b-z))<=c+rad)return false;
     const y=land(x,z);for(let i=-rad;i<=rad;i++)for(let j=-rad;j<=rad;j++)if(solid(x+i,z+j)||taken.has((x+i)+','+(z+j))||wet(x+i,z+j)||Math.abs(land(x+i,z+j)-y)>1||rad>0&&isRoad(at(x+i,z+j)))return false;things.push([x,z,rad]);add({t:'deco',k,g:1,x,y:0,z,s,r,th});return true};
@@ -2270,7 +2378,8 @@ function city(town,{R=Math.random,add,solid=()=>false}){
       for(let n=Math.round(w*d/70);n--;)free(pick(TREES[th]),ri(b[0]+2,b[2]-2),ri(b[1]+2,b[3]-2),R()<.3&&w>24?1:0,2);for(let n=Math.round(w*d/260)+1;n--;)free(pick(['bench','garden','bench',LAMPS[th],...YARD[th]]),ri(b[0]+2,b[2]-2),ri(b[1]+2,b[3]-2),0,2)},
   };
   // ---- places that stand on their own
-  const free=(x0,z0,w,d,m,b)=>{if(x0-1<b[0]||z0-1<b[1]||x0+w>b[2]||z0+d>b[3])return false;for(let x=x0-m;x<x0+w+m;x++)for(let z=z0-m;z<z0+d+m;z++)if(!on(x,z)||at(x,z)||taken.has(x+','+z)||solid(x,z)||land(x,z)!==land(x0,z0))return false;for(const[a,c,r]of things)if(a+r>=x0-1&&a-r<=x0+w&&c+r>=z0-1&&c-r<=z0+d)return false;return true};
+  const free=(x0,z0,w,d,m,b)=>{if(x0-1<b[0]||z0-1<b[1]||x0+w>b[2]||z0+d>b[3])return false;let lo=99,hi=0,sum=0,n=0;for(let x=x0-m;x<x0+w+m;x++)for(let z=z0-m;z<z0+d+m;z++){if(!on(x,z)||at(x,z)||taken.has(x+','+z)||solid(x,z))return false;const h=land(x,z);lo=Math.min(lo,h);hi=Math.max(hi,h);sum+=h;n++;if(hi-lo>(town.world?7:0))return false}for(const[a,c,r]of things)if(a+r>=x0-1&&a-r<=x0+w&&c+r>=z0-1&&c-r<=z0+d)return false;
+    if(hi>lo){const L=Math.round(sum/n);for(let x=x0-1;x<=x0+w;x++)for(let z=z0-1;z<=z0+d;z++){const k=x+','+z;if(!on(x,z)||at(x,z)||taken.has(k)||solid(x,z))continue;if(L)town.height.set(k,L);else town.height.delete(k)}}return true}; // on the player's own land a plot is made level first
   const wide=m=>[Math.max(...m.map(q=>q[0]))+1,Math.max(...m.map(q=>q[1]))+1];
   const HOMES=[[[0,0,2]],[[0,0,1],[1,0,2]],[[0,0,2],[0,1,1]],[[0,0,1],[1,0,1],[1,1,2]],[[0,0,2],[1,0,1]],[[0,0,1]],[[0,0,1],[1,0,1]]];
   function field(x0,z0,x1,z1,th){ // crops in one bed, a ditch down the middle, a fence with a gap
@@ -2331,8 +2440,8 @@ function city(town,{R=Math.random,add,solid=()=>false}){
     for(let i=-rx;i<=rx;i++)for(let k=-rz;k<=rz;k++){const e=Math.hypot(i/rx,k/rz);if(e<=1&&(Math.hypot((Math.abs(i)+1)/rx,k/rz)>1||Math.hypot(i/rx,(Math.abs(k)+1)/rz)>1)&&!(k>0&&Math.abs(i)<3)&&!wet(cx+i,cz+k)&&!solid(cx+i,cz+k)&&on(cx+i,cz+k))town.lines.set((cx+i)+','+(cz+k),6+16*2+256*th)}
     for(const f of[.56,.34]){const n=f>.5?9:0;for(let i=0;i<n;i++){const a=i/n*6.283+1.57+.35,x=cx+Math.cos(a)*rx*.68,z=cz+Math.sin(a)*rz*.68;thing(th,'tent',x,z,rx>17?1:0,Math.abs(Math.cos(a))>Math.abs(Math.sin(a))?(Math.cos(a)>0?3:1):(Math.sin(a)>0?0:2),rx>17?3:2)}}
     scatter([cx-rx+4,cz-rz+4,cx+rx-4,cz+rz-4],th,['crates','woodpile','cart','banner','bench'],6,1);scatter(b,th,TREES[th],Math.round(w*d/300),2)};
-  legends({town,put,at,pick,ri,R,on,land,wet,solid,taken,things,thing,rooms,styles,scatter,street,add,BLOCK,free,field,pier});
-  const TARGET={mine:[999,999],hold:[999,999],elven:[999,999],sky:[999,999],lair:[999,999],burrows:[999,999],monastery:[999,999],cove:[999,999],sunken:[999,999],funfair:[999,999],village:[999,999],farm:[999,999],castle:[999,999],harbour:[999,999],camp:[999,999],houses:[40,30],town:[34,28],centre:[40,34],high:[44,36],works:[60,40],square:[999,999],park:[999,999]};
+  legends({town,put,at,pick,ri,R,on,land,wet,solid,taken,things,thing,rooms,styles,scatter,street,add,BLOCK,free,field,pier});smallPlaces({town,put,at,pick,ri,R,on,land,wet,solid,taken,things,thing,rooms,styles,scatter,add,BLOCK,free});
+  const TARGET={mine:[999,999],hold:[999,999],elven:[999,999],sky:[999,999],lair:[999,999],burrows:[999,999],monastery:[999,999],cove:[999,999],sunken:[999,999],funfair:[999,999],railway:[999,999],vineyard:[999,999],ruins:[999,999],caravan:[999,999],ski:[999,999],village:[999,999],farm:[999,999],castle:[999,999],harbour:[999,999],camp:[999,999],houses:[40,30],town:[34,28],centre:[40,34],high:[44,36],works:[60,40],square:[999,999],park:[999,999]};
   // splits a piece of land into blocks with streets between them, then fills every block
   function district(b,kind,th,w=1){if(OPEN.has(kind)){BLOCK[kind](b,th);return 1} // b: the land inside the surrounding streets
     const g=w+WALKW[Math.min(2,w-1)],cut=(b,n)=>{const W=b[2]-b[0]+1,D=b[3]-b[1]+1,[m]=TARGET[kind],lo=TARGET[kind][1]*.62;
@@ -2569,6 +2678,65 @@ function legends(c){ // c: the helpers of the city planner
     scatter([b[0]+3,b[1]+3,b[2]-3,b[3]-4],m,['stall','bench','hedge','garden','icecream','umbrella'],Math.round(w/8),2);scatter([b[0]+3,b[1]+3,b[2]-3,b[3]-4],m,['tree','tree','balloon'].slice(0,2),Math.round(w*d/480),2);
   };
 }
+/* ---------- More small places: a railway between two villages, a vineyard, ruins, a caravan stop, a ski village ---------- */
+function smallPlaces(c){
+  const {town,put,at,pick,ri,R,on,land,wet,solid,taken,things,thing,rooms,styles,scatter,add,BLOCK,free,road=isRoad}=c,K=(x,z)=>x+','+z,mid=b=>[(b[0]+b[2])>>1,(b[1]+b[3])>>1,b[2]-b[0]+1,b[3]-b[1]+1];
+  const lift=(x,z,h)=>{h=Math.round(Math.min(HMAX,h));if(!on(x,z)||solid(x,z)||taken.has(K(x,z))||wet(x,z)||town.rock.has(K(x,z)))return;if(h>land(x,z)){town.height.set(K(x,z),h);if(at(x,z))town.paths.delete(K(x,z));town.lines.delete(K(x,z))}};
+  const it=(k,x,z,s,r,th,rad)=>{add({t:'deco',k,g:1,x,y:0,z,s,r,th});things.push([x,z,rad])};
+  const lay=(x,z,v)=>{if(on(x,z)&&!wet(x,z)&&!solid(x,z)&&!taken.has(K(x,z))&&!road(at(x,z)))put(x,z,v)};
+  BLOCK.railway=(b,th)=>{
+    const[cx,cz,w,d]=mid(b),seed=ri(1,9e4),vw=Math.round(w*.36),j=Math.round(d*.07)+2,s=w>=170?1:0,L=[4,6][s],ax=b[0]+Math.round(vw*.52),bx=b[2]-Math.round(vw*.52),z1=cz+j,z2=cz-j;
+    // low hills between the two villages, for the line to climb over
+    for(let x=b[0]+vw+2;x<=b[2]-vw-2;x++)for(let z=b[1];z<=b[3];z++){const e=Math.min(1,(x-b[0]-vw-2)/14,(b[2]-vw-2-x)/14),h=(blur(x,z,19,seed)-.42)*22*e;if(h>=1)lift(x,z,Math.min(8,h))}
+    const pts=[[ax-L-5,z1],[cx,z1],[cx,z2],[bx+L+5,z2]],near=[];for(let i=0;i<3;i++){let[x,z]=pts[i];const[a,e]=pts[i+1];for(;;){near.push([x,z]);if(x===a&&z===e)break;x+=Math.sign(a-x);if(x===a)z+=Math.sign(e-z)}}
+    near.forEach(([x,z],n)=>{for(let u=-2;u<3;u++)for(let v=-2;v<3;v++)taken.add(K(x+u,z+v));if(n%4===0)things.push([x,z,2])});
+    for(const[x,z]of[[ax,z1],[bx,z2]]){for(let u=-L-2;u<=L+2;u++)for(let v=-7;v<=0;v++)taken.add(K(x+u,z+v));for(let u=-L;u<=L;u+=4)things.push([x+u,z-4,3])}
+    BLOCK.village([b[0],b[1],b[0]+vw,b[3]],th);BLOCK.village([b[2]-vw,b[1],b[2],b[3]],th);
+    add({t:'deco',k:'rails',g:1,x:pts[0][0],y:0,z:pts[0][1],s:0,r:0,th,pts});for(const[x,z]of[[ax,z1],[bx,z2]]){add({t:'deco',k:'station',g:1,x,y:0,z,s,r:0,th});for(let v=-12;v<-6;v++)for(let u=-1;u<2;u++)if(!at(x+u,z+v)&&!wet(x+u,z+v)&&!solid(x+u,z+v)&&on(x+u,z+v))put(x+u,z+v,th*100+2)}
+    scatter([b[0]+vw+3,b[1]+2,b[2]-vw-3,b[3]-2],th,TREES[th],Math.round(w*d/420),2);
+  };
+  BLOCK.vineyard=(b,th)=>{
+    const[cx,cz,w,d]=mid(b),pal=styles(th),seed=ri(1,9e4),rx=w*.48,rz=d*.48,T=th*100+3,top=w>=90?8:w>=70?6:4;
+    for(let x=b[0];x<=b[2];x++)for(let z=b[1];z<=b[3];z++){const q=Math.hypot((x-cx)/rx,(z-cz)/rz)+(blur(x,z,13,seed)-.5)*.12;if(q<1)lift(x,z,Math.min(top,Math.floor((1-q)*1.25*top/2)*2))} // broad terraces, two blocks each
+    for(let z=cz+4;z<=b[3];z++)for(let u=-1;u<2;u++){lay(cx+u,z,T)}for(let x=b[0]+6;x<=b[2]-6;x++)for(let u=0;u<2;u++)lay(x,cz+3+u,T);
+    const home=[[0,0,2],[1,0,2],[2,0,1],[0,1,1]].map(q=>[...q,pal[0]]);rooms(w>80?1:0,cx-(w>80?17:12),cz-(w>80?15:10),home);thing(th,'barn',cx+13,cz-6,w>80?1:0,0,w>80?7:5);thing(th,'winepress',cx+3,cz-2,w>80?1:0,0,3);thing(th,'kegs',cx-4,cz+1,0,0,2);thing(th,'well',cx+4,cz+8,0,0,2);
+    for(let z=b[1]+2;z<=b[3]-2;z+=3)for(let x0=b[0]+2;x0<b[2]-7;x0++)for(const L of[2,1,0]){const m=[3,5,7][L],x=x0+m;if(x+m>b[2]-1)continue;let ok=true;const h=land(x,z);for(let u=-m;u<=m&&ok;u++)if(land(x+u,z)!==h||at(x+u,z)||taken.has(K(x+u,z))||wet(x+u,z)||solid(x+u,z)||!on(x+u,z))ok=false;if(ok&&things.some(([a,c,r])=>Math.abs(a-x)<=r+m&&Math.abs(c-z)<=r+1&&r>1))ok=false;if(ok){add({t:'deco',k:'vines',g:1,x,y:0,z,s:L,r:0,th});for(const e of[-m+1,0,m-1])things.push([x+e,z,1]);x0+=2*m+1;break}}
+    for(let n=0;n<8;n++)thing(th,'pine',cx+(n%2?5:-5),cz+10+Math.floor(n/2)*6,1,0,1);const v2=[[0,0,1],[1,0,1]].map(q=>[...q,pal[1%pal.length]]);for(let t=0,n=0;t<200&&n<2;t++){const x=ri(b[0]+2,b[2]-14),z=ri(b[3]-16,b[3]-8);if(free(x,z,10,5,1,b)&&rooms(0,x,z,v2))n++}scatter(b,th,['haystack','cart','crates','bench'],6,2);
+  };
+  BLOCK.ruins=(b,th)=>{
+    const[cx,cz,w,d]=mid(b),seed=ri(1,9e4),pal=styles(th),big=w>=84;
+    for(let x=b[0];x<=b[2];x++)for(let z=b[1];z<=b[3];z++){const h=(blur(x,z,15,seed)-.6)*9*Math.min(1,Math.abs(x-cx)/18);if(h>=1&&Math.hypot((x-cx)/w,(z-cz)/d)<.48)lift(x,z,Math.min(3,h))}
+    for(let z=b[1]+18;z<=b[3];z++)for(let u=-2;u<3;u++)if(rnd(cx+u,1,z,320)<.78)lay(cx+u,z,2);for(let x=b[0]+6;x<=b[2]-6;x++)for(let u=-1;u<2;u++)if(rnd(x,2,cz+u,320)<.66)lay(x,cz+u,2);
+    const flat=(x,z,q)=>{for(let i=-q;i<=q;i++)for(let j=-q;j<=q;j++)if(on(x+i,z+j)&&!wet(x+i,z+j)&&!solid(x+i,z+j))town.height.delete(K(x+i,z+j))},set=(k,x,z,s,r,q)=>{x=Math.round(x);z=Math.round(z);if(things.some(([a,e,p])=>Math.max(Math.abs(a-x),Math.abs(e-z))<=p+q-1))return;for(let i=-q;i<=q;i++)for(let j=-q;j<=q;j++)if(solid(x+i,z+j)||wet(x+i,z+j))return;flat(x,z,q);it(k,x,z,s,r,th,q)};
+    set('temple',cx,b[1]+(big?14:11),big?1:0,0,big?11:8);set('arena',cx-w*.27,cz+d*.2,big?1:0,0,big?10:7);set('obelisk',cx+9,cz-7,1,0,2);set('statue',cx-9,cz-7,1,0,2);
+    // the people who dig here
+    const hx=b[2]-14,hz=b[3]-15;flat(hx+4,hz-3,11);if(free(hx,hz,10,5,1,b))rooms(0,hx,hz,[[0,0,1],[1,0,1]].map(q=>[...q,pal[pal.length>5?5:0]]));if(free(hx,hz-12,5,10,1,b))rooms(0,hx,hz-12,[[0,0,1],[0,1,1]].map(q=>[...q,pal[pal.length>5?5:0]]));
+    for(const[k,x,z,r]of[['tent',b[2]-22,b[3]-8,1],['fire',b[2]-19,b[3]-17,0],['crates',b[2]-26,b[3]-16,0],['cart',b[2]-17,b[3]-24,1],['tent',b[2]-24,b[3]-25,1]])thing(th,k,x,z,0,r,2);
+    for(let n=0,t=0;n<(big?16:9)&&t<600;t++){const s=ri(0,big?2:1);if(thing(th,'ruin',ri(b[0]+8,b[2]-8),ri(b[1]+8,b[3]-8),s,ri(0,3),REACH.ruin[s]))n++}for(let z=b[1]+30;z<b[3]-4;z+=9)for(const e of[-1,1])thing(th,pick(['ruin','ruin','obelisk']),cx+e*7,z,0,ri(0,3),3);
+    scatter(b,th,['tree','tree','tree','rocks'],Math.round(w*d/170),2);
+  };
+  BLOCK.caravan=(b,th)=>{
+    const[cx,cz,w,d]=mid(b),pal=styles(th),seed=ri(1,9e4),m=w>=74?1:0;
+    // the inn: rooms round a courtyard, with a way in at the front
+    const S=5,n=m?5:4,x0=cx-((n*S)>>1),z0=b[1]+5,cells=[];for(let i=0;i<n;i++)for(let j=0;j<n;j++)if((!i||!j||i===n-1||j===n-1)&&!(j===n-1&&i===(n>>1)))cells.push([i,j,(!i||i===n-1)&&(!j||j===n-1)?2:1,pal[0]]);rooms(0,x0,z0,cells);things.push([cx,z0+((n*S)>>1),(n*S)>>1]);
+    const X=x0+(n>>1)*S+2,F=z0+n*S,Q=th*100+8;add({t:'deco',k:'well',g:1,x:X-(n%2?0:2),y:0,z:z0+((n*S)>>1),s:0,r:0,th});
+    for(let z=z0+S;z<=b[3];z++)for(let u=-1;u<2;u++)lay(X+u,z,Q);const oz=F+Math.round((b[3]-F)*.45);it('oasis',X-Math.round(w*.2),oz,m,0,th,m?6:5);
+    for(let x=b[0]+4;x<=b[2]-4;x++)for(let u=-1;u<2;u++)lay(x,oz+u+Math.round(d*.16),Q);for(const[u,v,s,r]of[[.2,.02,m,0],[.3,.14,0,1],[-.33,.2,0,0]])thing(th,'camel',cx+w*u,oz+d*v,s,r,s?6:4);
+    for(let i=0;i<6;i++)thing(th,'tent',X+(i%2?1:-1)*(9+Math.floor(i/2)*8),b[3]-5,0,2,3);for(let i=0;i<4;i++)thing(th,pick(['rug','stall','rug']),X+(i%2?6:-6),F+4+Math.floor(i/2)*7,0,i%2?3:1,2);thing(th,'fire',X+9,oz+4,0,0,2);
+    for(let t=0,q=0;t<200&&q<3;t++){const x=ri(b[0]+2,b[2]-8),z=ri(F-10,b[3]-8);if(free(x,z,5,5,1,b)&&rooms(0,x,z,[[0,0,ri(1,2),pick(pal)]]))q++}for(let x=b[0];x<=b[2];x++)for(let z=b[1];z<=b[3];z++)if(!at(x,z)&&Math.hypot((x-cx)/(w*.52),(z-cz)/(d*.52))+(blur(x,z,8,seed)-.5)*.3<1)lay(x,z,308);scatter(b,th,['palm','palm','cactus','crates','rug'],Math.round(w*d/210),2);
+  };
+  BLOCK.ski=(b,th)=>{
+    const[cx,cz,w,d]=mid(b),pal=styles(th),seed=ri(1,9e4),mz=b[1]+Math.round(d*.27),H=Math.min(44,Math.round(w*.32)),rx=w*.5,rz=d*.34,lx=cx+Math.round(w*.12),big=w>=100;
+    for(let x=b[0];x<=b[2];x++)for(let z=b[1];z<=b[3];z++){const q=Math.hypot((x-cx)/rx,(z-mz)/rz)+(blur(x,z,14,seed)-.5)*.3;if(q<1){const run=Math.min(1,Math.abs(x-(cx-w*.1-Math.sin(z/9)*5))/6);lift(x,z,H*Math.pow(1-q,1.15)*(.9+.1*run)+(blur(x,z,5,seed+1)-.5)*2.4*run)}}
+    let foot=b[3];while(foot>mz&&land(lx,foot-1)<1)foot--;const z0=Math.min(b[3]-6,foot+4),z1=mz+3;for(let z=z1-3;z<=z0+3;z++)for(let u=-4;u<=4;u++)taken.add(K(lx+u,z));for(let z=z1;z<=z0;z+=5)things.push([lx,z,4]);
+    for(let z=foot+6;z<=b[3];z++)for(let u=-1;u<2;u++)lay(cx+u,z,th*100+2);for(let x=b[0]+5;x<=b[2]-5;x++)for(let u=-1;u<2;u++)lay(x,foot+7+u,th*100+2);
+    thing(th,'rink',cx-w*.25,(foot+b[3])/2+6,big?1:0,0,big?8:6);thing(th,'firepit',cx+7,foot+13,0,0,2);thing(th,'bellpost',cx-6,foot+12,0,0,2);
+    for(let t=0,n=0;t<700&&n<(big?12:7);t++){const s=R()<.3?0:1,m=pick([[[0,0,2]],[[0,0,2],[1,0,1]],[[0,0,2],[1,0,2]],[[0,0,1]]]),S=SIZES[s].S,mw=m.length,x=ri(b[0]+2,b[2]-mw*S-2),z=ri(foot-2,b[3]-S-2);if(free(x,z,mw*S,S,2,b)&&rooms(s,x,z,m.map(q=>[...q,pal[n%Math.min(4,pal.length)]])))n++}
+    if(z0-z1>14)add({t:'deco',k:'skilift',g:1,x:lx,y:0,z:z0,s:0,r:0,th,pts:[[lx,z0],[lx,z1]]});
+    for(let x=b[0];x<=b[2];x++)for(let z=b[1];z<=b[3];z++)if(!at(x,z)&&(land(x,z)>0||Math.hypot((x-cx)/(w*.52),(z-cz)/(d*.52))+(blur(x,z,8,seed+3)-.5)*.2<1)&&on(x,z)&&!wet(x,z)&&!solid(x,z))put(x,z,620);
+    for(let t=0,n=Math.round(w*d/110);t<1500&&n>0;t++){const x=ri(b[0]+2,b[2]-2),z=ri(b[1]+2,b[3]-2),run=Math.abs(x-(cx-w*.1-Math.sin(z/9)*5));if(land(x,z)>0&&run<7)continue;if(at(x,z)===620&&thing(th,'pine',x,z,ri(0,2),0,2))n--}scatter([b[0]+3,foot+2,b[2]-3,b[3]-3],th,['snowman','sled','woodpile','bench','lamp'],10,2);
+  };
+}
 /* ---------- Building it for real: cheaper blocks, light against mobs, homes for villagers ---------- */
 // what stands in for blocks that take a trip to the Nether, the End or an ocean monument, or a great deal of luck
 const CHEAPER=(()=>{const m={},put=(a,b)=>m[a]=b,set=(a,b,full)=>{put(a+'_stairs',b+'_stairs');put(a+'_slab',b+'_slab');if(full)put(full[0],full[1])};
@@ -2644,10 +2812,63 @@ function census(G,town){
     level=(k)=>{const x=k%DX-P,z=Math.floor(k/DX)-P;return x>=0&&z>=0&&x<WS&&z<WS&&!G.wet(x,z)?G.ht(x,z)+YB:-1},stand=i=>walkable(vox[i])&&walkable(vox[i+LY])&&(firm(i-LY)||Math.floor(i/LY)===level(i%LY)&&!vox[i-LY]);
   for(let k=0;k<LY;k++)if(near[k]===1){const y=level(k);if(y<1)continue;const i=k+y*LY;if(!G.occ[i]&&stand(i)&&!seen[i]){seen[i]=1;q.push(i)}}
   while(q.length){const i=q.pop();for(const d of[1,-1,DX,-DX])for(let u=1;u>=-3;u--){const j=i+d+u*LY;if(j<LY||j>=VOL-2*LY)break;if(u===1&&!walkable(vox[i+2*LY]))continue;if(stand(j)){if(!seen[j]){seen[j]=1;q.push(j)}break}if(u<=0&&!walkable(vox[j]))break}}
-  const by=i=>{for(const d of[1,-1,DX,-DX])if(seen[i+d]||seen[i+d+LY]||seen[i+d-LY])return true;return false},r={beds:0,far:0,jobs:0,kinds:new Map(),bells:0};
+  const by=i=>{for(const d of[1,-1,DX,-DX])if(seen[i+d]||seen[i+d+LY]||seen[i+d-LY])return true;return false},r={beds:0,far:0,jobs:0,kinds:new Map(),bells:0,seen};
   for(const l of G.tc)for(const i of l){const b=REG[vox[i]];if(!vox[i])continue;if(b.kind==='bed'&&b.p.part==='head'){const d=DV[opp(DIRN.indexOf(b.p.facing))];by(i)||by(i+d[0]+DX*d[1])?r.beds++:r.far++}else if(b.name==='bell')r.bells++;else if(WORK[b.name]&&by(i)){r.jobs++;r.kinds.set(WORK[b.name],(r.kinds.get(WORK[b.name])||0)+1)}}
   return r;
 }
+/* ---------- Building on your own land: reads a schematic of a piece of the world ---------- */
+async function gunzip(u8){if(u8[0]!==0x1f||u8[1]!==0x8b)return u8;return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())}
+function readNbt(u8){
+  const v=new DataView(u8.buffer,u8.byteOffset,u8.byteLength),td=new TextDecoder();let p=0;const str=()=>{const n=v.getUint16(p);p+=2;const s=td.decode(u8.subarray(p,p+n));p+=n;return s};
+  const size=()=>{const n=v.getInt32(p);p+=4;if(n<0||n>u8.length)throw Error('broken');return n};
+  const val=(t,deep)=>{if(deep>64)throw Error('broken');let r;switch(t){case 1:return v.getInt8(p++);case 2:r=v.getInt16(p);p+=2;return r;case 3:r=v.getInt32(p);p+=4;return r;case 4:p+=8;return{at:p-8};case 5:p+=4;return 0;case 6:p+=8;return 0;
+    case 7:{const n=size();r=u8.subarray(p,p+n);p+=n;return r}case 8:return str();case 9:{const e=u8[p++],n=size();r=[];for(let i=0;i<n;i++)r.push(e?val(e,deep+1):0);return r}
+    case 10:{r={};for(;;){const e=u8[p++];if(!e)return r;const k=str();r[k]=val(e,deep+1)}}case 11:{const n=size();r=new Int32Array(n);for(let i=0;i<n;i++,p+=4)r[i]=v.getInt32(p);return r}case 12:{const n=size();r=new Uint32Array(n*2);for(let i=0;i<n;i++,p+=8){r[i*2]=v.getUint32(p+4);r[i*2+1]=v.getUint32(p)}return r}}throw Error('broken')};
+  if(u8[p++]!==10)throw Error('broken');str();return val(10,0);
+}
+const bare=s=>String(s).replace(/^minecraft:/,'').replace(/\[.*/,'');
+const OLDID={1:'stone',2:'grass_block',3:'dirt',4:'cobblestone',7:'bedrock',8:'water',9:'water',10:'lava',11:'lava',12:'sand',13:'gravel',14:'gold_ore',15:'iron_ore',16:'coal_ore',24:'sandstone',48:'mossy_cobblestone',49:'obsidian',56:'diamond_ore',73:'redstone_ore',78:'snow',79:'ice',80:'snow_block',82:'clay',87:'netherrack',88:'soul_sand',97:'stone',110:'mycelium',121:'end_stone',129:'emerald_ore',159:'terracotta',172:'terracotta',174:'packed_ice',179:'red_sandstone',208:'dirt_path',60:'farmland',0:'air'};
+async function readSchematic(bytes){ // {w,h,l, ids, names} and, when the file says so, where it was cut from
+  let n=readNbt(await gunzip(bytes));if(n.Schematic&&n.Schematic.Width!==undefined)n=n.Schematic;const cells=(w,h,l)=>{if(!(w>0&&h>0&&l>0)||w*h*l>1.6e8)throw Error('big');return w*h*l};
+  if(n.Regions){ // Litematica: one box or more, blocks packed into long numbers
+    const rs=Object.values(n.Regions).map(r=>{const P0=r.Position,S=r.Size,f=a=>S[a]<0?P0[a]+S[a]+1:P0[a];return{r,x:f('x'),y:f('y'),z:f('z'),w:Math.abs(S.x),h:Math.abs(S.y),l:Math.abs(S.z)}});if(!rs.length)throw Error('broken');
+    const lo=k=>Math.min(...rs.map(r=>r[k])),hi=(k,s)=>Math.max(...rs.map(r=>r[k]+r[s])),X=lo('x'),Y=lo('y'),Z=lo('z'),w=hi('x','w')-X,h=hi('y','h')-Y,l=hi('z','l')-Z,ids=new Uint16Array(cells(w,h,l)),names=['air'];
+    for(const q of rs){const pal=q.r.BlockStatePalette.map(e=>{const k=bare(e.Name),wet=e.Properties&&e.Properties.waterlogged==='true';names.push(wet?'water':k);return names.length-1}),bits=Math.max(2,32-Math.clz32(pal.length-1)),d=q.r.BlockStates,mask=2**bits-1,N=q.w*q.h*q.l;if(d.length*32<N*bits)throw Error('broken');
+      for(let i=0,b=0;i<N;i++,b+=bits){const j=b>>>5,s=b&31;let v=d[j]>>>s;if(s+bits>32)v|=d[j+1]<<(32-s);v=(v&mask)>>>0;const x=i%q.w,z=Math.floor(i/q.w)%q.l,y=Math.floor(i/(q.w*q.l));ids[(q.x-X+x)+w*((q.z-Z+z)+l*(q.y-Y+y))]=pal[v]||0}}
+    return{w,h,l,ids,names,min:null,origin:null};
+  }
+  const u=k=>n[k]&65535,w=u('Width'),h=u('Height'),l=u('Length');const N=cells(w,h,l),ids=new Uint16Array(N),M=n.Metadata||{},O=n.Offset?[...n.Offset]:null;
+  if(n.Materials!==undefined||n.Blocks instanceof Uint8Array){ // the old numbered format
+    const names=[],B8=n.Blocks,more=n.AddBlocks;if(!B8||B8.length<N)throw Error('broken');for(let i=0;i<4096;i++)names[i]=OLDID[i]||((i===17||i===162)?'oak_log':(i===18||i===161)?'oak_leaves':[6,31,32,37,38,39,40,59,83,106,175].includes(i)?'fern':'planks');for(let i=0;i<N;i++)ids[i]=B8[i]|(more?((i&1?more[i>>1]>>4:more[i>>1])&15)<<8:0);
+    const min=n.WEOriginX!==undefined?[n.WEOriginX,n.WEOriginY,n.WEOriginZ]:null;return{w,h,l,ids,names,min,origin:min&&n.WEOffsetX!==undefined?min.map((v,i)=>v-n['WEOffset'+'XYZ'[i]]):min};
+  }
+  const v3=n.Blocks&&n.Blocks.Palette,pal=v3?n.Blocks.Palette:n.Palette,data=v3?n.Blocks.Data:n.BlockData;if(!pal||!data)throw Error('broken');const names=['air'],map=[];for(const k in pal){names.push(/waterlogged=true/.test(k)?'water':bare(k));map[pal[k]]=names.length-1}
+  let i=0,p=0;while(p<data.length&&i<N){let v=0,s=0,b;do{b=data[p++];v|=(b&127)<<s;s+=7}while(b&128&&s<35);ids[i++]=map[v]||0}if(i<N)throw Error('broken');
+  if(v3){const o=M.WorldEdit&&M.WorldEdit.Origin;return{w,h,l,ids,names,min:o&&O?O.map((v,i)=>v+o[i]):null,origin:o?[...o]:null}}
+  const we=M.WEOffsetX!==undefined?['X','Y','Z'].map(a=>M['WEOffset'+a]):null;return{w,h,l,ids,names,min:O,origin:O&&we?O.map((v,i)=>v-we[i]):O};
+}
+// which blocks are the land itself, and what they look like here
+const LANDLOOK=n=>{
+  if(n==='water'||/^(seagrass|tall_seagrass|kelp|kelp_plant|bubble_column)$/.test(n))return'water';if(n==='lava')return'lava';
+  if(/^(grass_block|moss_block|pale_moss_block)$/.test(n))return'grass_block';if(/^(dirt|coarse_dirt|gravel|sand|clay|andesite|stone|cobblestone|mossy_cobblestone|sandstone|red_sandstone|terracotta|calcite|snow_block|magma_block)$/.test(n))return n;
+  if(/^(podzol|mycelium|dirt_path|rooted_dirt|farmland|soul_soil|mud|muddy_mangrove_roots)$/.test(n))return'coarse_dirt';if(n==='red_sand')return'red_sandstone';if(/_terracotta$/.test(n)&&!/glazed/.test(n))return n;if(/^(powder_snow)$/.test(n))return'snow_block';if(/^(ice|packed_ice|blue_ice|frosted_ice)$/.test(n))return'light_blue_concrete';
+  if(/^(granite|diorite|tuff|dripstone_block|bedrock|smooth_basalt|end_stone|.*_ore|infested_stone)$/.test(n))return n==='diorite'?'polished_diorite':n==='granite'?'terracotta':n==='end_stone'?'sandstone':'stone';if(/^(deepslate|basalt|blackstone|obsidian|cobbled_deepslate|netherrack|crimson_nylium|warped_nylium|soul_sand|magma)$/.test(n))return'andesite';return null};
+const RLE={pack(a){const o=[];for(let i=0;i<a.length;){let n=1;while(n<255&&a[i+n]===a[i])n++;o.push(n,a[i]);i+=n}let s='';for(let i=0;i<o.length;i+=8192)s+=String.fromCharCode(...o.slice(i,i+8192));return btoa(s)},open(s,n){const b=atob(s),a=new Uint8Array(n);let k=0;for(let i=0;i+1<b.length&&k<n;i+=2){a.fill(b.charCodeAt(i+1),k,k+b.charCodeAt(i));k+=b.charCodeAt(i)}if(k<n)throw Error('broken');return a}};
+function landOf(s){ // height, kind and top block of every column
+  const w=Math.min(WS,s.w),l=Math.min(WS,s.l),cx=(s.w-w)>>1,cz=(s.l-l)>>1,A=s.w*s.l,look=s.names.map(LANDLOOK),snow=s.names.map(n=>n==='snow'),Y=new Int16Array(w*l).fill(-1),k=new Uint8Array(w*l),t=new Uint8Array(w*l),pal=[],other=new Set();let lo=1e9,hi=-1,found=0,trees=0;
+  for(let z=0;z<l;z++)for(let x=0;x<w;x++){const i=x+w*z;let sn=false,blocked=0;for(let y=s.h-1;y>=0;y--){const id=s.ids[x+cx+s.w*(z+cz)+A*y],q=look[id];if(snow[id]){sn=true;continue}if(!q){if(id&&s.names[id]!=='air'&&!/^(cave_air|void_air|.*(grass|fern|flower|tulip|bush|sapling|vine|mushroom|leaf_litter|petals|poppy|dandelion|daisy|allium|bluet|orchid|cornflower|lily.*|sugar_cane|roots))$/.test(s.names[id]))blocked=1;continue}
+      Y[i]=y;k[i]=q==='water'?4:q==='lava'?18:0;const n=sn&&!k[i]?'snow_block':k[i]?'stone':q;let j=pal.indexOf(n);if(j<0){j=pal.length;pal.push(n)}t[i]=j;lo=Math.min(lo,y);hi=Math.max(hi,y);found++;break}trees+=blocked}
+  if(!found)throw Error('noland');const base=Math.max(lo,hi-HMAX),h=new Uint8Array(w*l);let low=0;for(let i=0;i<h.length;i++){h[i]=Math.max(0,Y[i]-base);if(Y[i]>=0&&Y[i]<base)low++;if(Y[i]<0){let j=pal.indexOf('grass_block');if(j<0){j=pal.length;pal.push('grass_block')}t[i]=j}}
+  return{w,l,x:(WS-w)>>1,z:(WS-l)>>1,at:s.min?[s.min[0]+cx,s.min[1]+base+1,s.min[2]+cz]:null,org:s.origin||null,pal,h,k,t,cut:s.w>w||s.l>l,low,trees};
+}
+const landSave=W=>({w:W.w,l:W.l,x:W.x,z:W.z,at:W.at,org:W.org,pal:W.pal,h:RLE.pack(W.h),k:RLE.pack(W.k),t:RLE.pack(W.t)});
+function landOpen(o){const int=Number.isInteger,three=a=>a===null||Array.isArray(a)&&a.length===3&&a.every(int);if(!o||!int(o.w)||!int(o.l)||!int(o.x)||!int(o.z)||o.w<1||o.l<1||o.x<0||o.z<0||o.x+o.w>WS||o.z+o.l>WS||!three(o.at)||!three(o.org)||!Array.isArray(o.pal)||o.pal.length>200)throw Error('broken');
+  const n=o.w*o.l,W={w:o.w,l:o.l,x:o.x,z:o.z,at:o.at,org:o.org,pal:o.pal.map(p=>LANDLOOK(String(p))||'stone'),h:RLE.open(o.h,n),k:RLE.open(o.k,n),t:RLE.open(o.t,n)};for(let i=0;i<n;i++){if(W.h[i]>HMAX)W.h[i]=HMAX;if(W.k[i]!==4&&W.k[i]!==18)W.k[i]=0;if(W.t[i]>=W.pal.length)W.t[i]=0}return W}
+const landIx=(W,x,z)=>{x-=W.x;z-=W.z;return x<0||z<0||x>=W.w||z>=W.l?-1:x+W.w*z};
+const landMaps=W=>W.maps||(W.maps=(()=>{const height=new Map(),paths=new Map();for(let z=0;z<W.l;z++)for(let x=0;x<W.w;x++){const i=x+W.w*z,k=(x+W.x)+','+(z+W.z);if(W.h[i])height.set(k,W.h[i]);if(W.k[i])paths.set(k,W.k[i])}return{height,paths}})());
+// a town on such land only remembers what differs from it
+const landDiff=(now,was)=>{const o=[];for(const[k,v]of now)if(was.get(k)!==v)o.push([k,v]);for(const k of was.keys())if(!now.has(k))o.push([k,null]);return o};
+const landJoin=(was,list)=>{const m=new Map(was);for(const[k,v]of list)if(v===null)m.delete(k);else m.set(k,v);return m};
 /* ---------- 4. File formats ---------- */
 class W{ // big-endian NBT writer
   constructor(){this.b=new Uint8Array(1<<16);this.v=new DataView(this.b.buffer);this.n=0}
@@ -2670,7 +2891,7 @@ class W{ // big-endian NBT writer
 const Sh=x=>[2,x<<16>>16],In=x=>[3,x],Lo=x=>[4,x],BA=x=>[7,x],Str=x=>[8,x],Li=x=>[9,x],Co=x=>[10,x],IA=x=>[11,x],LA=x=>[12,x];
 async function gz(name,root){const w=new W();w.u1(10);w.str(name);w.val(Co(root));return new Uint8Array(await new Response(new Blob([w.b.subarray(0,w.n)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer())}
 function crop(g,ground,only){ // only: the numbers of the things to keep, when one building is wanted
-  let a=[1e9,1e9,1e9],b=[-1,-1,-1],count=0;const {vox}=g;
+  if(g.world&&ground&&!only)return cropLand(g);let a=[1e9,1e9,1e9],b=[-1,-1,-1],count=0;const {vox}=g;
   for(const t of g.tc)for(const i of t){if(!vox[i])continue;const x=i%DX,z=Math.floor(i/DX)%DZ,y=Math.floor(i/(DX*DZ));if(only?!only.has(g.own[i]):!ground&&g.ents[g.own[i]].ground)continue;count++;a=[Math.min(a[0],x),Math.min(a[1],y),Math.min(a[2],z)];b=[Math.max(b[0],x),Math.max(b[1],y),Math.max(b[2],z)]}
   if(!count)return null;
   const w=b[0]-a[0]+1,h=b[1]-a[1]+1,l=b[2]-a[2]+1,data=new Uint16Array(w*h*l);let n=0;
@@ -2695,10 +2916,23 @@ const shopping=(data,from=0,to=data.length)=>{const by=[],m=new Map();for(let i=
 let DATAV=5141; // data version of the chosen Minecraft version
 const LITEV=()=>DATAV>=3837?7:DATAV>=2860?6:5;
 function paletteOf(data){const map=new Map([[0,0]]),pal=[0],ids=new Uint16Array(data.length);data.forEach((v,i)=>{let k=map.get(v);if(k===undefined){k=pal.length;map.set(v,k);pal.push(v)}ids[i]=k});return{pal,ids}}
+function cropLand(g){ // on the player's own land only what changed is written, so the world round it stays as it is
+  const {vox,own,town,world:W}=g,LY=LAYER,K=[],D=[];let a=[1e9,1e9,1e9],b=[-1,-1,-1];const seen=new Map(),grow3=i=>{const x=i%DX,z=Math.floor(i/DX)%DZ,y=Math.floor(i/LY);if(x<a[0])a[0]=x;if(y<a[1])a[1]=y;if(z<a[2])a[2]=z;if(x>b[0])b[0]=x;if(y>b[1])b[1]=y;if(z>b[2])b[2]=z};
+  const from=k=>{ // lowest layer that counts in a column of land: 999 when nothing there was touched
+    let v=seen.get(k);if(v===undefined){const x=k%DX-P,z=Math.floor(k/DX)-P,n=landIx(W,x,z);if(n<0)v=-99;else{const h=g.ht(x,z),p=(town.paths.get(x+','+z)||0),t=p%100;v=h===W.h[n]&&p===W.k[n]&&!town.rock.has(x+','+z)&&!town.sea.has(x+','+z)?999:Math.min(h,W.h[n])-(t===4||t===18?5:1)}seen.set(k,v)}return v};
+  for(const l of g.tc)for(const i of l){if(!vox[i])continue;if(g.ents[own[i]].ground&&Math.floor(i/LY)-YB<from(i%LY))continue;K.push(i);grow3(i)}
+  for(let z=0;z<W.l;z++)for(let x=0;x<W.w;x++){const h0=W.h[x+W.w*z],h=g.ht(x+W.x,z+W.z);let i=x+W.x+P+DX*(z+W.z+P)+YB*LY;for(let y=0;y<h0;y++,i+=LY)if(!vox[i]&&(own[i]!==NONE||y>=h)){D.push(i);grow3(i)}}
+  if(!K.length&&!D.length)return null;const w=b[0]-a[0]+1,h=b[1]-a[1]+1,l=b[2]-a[2]+1,data=new Uint16Array(w*h*l),at=i=>i%DX-a[0]+w*(Math.floor(i/DX)%DZ-a[2]+l*(Math.floor(i/LY)-a[1]));for(const i of K)data[at(i)]=vox[i];
+  return{w,h,l,data,count:K.length,dy:a[1]-YB,x:a[0],y:a[1],z:a[2],digs:D.map(at),min:W.at&&[W.at[0]+a[0]-P-W.x,W.at[1]+a[1]-YB,W.at[2]+a[2]-P-W.z],org:W.org};
+}
+// earth that is in the way is written as slime blocks, because pasting without air leaves it standing
+const withDigs=c=>{if(!c.digs||!c.digs.length)return c;const data=c.data.slice(),s=B('slime_block');for(const i of c.digs)data[i]=s;return{...c,data}};
+const spot0=c=>{const m=c.min||[0,0,0],o=c.min&&c.org?m.map((v,i)=>v-c.org[i]):[2,c.dy,2];return{m,o}};
 function toSchem(c,name){
+  c=withDigs(c);const {m:at0,o:off}=spot0(c);
   const {pal,ids}=paletteOf(c.data),buf=new Uint8Array(ids.length*2+8);let m=0;for(let v of ids){while(v>127){buf[m++]=v&127|128;v>>=7}buf[m++]=v}const out=buf.subarray(0,m);
   const p={};pal.forEach((id,i)=>p[REG[id].key]=In(i));
-  return gz('Schematic',{Version:In(2),DataVersion:In(DATAV),Metadata:Co({Name:Str(name),WEOffsetX:In(2),WEOffsetY:In(c.dy),WEOffsetZ:In(2)}),Width:Sh(c.w),Height:Sh(c.h),Length:Sh(c.l),Offset:IA([0,0,0]),PaletteMax:In(pal.length),Palette:Co(p),BlockData:BA(out),BlockEntities:Li([]),Entities:Li([])});
+  return gz('Schematic',{Version:In(2),DataVersion:In(DATAV),Metadata:Co({Name:Str(name),WEOffsetX:In(off[0]),WEOffsetY:In(off[1]),WEOffsetZ:In(off[2])}),Width:Sh(c.w),Height:Sh(c.h),Length:Sh(c.l),Offset:IA(at0),PaletteMax:In(pal.length),Palette:Co(p),BlockData:BA(out),BlockEntities:Li([]),Entities:Li([])});
 }
 function toLitematic(c,name){
   const {pal,ids}=paletteOf(c.data),bits=Math.max(2,Math.ceil(Math.log2(pal.length))),longs=Math.ceil(ids.length*bits/64),le=new Uint8Array(longs*8);
@@ -2709,8 +2943,9 @@ function toLitematic(c,name){
     Regions:Co({[name]:Co({Position:xyz(0,0,0),Size:xyz(c.w,c.h,c.l),BlockStatePalette:Li(pal.map(id=>{const b=REG[id],q={Name:Str('minecraft:'+b.name)},ks=Object.keys(b.p);if(ks.length)q.Properties=Co(Object.fromEntries(ks.map(k=>[k,Str(b.p[k])])));return Co(q)})),BlockStates:LA(le),Entities:Li([]),TileEntities:Li([]),PendingBlockTicks:Li([]),PendingFluidTicks:Li([])})})});
 }
 function toSchematic(c){
+  c=withDigs(c);const {m:at0,o:off}=spot0(c);
   const b=new Uint8Array(c.data.length),d=new Uint8Array(c.data.length),L=[];c.data.forEach((v,i)=>{const q=L[v]||(L[v]=legacy(v));b[i]=q[0];d[i]=q[1]});
-  return gz('Schematic',{Width:Sh(c.w),Height:Sh(c.h),Length:Sh(c.l),Materials:Str('Alpha'),Blocks:BA(b),Data:BA(d),Entities:Li([]),TileEntities:Li([]),WEOffsetX:In(2),WEOffsetY:In(c.dy),WEOffsetZ:In(2),WEOriginX:In(0),WEOriginY:In(0),WEOriginZ:In(0)});
+  return gz('Schematic',{Width:Sh(c.w),Height:Sh(c.h),Length:Sh(c.l),Materials:Str('Alpha'),Blocks:BA(b),Data:BA(d),Entities:Li([]),TileEntities:Li([]),WEOffsetX:In(off[0]),WEOffsetY:In(off[1]),WEOffsetZ:In(off[2]),WEOriginX:In(at0[0]),WEOriginY:In(at0[1]),WEOriginZ:In(at0[2])});
 }
 function zip(files){ // stored entries: the schematics are already compressed
   const T=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^n>>>1:n>>>1;return n>>>0}),crc=a=>{let c=-1;for(const x of a)c=T[(c^x)&255]^c>>>8;return~c>>>0};

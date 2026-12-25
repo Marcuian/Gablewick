@@ -36,7 +36,7 @@ const TILES=[],TI={};
   tile('kelp',(x,y)=>Math.abs(x-7.5-Math.sin(y*.8)*2)<2.6||(y%4===1&&Math.abs(x-7.5)<6)?n(hex('#4f8a2c'),.2):[0,0,0,0]);
   {const c=hex('#8f6bd0');tile('amethyst_block',(x,y)=>n(sh(c,(x+y*2)%7<2?1.25:(x*3+y)%9<2?.75:1),.1))}
   flat('tube_coral_block','#3157c9',.25);flat('brain_coral_block','#cf5b9f',.25);flat('bubble_coral_block','#a51f9f',.25);flat('fire_coral_block','#a8252f',.25);flat('horn_coral_block','#d4c23c',.25);flat('redstone_block','#b01505',.12);flat('gold_rail','#d9a520',.1);
-  flat('red_mushroom_block','#c02a22',.08);flat('brown_mushroom_block','#94704f',.1);flat('mushroom_stem','#cfc9b8',.06);flat('rail','#8a8a8a',.1);
+  flat('packed_ice','#8fb6f5',.07);flat('slime_block','#7cc36a',.12);flat('red_mushroom_block','#c02a22',.08);flat('brown_mushroom_block','#94704f',.1);flat('mushroom_stem','#cfc9b8',.06);flat('rail','#8a8a8a',.1);
   {const w=hex('#7a5a36'),d=hex('#4a3320'),st=hex('#6f7072'),ir=hex('#4a4a4c'),box=(x,y)=>x===0||y===0||x===15||y===15;
    tile('blast_furnace',(x,y)=>n(y>8&&x>3&&x<12?ir:y===6||y===2?ir:st,.1));tile('blast_furnace_side',(x,y)=>n(y%5===1?ir:st,.1));tile('smoker',(x,y)=>n(x<2||x>13?d:y>8&&x>3&&x<12?ir:st,.1));tile('smoker_side',(x,y)=>n(x<2||x>13?d:y<3?w:st,.1));
    tile('cartography_table',(x,y)=>n(x>2&&x<13&&y>2&&y<12?((x*3+y*5)%11<3?hex('#7fae6a'):hex('#e4d8b4')):d,.08));tile('fletching_table',(x,y)=>n((x+y)%9===0?hex('#d8c9a0'):x===y?hex('#9c9c9c'):hex('#cdb27e'),.08));tile('smithing_table',(x,y)=>n(y<5?hex('#3b3e4c'):box(x,y)?d:w,.1));tile('loom',(x,y)=>n(y>2&&y<11&&x>1&&x<14?((x%3)?hex('#dfd3b8'):hex('#b9a987')):w,.08));

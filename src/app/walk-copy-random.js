@@ -69,7 +69,7 @@ $('savelist').onclick=()=>{const c=crop(G,$('o-ground').checked,only);if(!c)retu
 
 /* ---------- 14. A random town ---------- */
 function randomTown(){
-  const mine=STYLES.map((q,i)=>q&&q.t===theme?i:0).filter(Boolean),R0=Math.random,pickOf=a=>a[Math.floor(R0()*a.length)],LOT=28,O=HALF-84,N=6;
+  const mine=STYLES.map((q,i)=>q&&q.t===theme&&!q.mine?i:0).filter(Boolean),R0=Math.random,pickOf=a=>a[Math.floor(R0()*a.length)],LOT=28,O=HALF-84,N=6;
   const put=(s,X,Z,cells,c)=>{ // cells: x, z, floors
     const {S,H}=SIZES[s],w=Math.max(...cells.map(q=>q[0]))+1,d=Math.max(...cells.map(q=>q[1]))+1;let Y=0;for(let a=0;a<w*S;a++)for(let b=0;b<d*S;b++)Y=Math.max(Y,G.ht(X+a,Z+b));
     const t=gridFor(s,X,Y,Z);if(!cells.every(([x,z,n])=>{for(let y=0;y<n;y++)if(!roomFree(X+x*S,Y+y*H,Z+z*S,s))return false;return true}))return;

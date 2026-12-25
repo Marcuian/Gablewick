@@ -12,6 +12,9 @@ Place a single room and the walls, roofs, doors and furniture sort themselves ou
 | ![A dwarf city behind a gate in the mountain](docs/dwarf-gate.png) | ![A street inside the mountain](docs/dwarf-street.png) |
 | ![Sky islands](docs/sky-islands.png) | ![An elven forest](docs/elven-forest.png) |
 | ![A pirate cove](docs/pirate-cove.png) | ![A sunken city under a glass dome](docs/sunken-city.png) |
+| ![A ski village with a chair lift](docs/ski-village.png) | ![A vineyard](docs/vineyard.png) |
+| ![A village railway station](docs/railway.png) | ![A town on land from a Minecraft world](docs/own-land.png) |
+| ![Making a style](docs/own-style.png) | ![A caravan stop](docs/caravan.png) |
 | ![A theme park](docs/theme-park.png) | ![A monastery on a hill](docs/monastery.png) |
 | ![Villagers in the street](docs/villagers.png) | ![The build plan, one layer at a time](docs/build-plan.png) |
 | ![A mine](docs/mine.png) | ![Dragon mountain](docs/dragon-mountain.png) |
@@ -29,9 +32,13 @@ Place a single room and the walls, roofs, doors and furniture sort themselves ou
 - **Areas**: click or drag to add any of these to the map: houses, town, city centre, high-rise, workshops, a square, a park, a village, a farm, a castle, a harbour or a camp. Areas with streets join on to the streets beside them
 - **Streets** in three widths, with pavements, lamps, crossings where they meet and bridges over water
 - **A map of 480 by 480 blocks**, 96 high. Only the area round an edit is rebuilt, so large maps stay quick to work on
-- **Places out of old stories**: a mine with tunnels, ore and a railway; a dwarf city inside a mountain; an elven forest with rope walks between great trees; islands in the sky with falling water; a volcano with a dragon in it; hills full of burrows; a pirate cove; a sunken city with a dome you can live in; and a monastery on a hill
+- **Places out of old stories**: a mine with tunnels, ore and a railway; a dwarf city inside a mountain; an elven forest with rope walks between great trees; islands in the sky with falling water; a volcano with a dragon in it; hills full of burrows; a pirate cove; a sunken city with a dome you can live in; a monastery on a hill; ancient ruins; a vineyard; a caravan stop; and a ski village
 - **Caves and sky islands** you can shape by hand, and build in or on
 - **A theme park** with a roller coaster that a minecart can ride all the way round
+- **Real stairs** from floor to floor, and ladders only in the smallest rooms
+- **Your own styles**: pick the blocks for walls, roof, beams, floors and doors, and share them as a line of text
+- **Your own land**: open a `.schem`, `.schematic` or `.litematic` of a piece of your world and build on its hills and rivers. Only what you built or changed is exported, and it goes back to the same place
+- **Railways** that a minecart can follow, over hills and rivers
 - **Fit for survival**: only blocks you can get and place without commands, and a switch that swaps the rare ones for cheap ones
 - **A build plan**: the whole build one layer at a time, seen from above, with a shopping list for every layer, ticks for what is done, and a copy to save as pictures
 - **Safe from monsters**: shows every spot dark enough for them, and puts up lanterns until there is none left
@@ -89,6 +96,14 @@ Tools: `T` terrain, `B` build, `L` landmarks, `I` area, `U` street, `S` stairs, 
 A large city is several hundred thousand blocks. Save your world first, and with WorldEdit on a server raise the block limit with `//limit`, or place it with Litematica.
 
 Pick the Minecraft version you play before exporting. WorldEdit refuses files made for a newer version.
+
+## Build on your own land
+
+1. In Minecraft, select a piece of your world with WorldEdit, up to 480 by 480 blocks, then type `//copy` and `//schem save my_land`. A Litematica schematic works too.
+2. In Gablewick, press **New map**, then **Choose a schematic**.
+3. Build, then export. The Export window shows the exact commands that put your town back in the same place.
+
+Trees and buildings that already stand on the land are not shown.
 
 ## Work on the code
 

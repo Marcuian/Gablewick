@@ -1,7 +1,7 @@
   // ---- buildings of the other themes
   function mixAt(t,x,y,z){const r=rnd(x,y,z,9);return B(t.find(m=>r<=m[0])[1])}
   function neon(c){return B(c==='white'?'sea_lantern':c+'_concrete')}
-  function beam(m,ax='y'){return/_(log|stem)$/.test(m.frame)?log(m.frame,ax):B(m.frame)}
+  function beam(m,ax='y'){return/_(log|stem|pillar)$/.test(m.frame)?log(m.frame,ax):B(m.frame)}
   function doorSteps(q,d,M,sm,fill){const Y=q.Y,f=opp(d);for(let k=0;k<9;k++){const[bx,bz]=at(q,d,M,1+k);if(Y-k<standAt(bx,bz))break;for(const a of k||Y>standAt(...at(q,d,M,1))?[M-1,M,M+1]:[M]){const[cx,cz]=at(q,d,a,1+k);if(Y-k<standAt(cx,cz))continue;add(cx,Y-k,cz,stairs(sm,f),q.o);for(let by=Y-k-1;by>=standAt(cx,cz);by--)add(cx,by,cz,mixAt(fill,cx,by,cz),q.o)}}}
   function themeShell(q){
     const {m,x,y,z,l,c,X,Y,Z,S,H,o,g}=q,T=m.look,above=q.up;

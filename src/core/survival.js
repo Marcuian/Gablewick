@@ -73,7 +73,7 @@ function census(G,town){
     level=(k)=>{const x=k%DX-P,z=Math.floor(k/DX)-P;return x>=0&&z>=0&&x<WS&&z<WS&&!G.wet(x,z)?G.ht(x,z)+YB:-1},stand=i=>walkable(vox[i])&&walkable(vox[i+LY])&&(firm(i-LY)||Math.floor(i/LY)===level(i%LY)&&!vox[i-LY]);
   for(let k=0;k<LY;k++)if(near[k]===1){const y=level(k);if(y<1)continue;const i=k+y*LY;if(!G.occ[i]&&stand(i)&&!seen[i]){seen[i]=1;q.push(i)}}
   while(q.length){const i=q.pop();for(const d of[1,-1,DX,-DX])for(let u=1;u>=-3;u--){const j=i+d+u*LY;if(j<LY||j>=VOL-2*LY)break;if(u===1&&!walkable(vox[i+2*LY]))continue;if(stand(j)){if(!seen[j]){seen[j]=1;q.push(j)}break}if(u<=0&&!walkable(vox[j]))break}}
-  const by=i=>{for(const d of[1,-1,DX,-DX])if(seen[i+d]||seen[i+d+LY]||seen[i+d-LY])return true;return false},r={beds:0,far:0,jobs:0,kinds:new Map(),bells:0};
+  const by=i=>{for(const d of[1,-1,DX,-DX])if(seen[i+d]||seen[i+d+LY]||seen[i+d-LY])return true;return false},r={beds:0,far:0,jobs:0,kinds:new Map(),bells:0,seen};
   for(const l of G.tc)for(const i of l){const b=REG[vox[i]];if(!vox[i])continue;if(b.kind==='bed'&&b.p.part==='head'){const d=DV[opp(DIRN.indexOf(b.p.facing))];by(i)||by(i+d[0]+DX*d[1])?r.beds++:r.far++}else if(b.name==='bell')r.bells++;else if(WORK[b.name]&&by(i)){r.jobs++;r.kinds.set(WORK[b.name],(r.kinds.get(WORK[b.name])||0)+1)}}
   return r;
 }
