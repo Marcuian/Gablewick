@@ -1,18 +1,18 @@
 /* ---------- Streets, districts and whole cities ----------
    Everything here only writes to the plan of the town (cells, paths, items); generate() turns it into blocks.
    Path types: 11 roadway, 12 pavement, 13 painted line, 14 zebra stripe, 15 wheat, 16 carrots, 17 potatoes. */
-const REACH={barn:[5,7,9],chapel:[8,10,14],greenhouse:[4,6,9],teahouse:[5,6,8],pyramid:[7,10,15],ferris:[7,10,14],lighthouse:[2,3,4],reactor:[4,5,7],stave:[4,5,6],factory:[7,9,12],airdock:[3,3,3],clockhall:[5,5,6]};
+const REACH={barn:[5,7,9],chapel:[8,10,14],greenhouse:[4,6,9],teahouse:[5,6,8],pyramid:[7,10,15],ferris:[7,10,14],lighthouse:[2,3,4],reactor:[4,5,7],stave:[4,5,6],factory:[7,9,12],airdock:[3,3,3],clockhall:[5,5,6],minehead:[4,5,7],greatforge:[5,6,8],greatgate:[5,7,10],dragon:[7,10,15],greattree:[8,11,14],wizard:[5,7,9],portal:[4,5,7]};
 const ROADS=[ // per theme: roadway, its odd stones, pavement, painted line
   ['cobblestone','andesite','stone_bricks','polished_andesite'],['gray_concrete','gray_concrete','smooth_stone','white_concrete'],['polished_andesite','andesite','stone_bricks','polished_diorite'],['smooth_sandstone','sandstone','cut_sandstone','orange_terracotta'],
-  ['stone_bricks','andesite','smooth_sandstone','quartz_block'],['black_concrete','black_concrete','gray_concrete','magenta_concrete'],['andesite','cobblestone','spruce_planks','polished_andesite'],['bricks','bricks','polished_andesite','waxed_cut_copper']];
+  ['stone_bricks','andesite','smooth_sandstone','quartz_block'],['black_concrete','black_concrete','gray_concrete','magenta_concrete'],['andesite','cobblestone','spruce_planks','polished_andesite'],['bricks','bricks','polished_andesite','waxed_cut_copper'],['polished_andesite','andesite','deepslate_tiles','gold_block'],['calcite','smooth_quartz','birch_planks','prismarine_bricks']];
 const isRoad=t=>{t=(t||0)%100;return t===11||t===13||t===14}, WALKW=[1,2,2]; // pavement beside narrow, middling and wide roads
-const LAMPS=['lamp','streetlight','toro','lamp','lamp','streetlight','lamp','steamlamp'], TREES=[['tree','pine'],['tree'],['tree','bamboo'],['palm','palm','cactus'],['palm','tree'],['tree','pylon'],['pine'],['tree']], YARD=[['well','garden','bench','haystack','woodpile'],['pool','sunbed','hedge','bench'],['toro','koi','bonsai','zen'],['cactus','rug','oasis'],['umbrella','crates','bench'],['vending','hologram'],['firepit','woodpile','dryrack'],['pipes','crates','boiler']];
-const SQUARE=[['stall','stall','cart','bench','crates'],['sculpture','bench','hedge'],['toro','bonsai','bench'],['stall','rug','tent'],['stall','icecream','bench'],['noodles','vending','neonsign'],['firepit','sled','stall'],['clockpost','gears','stall']], STAR=[['fountain','statue'],['fountain','sculpture'],['fountain','torii'],['oasis','obelisk'],['fountain'],['hologram','fountain'],['runestone','firepit'],['gears','statue']];
-const MARKS=[['chapel'],['greenhouse'],['teahouse'],['pyramid'],['ferris'],['reactor'],['stave'],['clockhall','factory']];
-const DISTRICT=[['houses','Houses'],['town','Town'],['centre','City centre'],['high','High-rise'],['works','Workshops'],['square','Square'],['park','Park'],['village','Village'],['farm','Farm'],['castle','Castle'],['harbour','Harbour'],['camp','Camp']];
-const OPEN=new Set(['village','farm','castle','harbour','camp']); // these stand on their own, without streets round them
+const LAMPS=['lamp','streetlight','toro','lamp','lamp','streetlight','lamp','steamlamp','brazier','lamp'], TREES=[['tree','pine'],['tree'],['tree','bamboo'],['palm','palm','cactus'],['palm','tree'],['tree','pylon'],['pine'],['tree'],['pine'],['glowtree','tree','mushroom']], YARD=[['well','garden','bench','haystack','woodpile'],['pool','sunbed','hedge','bench'],['toro','koi','bonsai','zen'],['cactus','rug','oasis'],['umbrella','crates','bench'],['vending','hologram'],['firepit','woodpile','dryrack'],['pipes','crates','boiler'],['kegs','anvil','minecart'],['mushroom','moonwell','leafarch','garden']];
+const SQUARE=[['stall','stall','cart','bench','crates'],['sculpture','bench','hedge'],['toro','bonsai','bench'],['stall','rug','tent'],['stall','icecream','bench'],['noodles','vending','neonsign'],['firepit','sled','stall'],['clockpost','gears','stall'],['kegs','anvil','stall','brazier'],['bench','mushroom','leafarch']], STAR=[['fountain','statue'],['fountain','sculpture'],['fountain','torii'],['oasis','obelisk'],['fountain'],['hologram','fountain'],['runestone','firepit'],['gears','statue'],['dwarf','anvil'],['moonwell']];
+const MARKS=[['chapel'],['greenhouse'],['teahouse'],['pyramid'],['ferris'],['reactor'],['stave'],['clockhall','factory'],['minehead','greatforge'],['greattree','wizard','portal']];
+const DISTRICT=[['houses','Houses'],['town','Town'],['centre','City centre'],['high','High-rise'],['works','Workshops'],['square','Square'],['park','Park'],['village','Village'],['farm','Farm'],['castle','Castle'],['harbour','Harbour'],['camp','Camp'],['mine','Mine'],['hold','Dwarf city'],['elven','Elven forest'],['sky','Sky islands'],['lair','Dragon mountain'],['burrows','Burrow hills']];
+const OPEN=new Set(['village','farm','castle','harbour','camp','mine','hold','elven','sky','lair','burrows']), LEGEND=new Set(['mine','hold','elven','sky','lair','burrows']); // these stand on their own, without streets round them
 // what a new map can start with: [name, blocks across]; the last ones are single places
-const PLACES={village:['Village',110],town:['Town',150],large:['Large town',210],city:['City',330],metropolis:['Metropolis',450],castle:['Castle',84],farm:['Farm',84],harbour:['Harbour',96],camp:['Camp',52]};
+const PLACES={village:['Village',110],town:['Town',150],large:['Large town',210],city:['City',330],metropolis:['Metropolis',450],castle:['Castle',84],farm:['Farm',84],harbour:['Harbour',96],camp:['Camp',52],mine:['Mine',104],hold:['Dwarf city',176],elven:['Elven forest',132],sky:['Sky islands',140],lair:['Dragon mountain',140],burrows:['Burrow hills',96]};
 /* city(town,{R,theme,add,solid}) returns the tools that draw on a town.
    R: random numbers, add: puts an item in the town, solid(x,z): is something already standing here? */
 function city(town,{R=Math.random,add,solid=()=>false}){
@@ -145,7 +145,8 @@ function city(town,{R=Math.random,add,solid=()=>false}){
     for(let i=-rx;i<=rx;i++)for(let k=-rz;k<=rz;k++){const e=Math.hypot(i/rx,k/rz);if(e<=1&&(Math.hypot((Math.abs(i)+1)/rx,k/rz)>1||Math.hypot(i/rx,(Math.abs(k)+1)/rz)>1)&&!(k>0&&Math.abs(i)<3)&&!wet(cx+i,cz+k)&&!solid(cx+i,cz+k)&&on(cx+i,cz+k))town.lines.set((cx+i)+','+(cz+k),6+16*2+256*th)}
     for(const f of[.56,.34]){const n=f>.5?9:0;for(let i=0;i<n;i++){const a=i/n*6.283+1.57+.35,x=cx+Math.cos(a)*rx*.68,z=cz+Math.sin(a)*rz*.68;thing(th,'tent',x,z,rx>17?1:0,Math.abs(Math.cos(a))>Math.abs(Math.sin(a))?(Math.cos(a)>0?3:1):(Math.sin(a)>0?0:2),rx>17?3:2)}}
     scatter([cx-rx+4,cz-rz+4,cx+rx-4,cz+rz-4],th,['crates','woodpile','cart','banner','bench'],6,1);scatter(b,th,TREES[th],Math.round(w*d/300),2)};
-  const TARGET={village:[999,999],farm:[999,999],castle:[999,999],harbour:[999,999],camp:[999,999],houses:[40,30],town:[34,28],centre:[40,34],high:[44,36],works:[60,40],square:[999,999],park:[999,999]};
+  legends({town,put,at,pick,ri,R,on,land,wet,solid,taken,things,thing,rooms,styles,scatter,street,add,BLOCK,free,field});
+  const TARGET={mine:[999,999],hold:[999,999],elven:[999,999],sky:[999,999],lair:[999,999],burrows:[999,999],village:[999,999],farm:[999,999],castle:[999,999],harbour:[999,999],camp:[999,999],houses:[40,30],town:[34,28],centre:[40,34],high:[44,36],works:[60,40],square:[999,999],park:[999,999]};
   // splits a piece of land into blocks with streets between them, then fills every block
   function district(b,kind,th,w=1){if(OPEN.has(kind)){BLOCK[kind](b,th);return 1} // b: the land inside the surrounding streets
     const g=w+WALKW[Math.min(2,w-1)],cut=(b,n)=>{const W=b[2]-b[0]+1,D=b[3]-b[1]+1,[m]=TARGET[kind],lo=TARGET[kind][1]*.62;
@@ -170,7 +171,7 @@ function city(town,{R=Math.random,add,solid=()=>false}){
     if(!OPEN.has(kind))return whole({span,themes,water});
     const h=span>>1,b=[mid-h,mid-h,mid+h,mid+h];waters(water,span,kind!=='village',kind==='harbour'?Math.round(mid-h+span*.46):0);if(kind==='harbour'&&water==='island')for(let x=b[0]+4;x<=b[2]-4;x++)for(let z=b[3];z<b[3]+13;z++)put(x,z,4);
     BLOCK[kind](b,th);if(kind!=='harbour')shoreline(water,span,th,kind==='castle');
-    for(let n=water==='island'?0:34,t=0;n>0&&t<300;t++){const x=ri(mid-h-50,mid+h+50),z=ri(mid-h-50,mid+h+50);if((x<b[0]-3||x>b[2]+3||z<b[1]-3||z>b[3]+3)&&!at(x,z)&&thing(th,pick(TREES[th]),x,z,ri(0,2),0,4))n--}return 1;
+    for(let n=water==='island'?0:h>60?56:34,t=0;n>0&&t<300;t++){const x=ri(mid-h-50,mid+h+50),z=ri(mid-h-50,mid+h+50);if((x<b[0]-3||x>b[2]+3||z<b[1]-3||z>b[3]+3)&&!at(x,z)&&land(x,z)===0&&thing(th,pick(TREES[th]),x,z,ri(0,2),0,4))n--}return 1;
   }
   /* a whole town or city: avenues first, then what lies between them, dense in the middle and thinning out */
   function whole({span=330,themes=[0],water='river'}){

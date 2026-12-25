@@ -8,7 +8,9 @@
       {wood:'birch',fence:'birch_fence',rug:['light_blue','white','yellow'],bed:['light_blue','yellow','white'],top:'birch_slab',box:'barrel',stone:'bricks',plant:['potted_oxeye_daisy','potted_allium']},
       {wood:'polished_blackstone_brick',fence:'iron_bars',rug:['purple','black','magenta'],bed:['black','purple','cyan'],top:'polished_blackstone_brick_slab',box:'gray_concrete',stone:'black_concrete',plant:['potted_cactus','potted_allium']},
       {wood:'spruce',fence:'spruce_fence',rug:['light_blue','white','gray'],bed:['light_blue','white','blue'],top:'dark_oak_slab',box:'barrel',stone:'cobblestone',plant:['potted_azure_bluet','potted_poppy']},
-      {wood:'dark_oak',fence:'iron_bars',rug:['brown','orange','red'],bed:['brown','orange','red'],top:'waxed_cut_copper_slab',box:'barrel',stone:'bricks',plant:['potted_cactus','potted_dandelion']}];
+      {wood:'dark_oak',fence:'iron_bars',rug:['brown','orange','red'],bed:['brown','orange','red'],top:'waxed_cut_copper_slab',box:'barrel',stone:'bricks',plant:['potted_cactus','potted_dandelion']},
+      {wood:'dark_oak',fence:'dark_oak_fence',rug:['red','orange','black'],bed:['red','orange','gray'],top:'polished_blackstone_brick_slab',box:'barrel',stone:'deepslate_tiles',plant:['potted_dandelion','potted_dandelion']},
+      {wood:'birch',fence:'birch_fence',rug:['cyan','lime','purple'],bed:['cyan','lime','purple'],top:'birch_slab',box:'bookshelf',stone:'smooth_quartz',plant:['potted_allium','potted_azure_bluet']}];
     const hoard=new Set(), house=new Map(), seat=new Set(); // one throne per castle, one colour scheme per building
     for(const g of groups){const a=g[0],ax=g.reduce((s,q)=>s+q.x,0)/g.length,az=g.reduce((s,q)=>s+q.z,0)/g.length,h=g.filter(q=>q.g&&q.m.castle&&[0,1,2,3].every(d=>nb(q,d)===q.c)).sort((u,v)=>Math.hypot(u.x-ax,u.z-az)-Math.hypot(v.x-ax,v.z-az))[0];if(h)seat.add(h);for(const q of g)house.set(q,rnd(a.X,a.Y,a.Z,189))}
     for(const q of rooms){
@@ -22,7 +24,7 @@
       const hall=[0,1,2,3].every(d=>nb(q,d)===c), vault=hall&&q.up===c&&!q.g&&!hoard.has(house.get(q));
       if(vault){hoard.add(house.get(q));finds.add('Treasure hoard')}
       const upper=!q.g, castle=!!m.castle, seed=Math.floor(rnd(X,Y,Z,180)*12);
-      const jobs=vault?['gold','gold','chest','gold']:seat.has(q)?['rack','chest','rack','chest']:hall&&q.g?['table',rnd(X,Y,Z,191)<.3?'hearth':'table','table',rnd(X,Y,Z,192)<.4?'shelf':'table']:t===7&&!castle&&q.g&&rnd(X,Y,Z,193)<.7?['machine','kitchen','store','table']:castle?(q.g?['store','rack','table','hay']:['bed','chest','shelf','table']):!upper?(q.up===0||rnd(X,3,Z,181)<.75?(q.up===0?['bed','kitchen','table','shelf']:['kitchen','table','sofa','hearth']):['store','counter','shelf','table']):t===7&&rnd(X,Y,Z,193)<.6?(q.g?['machine','table','store','kitchen']:['machine','desk','bed','shelf']):(t===1||t===5)&&q.y>1&&rnd(X,Y,Z,182)<.55?['desk','desk','shelf','sofa']:q.y>2&&rnd(X,Y,Z,183)<.4?['shelf','store','desk','chest']:['bed','shelf','bath','desk'];
+      const jobs=vault?['gold','gold','chest','gold']:seat.has(q)?['rack','chest','rack','chest']:hall&&q.g?['table',rnd(X,Y,Z,191)<.3?'hearth':'table','table',rnd(X,Y,Z,192)<.4?'shelf':'table']:(t===7||t===8)&&!castle&&q.g&&rnd(X,Y,Z,193)<.7?['machine','kitchen','store','table']:castle?(q.g?['store','rack','table','hay']:['bed','chest','shelf','table']):!upper?(q.up===0||rnd(X,3,Z,181)<.75?(q.up===0?['bed','kitchen','table','shelf']:['kitchen','table','sofa','hearth']):['store','counter','shelf','table']):t===7&&rnd(X,Y,Z,193)<.6?(q.g?['machine','table','store','kitchen']:['machine','desk','bed','shelf']):(t===1||t===5)&&q.y>1&&rnd(X,Y,Z,182)<.55?['desk','desk','shelf','sofa']:q.y>2&&rnd(X,Y,Z,183)<.4?['shelf','store','desk','chest']:['bed','shelf','bath','desk'];
       const order=[0,1,2,3];if(seed&1)order.reverse();let j=0,n=M-1;
       for(const cn of order){
         const hiX=cn===1||cn===2,hiZ=cn>1,dx=hiX?1:3,dz=hiZ?2:0,wx=nb(q,dx)!==c,wz=nb(q,dz)!==c;
@@ -48,7 +50,7 @@
         else if(job==='hay'){put(0,0,1,B('hay_block',{axis:'y'}));put(0,0,2,B('hay_block',{axis:'y'}));put(1,0,1,B('hay_block',{axis:'y'}))}
         else if(job==='rack'){for(let u=0;u<n;u++){put(u,0,1,u&1?B('crafting_table'):B('iron_block'));put(u,0,2,B('iron_bars'))}}
         else if(job==='chest'){put(0,0,1,B('chest',{facing:DIRN[front],type:'single'}));if(n>1){box(1,0);lamp(1,0,2)}}
-        else if(job==='machine'){put(0,0,1,B('furnace',{facing:DIRN[front],lit:'false'}));put(0,0,2,B(m.metal));for(let r=3;r<H-1;r++)put(0,0,r,B('lightning_rod',{facing:'up'}));put(1,0,1,B(m.alt));put(1,0,2,n>1?B('lightning_rod',{facing:'up'}):0);put(2,0,1,B(m.metal));lamp(2,0,2);if(n>1){put(0,1,1,B('crafting_table'));put(0,2,1,B('barrel',{facing:'up',open:'false'}))}}
+        else if(job==='machine'){put(0,0,1,B('furnace',{facing:DIRN[front],lit:'false'}));put(0,0,2,B(m.metal||'bricks'));for(let r=3;r<H-1;r++)put(0,0,r,B('lightning_rod',{facing:'up'}));put(1,0,1,B(m.alt||'polished_blackstone_bricks'));put(1,0,2,n>1?B('lightning_rod',{facing:'up'}):0);put(2,0,1,B(m.metal||'iron_block'));lamp(2,0,2);if(n>1){put(0,1,1,B('crafting_table'));put(0,2,1,B('barrel',{facing:'up',open:'false'}))}}
         else if(job==='gold'){for(let u=0;u<n;u++)for(let v=0;v<n-u;v++)for(let r=1;r<=Math.max(1,n-u-v);r++)put(u,v,r,B('gold_block'))}
       }
       if(seat.has(q)){ // a throne in the middle of the great keep

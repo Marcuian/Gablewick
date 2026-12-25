@@ -1,6 +1,6 @@
 # Gablewick
 
-Build towns, villages, cities, castles, farms and harbours for Minecraft.
+Build towns, villages, cities, castles, mines and dwarven halls for Minecraft.
 
 Place a single room and the walls, roofs, doors and furniture sort themselves out around it. Drag out an area and it fills with a district, a village or a castle. Or let a whole place be planned for you. Everything exports as `.schem`, `.litematic` and `.schematic` files for WorldEdit and Litematica.
 
@@ -9,6 +9,9 @@ Place a single room and the walls, roofs, doors and furniture sort themselves ou
 | | |
 |---|---|
 | ![The high-rise middle of a modern city](docs/modern-city.png) | ![A medieval city on a river](docs/medieval-city.png) |
+| ![A dwarf city behind a gate in the mountain](docs/dwarf-gate.png) | ![A street inside the mountain](docs/dwarf-street.png) |
+| ![Sky islands](docs/sky-islands.png) | ![An elven forest](docs/elven-forest.png) |
+| ![A mine](docs/mine.png) | ![Dragon mountain](docs/dragon-mountain.png) |
 | ![A village on a river](docs/village.png) | ![A castle with a moat](docs/castle.png) |
 | ![A farm](docs/farm.png) | ![A harbour](docs/harbour.png) |
 | ![A city at night](docs/city-night.png) | ![A medieval harbour town under a castle](docs/medieval.png) |
@@ -23,12 +26,14 @@ Place a single room and the walls, roofs, doors and furniture sort themselves ou
 - **Areas**: click or drag to add any of these to the map: houses, town, city centre, high-rise, workshops, a square, a park, a village, a farm, a castle, a harbour or a camp. Areas with streets join on to the streets beside them
 - **Streets** in three widths, with pavements, lamps, crossings where they meet and bridges over water
 - **A map of 480 by 480 blocks**, 96 high. Only the area round an edit is rebuilt, so large maps stay quick to work on
-- **Eight themes** that mix freely: medieval, modern, Japanese, desert, seaside, cyberpunk, Nordic and steampunk
+- **Places out of old stories**: a mine with tunnels, ore and a railway; a dwarf city inside a mountain; an elven forest with rope walks between great trees; islands in the sky with falling water; a volcano with a dragon in it; and hills full of burrows
+- **Caves and sky islands** you can shape by hand, and build in or on
+- **Ten themes** that mix freely: medieval, modern, Japanese, desert, seaside, cyberpunk, Nordic, steampunk, dwarven and elven
 - **Landmarks**: whole buildings in one click, from a cottage or castle to a pyramid, Ferris wheel, clock hall or airship dock
 - **Three room sizes** that join up into one building
 - **Tools** for terrain, water, stairs, bridges at any angle, decks, canopies, paths and decorations
-- **56 discoveries**: designs that appear only when you build in certain shapes, such as a town gate between two towers
-- **Furnished rooms**, with a cutaway to look inside and a mode for walking around on foot
+- **62 discoveries**: designs that appear only when you build in certain shapes, such as a town gate between two towers
+- **Furnished rooms**, with a cutaway to look inside houses and mountains and a mode for walking around on foot
 - **Any time of day**, from sunrise to a starry night, with chimney smoke and moving water
 - **Copy** whole buildings, or start from a **random town** or a small example
 - **Export** everything or just one building

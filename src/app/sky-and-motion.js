@@ -6,7 +6,7 @@ const cA=new THREE.Color(),cB=new THREE.Color(),mixC=(a,b,k)=>cA.set(a).lerp(cB.
 function sunAt(){ // low in the east at six, high at noon, low in the west by evening; the moon has its own place
   if(hour<5.4||hour>19.8)return[-.5,.9,.55]; const k=(hour-5.4)/14.4,a=Math.PI*k;return[Math.cos(a)*.95,.22+Math.sin(a)*.8,.5];
 }
-let shadeAt=null;
+let shadeAt=null,glowDay=0;
 function shade(){ // the sharp shadows follow the view, in steps, so a whole city need not share one picture
   const r=walker?90:Math.min(span*1.25,Math.max(60,view.d*.62+30)),q=r/5,x=r>=span*1.2?0:Math.round((walker?walker.x-HALF:view.x)/q)*q,z=r>=span*1.2?0:Math.round((walker?walker.z-HALF:view.z)/q)*q,d=sunAt();
   if(shadeAt&&Math.abs(shadeAt[0]-r)<r*.18&&shadeAt[1]===x&&shadeAt[2]===z&&shadeAt[3]===hour)return;shadeAt=[r,x,z,hour];
@@ -14,7 +14,7 @@ function shade(){ // the sharp shadows follow the view, in steps, so a whole cit
 }
 function mood(){
   let i=1;while(DAY[i][0]<hour)i++;const a=DAY[i-1],b=DAY[i],k=(hour-a[0])/(b[0]-a[0]||1),L=n=>a[n]+(b[n]-a[n])*k,sky=mixC(a[1],b[1],k);night=hour<5.6||hour>=19.6;
-  scene.background=sky;scene.fog=new THREE.Fog(sky,700,2400);sun.color.copy(mixC(a[2],b[2],k));sun.intensity=L(3);hemi.color.copy(mixC(a[4],b[4],k));hemi.groundColor.copy(mixC(a[5],b[5],k));hemi.intensity=L(6);glow.value=L(7);
+  scene.background=sky;scene.fog=new THREE.Fog(sky,700,2400);sun.color.copy(mixC(a[2],b[2],k));sun.intensity=L(3);hemi.color.copy(mixC(a[4],b[4],k));hemi.groundColor.copy(mixC(a[5],b[5],k));hemi.intensity=L(6);glow.value=glowDay=L(7);
   cloudMat.color.copy(sky).lerp(cB.set(night?'#2c3764':'#ffffff'),night?.6:.8);stars.material.opacity=Math.max(0,Math.min(1,(glow.value-.7)*1.8));stars.visible=stars.material.opacity>0;puffMat.color.set(night?'#6d7390':'#e9e6e0');
   const d=sunAt(),q=new THREE.Vector3(...d).normalize();disc.userData.d=q;disc.material.color.set(night?'#e6ecff':'#fff3c9');disc.scale.setScalar(night?170:220);
   shade();document.body.classList.toggle('night',night);document.body.style.background='#'+sky.getHexString();$('night').setAttribute('aria-pressed',night);$('hour').value=hour;$('hourv').textContent=String(Math.floor(hour)).padStart(2,'0')+':'+(hour%1?'30':'00');R.shadowMap.needsUpdate=true;dirty=true;

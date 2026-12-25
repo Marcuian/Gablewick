@@ -73,6 +73,10 @@
       if(q.up===0&&q.y>=4&&[0,1,2].every(k=>{const r=byKey.get(q.l+':'+q.x+','+(q.y-k)+','+q.z);return r&&lone(r)})){
         if(m.castle){for(const[a,b]of[[0,0],[S-1,0],[0,S-1],[S-1,S-1]]){set(X+a,T+1,Z+b,B('stone_bricks'),o);set(X+a,T+2,Z+b,B('campfire',{facing:'north',lit:'true',signal_fire:'true'}),o)}finds.add('Beacon tower')}
         else if(m.t===6)northernLights(q,T);
+        else if(m.t===8){ // a ring of runes that burns all night
+          for(let i=-2;i<S+2;i++)for(let k=-2;k<S+2;k++){const e=Math.hypot(i-M,k-M);if(e<=M+2.4&&e>M+1.3)add(X+i,Y+2,Z+k,B((i+k*3+20)%4===0?'sea_lantern':'gold_block'),o)}for(const[a,b]of[[0,0],[S-1,0],[0,S-1],[S-1,S-1]]){let y=T;while(get(X+a,y,Z+b)&&y<T+12)y++;over(X+a,y,Z+b,B('gold_block'),o);over(X+a,y+1,Z+b,B('campfire',{facing:'north',lit:'true',signal_fire:'true'}),o)}finds.add('Rune beacon')}
+        else if(m.t===9){ // a star held in a crown of branches
+          let y=T+S+6;while(y>T&&!get(X+M,y,Z+M))y--;for(let r=1;r<5;r++)set(X+M,y+r,Z+M,B('birch_fence'),o);for(const[a,b]of DV)for(let r=0;r<5;r++){const e=Math.round(Math.sin((r+.6)/5*3.1)*2.4);add(X+M+a*e,y+3+r,Z+M+b*e,LEAF('birch'),o)}set(X+M,y+5,Z+M,B('sea_lantern'),o);for(const[a,b]of DV)over(X+M+a,y+5,Z+M+b,B('white_stained_glass'),o);over(X+M,y+6,Z+M,B('white_stained_glass'),o);finds.add('Star lantern')}
         else if(!m.look){ // clock faces below an open belfry
           const c=byKey.get(q.l+':'+q.x+','+(q.y-1)+','+q.z),R=S>5?2:1,cy=c.Y+2;
           for(let d=0;d<4;d++){

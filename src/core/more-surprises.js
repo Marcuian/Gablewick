@@ -42,6 +42,9 @@
           const[bx,bz]=at(base,1,M,6);buildBoat(bx,ht(bx,bz),bz,0,1,o);finds.add('Lake house');
         }
         if(floors>=8)skyVisitor(q,T);
+        const rk=town.rock.size?town.rock.get(cx+','+cz)||0:0;
+        if(rk>0&&rk%100-T>5){let y=rk%100-1;const len=Math.min(6,rk%100-T-4);for(let r=0;r<len;r++)over(cx,y-r,cz,B('iron_bars'),o);for(let i=-1;i<2;i++)for(let k=-1;k<2;k++)if(!i||!k)over(cx+i,y-len,cz+k,B(i||k?'gold_block':'shroomlight'),o);finds.add('Under the mountain')}
+        if(rk<0){for(const[a,b]of[[1,1],[-2,0],[0,-2],[2,-1]]){const v=town.rock.get((cx+a)+','+(cz+b))||0;if(v>=0)continue;const n=2+Math.floor(rnd(cx+a,1,cz+b,214)*4);for(let r=1;r<=n;r++)add(cx+a,-v-r,cz+b,r===n?B('lantern',{hanging:'true'}):B('spruce_fence'),o)}finds.add('House in the clouds')}
       }
       // a square tower, two rooms wide and four floors high: turrets on its corners
       if(q.up===0&&q.y>=3&&[[1,0],[0,1],[1,1]].every(([a,b])=>{const r=room(q,a,0,b);return r&&r.c===q.c&&r.up===0})&&!nb(q,3)&&!nb(q,0)&&!C(q.l,q.x+2,q.y,q.z)&&!C(q.l,q.x+2,q.y,q.z+1)&&!C(q.l,q.x,q.y,q.z+2)&&!C(q.l,q.x+1,q.y,q.z+2)){
@@ -62,6 +65,10 @@
       for(let i=0;i<4;i++){put(x+3+(i>>1),y+1+i,z,g);if(i)put(x+2+(i>>1),y+2+i,z,B('orange_concrete'))}for(let i=4;i<8;i++)for(let k=i<6?-1:0;k<=(i<6?1:0);k++){put(x+i,y+5,z+k,g);if(i<7)put(x+i,y+6,z+k,g)}for(const k of[-1,1])put(x+5,y+6,z+k,B('yellow_concrete'));put(x+8,y+5,z,B('orange_stained_glass'));put(x+9,y+5,z,B('yellow_stained_glass'));
       for(const s of[-1,1])for(let e=2;e<9;e++)for(let i=-2+(e>>2);i<=2-(e>>1)+1;i++)put(x+i,y+1+(e<6?e>>1:5-(e>>1)+1),z+s*e,i===2-(e>>1)+1?g:w);finds.add('A dragon');
     }else if(t===6){longship((a,b,c,id)=>put(X+M+a,T+S+4+b,Z+S+7+c,id),8);finds.add('Flying longship')
+    }else if(t===8){ // a hammer the size of a house, hanging over its anvil
+      const x=X+M,z=Z+M,y=T+S+3;for(let i=-3;i<=3;i++)for(let k=-1;k<2;k++)for(let r=0;r<3;r++)put(x+i,y+4+r,z+k,B(Math.abs(i)===3||Math.abs(i)===1?'gold_block':'iron_block'));for(let r=7;r<15;r++)put(x,y+r,z,B(r%3?'dark_oak_planks':'gold_block'));put(x,y+15,z,B('sea_lantern'));for(let i=-2;i<3;i++)for(let k=-1;k<2;k++){put(x+i,y,z+k,B('polished_andesite'));if(Math.abs(i)<2)put(x+i,y-1,z+k,B('iron_block'))}for(let n=0;n<7;n++)put(x+Math.round(Math.cos(n*.9)*3),y+1+n%3,z+Math.round(Math.sin(n*.9)*3),B('orange_stained_glass'));finds.add('Hammer of the deep')
+    }else if(t===9){ // a bird of fire
+      const x=X+M,z=Z+M+S,y=T+S+4,c=['red_wool','orange_wool','yellow_wool'];for(let i=-3;i<=3;i++)for(let k=-1;k<2;k++)if(Math.abs(i)+Math.abs(k)<4)put(x+i,y,z+k,B(c[k?0:1]));for(let r=1;r<3;r++)put(x+3+(r>1?1:0),y+r,z,B(c[1]));put(x+5,y+2,z,B('gold_block'));put(x+4,y+3,z,B(c[0]));for(const s of[-1,1])for(let e=2;e<9;e++)for(let i=-2;i<=1-(e>>3);i++)put(x+i-(e>>2),y+Math.round(Math.sin(e/8*2)*4),z+s*e,B(c[i===-2?2:i<0?1:0]));for(let i=4;i<11;i++)for(const k of[-1,0,1])if(!k||i%2)put(x-i,y-Math.round((i-4)*.6)+(k?0:1),z+k*(i>>2),B(c[(i+k+3)%3]));finds.add('Phoenix')
     }else if(t===7){airship((a,b,c,id)=>put(X+M+a,T+3+b,Z+S+7+c,id),4,12,(i,j)=>B(Math.abs(j)<1?'orange_wool':'brown_wool'),o);finds.add('Airship')
     }else if(t===0||t===4){ // hot-air balloon
       const x=X+S+7,z=Z+M,y=T+4,R=4,c=t===4?['yellow_wool','orange_wool']:['red_wool','white_wool'];

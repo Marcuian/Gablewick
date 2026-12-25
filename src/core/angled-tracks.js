@@ -22,7 +22,7 @@
       if(!timber&&by>foot&&!edge)over(x,by-1,z,full(c,by-1),o);
       // rails
       if(edge){
-        if(bridge&&v===3){over(x,by+1,z,B('spruce_fence'),o);if(ends.some(e=>Math.abs(c.s-e)<.8)){for(let r=0;r<4;r++)over(x,by+r,z,log('dark_oak_log'),o);down(x,by-1,z,()=>log('dark_oak_log'),o);over(x,by+4,z,B('lantern',{hanging:'false'}),o)}}
+        if(bridge&&v===3){over(x,by+1,z,B('spruce_fence'),o);if(ends.some(e=>Math.abs(c.s-e)<.8)){for(let r=0;r<4;r++)over(x,by+r,z,log('dark_oak_log'),o);if(by-foot<=9)down(x,by-1,z,()=>log('dark_oak_log'),o);over(x,by+4,z,B('lantern',{hanging:'false'}),o)}}
         else if(bridge&&v===5){over(x,by+1,z,full(c,by+1),o);if((x+z)&1)over(x,by+2,z,full(c,by+2),o)}
         else if(bridge&&v>=7)parapet(v,x,by,z,i,o);
         else if(!(bridge&&v===6)){const lamp=c.s%7<.75&&c.s>1;over(x,by+1,z,timber?B('spruce_fence'):lamp?full(c,by+5):B('cobblestone_wall'),o);if(lamp&&!(v===2)){if(timber)over(x,by+2,z,B('spruce_fence'),o);over(x,by+(timber?3:2),z,B('lantern',{hanging:'false'}),o)}
