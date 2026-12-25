@@ -1,0 +1,23 @@
+{
+ "version": "2.4.0",
+ "shell": 45,
+ "notes": [
+  "The Windows app updates itself: it looks for a new version when it starts and installs it with one click"
+ ],
+ "files": {
+  "icon.png": "6ea6003e07f9d553e139c561e95424cbad984bbc500707c67e0bad20dfa7c0f9",
+  "main.js": "e0cdb81174758d8c58bab9eef82aff1f19a282e52b7fc9068e1b699adc3ecedd",
+  "preload.js": "96a1c86c36d963a193c561f2e8822b1632ef01a84fc46e46586608549e765593",
+  "ui/LICENSE-three.txt": "852e0e8699169bf9f6fdc6bda3e682d078dcbc738b5d33e74df594721bff271d",
+  "ui/app.js": "1ef1fa1ad08a0067496c8992a9509ba852f1332a42b56b73c95a7d60a63d7e43",
+  "ui/core.js": "da797bd8e44e8de591c0a1d3d507da070e3a3928da38bc46f3d2aaf8a0abf109",
+  "ui/fonts/LICENSE-alegreya-sans.txt": "88e1533e966154efb4a5279bbbc919d94e85d2a0d864849ecd6e1506b74a38c2",
+  "ui/fonts/LICENSE-grenze-gotisch.txt": "9cf7c9ed6ffce550b62663cf49e61869d288ccd218d4ff472a7b721c61c9456a",
+  "ui/fonts/alegreya-sans-latin-500-normal.woff2": "55b61d22cc7afd0bca94d17a84f0e92963b8f5216dbfbde56b2f6cf530c9b2dd",
+  "ui/fonts/alegreya-sans-latin-700-normal.woff2": "5acd19a588614d23e52b741a21dd8555178ab4932c3195c6d8fb4b296f84acae",
+  "ui/fonts/grenze-gotisch-latin-600-normal.woff2": "e817800b464d038e053a047f8be94e3193a4523d97ca2fa8bb305d7a8fdb4d31",
+  "ui/index.html": "00a639016180f87d18e0fb3f45483da72c85aed54f21c3c6727f9a1b04e52a5b",
+  "ui/three.min.js": "170c6789f43217c96b3170f4b42fafe135de7f7cd48497a4218f9757ee1d49fa",
+  "updater.js": "1cae74172c7e87e64b734491fb4868fb7864b394d9e506cd8f28a46fad266ac9"
+ }
+}

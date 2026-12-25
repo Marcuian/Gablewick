@@ -1,8 +1,10 @@
 // Gablewick desktop shell: shows the builder and writes schematics straight into Minecraft folders.
-const {app,BrowserWindow,ipcMain,dialog,shell}=require('electron'), fs=require('fs'), path=require('path');
+const {app,BrowserWindow,ipcMain,dialog,shell,net}=require('electron'), fs=require('fs'), path=require('path');
 // towns made before the app was renamed live in the old folder; keep using it if it is there
 {const old=path.join(app.getPath('appData'),'Hamlet');if(fs.existsSync(old))app.setPath('userData',old)}
-if(!app.requestSingleInstanceLock())app.quit();
+const first=app.requestSingleInstanceLock();if(!first)app.quit();
+const updates=require('./updater')({dir:__dirname,fetch:(u,o)=>net.fetch(u,o),shell:parseInt(process.versions.electron)});
+if(first)try{if(updates.starting()){app.relaunch();app.exit()}}catch{}
 let win; const cfgFile=()=>path.join(app.getPath('userData'),'hamlet-settings.json');
 const cfg=()=>{try{return JSON.parse(fs.readFileSync(cfgFile(),'utf8'))}catch{return{}}}, save=c=>fs.writeFileSync(cfgFile(),JSON.stringify(c));
 const dirs=p=>{try{return fs.readdirSync(p,{withFileTypes:true}).filter(d=>d.isDirectory()).map(d=>path.join(p,d.name))}catch{return[]}};
@@ -40,6 +42,14 @@ ipcMain.handle('saveAs',async(e,name,data)=>{
   const r=await dialog.showSaveDialog(win,{title:'Save',defaultPath:path.join(cfg().towns||app.getPath('documents'),path.basename(String(name))),filters:[KINDS[path.extname(String(name)).slice(1)]||KINDS.json]});
   if(r.canceled)return null; fs.writeFileSync(r.filePath,typeof data==='string'?data:Buffer.from(data));const c=cfg();c.towns=path.dirname(r.filePath);save(c);return r.filePath;
 });
+
+ipcMain.handle('updateCheck',()=>updates.check());
+ipcMain.handle('updateApply',async()=>{
+  try{await updates.apply((n,all)=>win?.setProgressBar(n/all));win.webContents.session.flushStorageData();setTimeout(()=>{app.relaunch();app.quit()},900);return{}}
+  catch(e){win?.setProgressBar(-1);return{error:e.message}}
+});
+ipcMain.handle('updateReady',()=>updates.started());
+ipcMain.handle('updateAuto',(e,on)=>{const c=cfg();if(typeof on==='boolean'){c.noUpdateCheck=!on;save(c)}return!c.noUpdateCheck});
 
 app.whenReady().then(()=>{
   win=new BrowserWindow({width:1360,height:860,minWidth:720,minHeight:560,backgroundColor:'#bfdfe2',title:'Gablewick',icon:path.join(__dirname,'icon.png'),autoHideMenuBar:true,webPreferences:{preload:path.join(__dirname,'preload.js'),contextIsolation:true,sandbox:true}});

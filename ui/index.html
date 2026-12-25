@@ -103,7 +103,7 @@ aside.open{z-index:3;max-height:calc(100vh - 16px);overflow-y:auto}
   <div class="card" id="cutbox"><label for="cut"><span>Cutaway</span><span id="cutv">Off</span></label><input type="range" id="cut" min="3" max="50" value="50"><label for="hour"><span>Time of day</span><span id="hourv">12:00</span></label><input type="range" id="hour" min="0" max="24" step="0.5" value="12"></div>
   <button id="more" aria-expanded="false" aria-controls="extras">More</button>
   <div class="tools" id="extras">
-    <button id="walk" class="wide">Walk around</button><button id="finds" class="wide">Discoveries</button><button id="survival" class="wide">Survival</button><button id="photo" class="wide">Photo</button><button id="night" aria-pressed="false">Night</button><button id="motion" aria-pressed="true">Motion</button>
+    <button id="walk" class="wide">Walk around</button><button id="finds" class="wide">Discoveries</button><button id="survival" class="wide">Survival</button><button id="photo" class="wide">Photo</button><button id="updates" hidden>Updates</button><button id="night" aria-pressed="false">Night</button><button id="motion" aria-pressed="true">Motion</button>
     <button id="save">Save</button><button id="open">Open</button><button id="sound" aria-pressed="true">Sound</button><button id="clear">New map</button>
     
     <input type="file" id="file" accept=".json" hidden>
@@ -141,6 +141,7 @@ select{width:100%;min-height:44px;font:inherit;color:inherit;background:var(--oa
 #planbar{width:100%;height:8px;margin:12px 0 2px;border:0;border-radius:4px;overflow:hidden;background:var(--oak2)}#planbar::-webkit-progress-bar{background:var(--oak2)}#planbar::-webkit-progress-value{background:#8fbf5a}#planbar::-moz-progress-bar{background:#8fbf5a}#planprog{margin-bottom:6px}#plantabs{flex-wrap:nowrap}#plantabs button{padding:0 8px;flex:auto;white-space:nowrap;font-size:15px}
 #planside>#planitems{list-style:none;margin:4px 0 8px;padding:0;flex:1 1 180px;min-height:180px;overflow-y:auto}#planitems button{width:100%;display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;text-align:left;padding:4px 8px;min-height:44px}#planitems button[aria-pressed=true]{background:#fbeedb;color:#2c1b12}#planitems canvas{width:28px;height:28px;image-rendering:pixelated}#planitems small{display:block;color:var(--dim);font-size:13px}#planitems button[aria-pressed=true] small{color:#6b4a33}#planitems .none{color:var(--dim);padding:8px}
 @media(max-width:760px){#plandlg{width:100vw;height:100dvh;border-radius:0}#plandlg[open]{grid-template-columns:1fr;grid-template-rows:46% 54%}#planside{padding:12px}#planside h2{font-size:26px}#planside>#planitems{flex:none;overflow:visible}}
+#updates.ready{background:var(--tile);font-weight:700}#upnotes{margin:0 0 10px;padding-left:20px}#upnotes:empty{display:none}
 details{margin-top:10px}summary{cursor:pointer;min-height:32px}
 details p{margin:4px 0 10px;font-size:15px}code{background:var(--oak2);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
 .row{display:flex;gap:8px;margin-top:8px}.row button:last-child:not(.primary){background:var(--oak2);padding:0 16px}
@@ -180,6 +181,12 @@ details p{margin:4px 0 10px;font-size:15px}code{background:var(--oak2);padding:1
   <p id="v-pop"></p><p class="help" id="v-jobs"></p><p class="help" id="v-tip"></p>
   <h3>Building it</h3>
   <div class="row"><button class="primary" id="v-plan">Open the build plan</button><button id="v-close">Close</button></div>
+</dialog>
+<dialog id="updlg" aria-labelledby="uptitle">
+  <h2 id="uptitle">Updates</h2>
+  <p id="uptext" role="status"></p><ul id="upnotes"></ul>
+  <label class="f"><input type="checkbox" id="upauto" checked><b>Look for updates when Gablewick starts</b></label>
+  <div class="row"><button class="primary" id="upnow" hidden>Update now</button><button class="primary alt" id="upcheck">Check now</button><button id="uplater">Close</button></div>
 </dialog>
 <dialog id="plandlg" aria-labelledby="planno">
   <div id="planmap"><canvas id="plancv" aria-label="The layer seen from above, north is up"></canvas><p id="planat" role="status"></p>

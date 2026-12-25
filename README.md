@@ -62,6 +62,8 @@ npm start
 
 `npm run package` makes a portable Windows app in `dist/`.
 
+The packaged app updates itself. When it starts it looks for a newer version here, and installs it with one click after checking every file. You can turn that off under Updates.
+
 ## Controls
 
 | | |
@@ -96,9 +98,12 @@ Pick the Minecraft version you play before exporting. WorldEdit refuses files ma
 | `src/app` | Drawing, tools, interface and walking |
 | `ui` | The finished page. `core.js` and `app.js` are built from `src`, so edit those instead. |
 | `main.js`, `preload.js` | The desktop window and access to Minecraft folders |
+| `updater.js`, `update.json` | How the app updates itself, and the list of files it checks. `update.json` is made by the build. |
 | `test` | Checks for the generator and the three formats |
 
 `npm run build` joins the source files, and `npm test` builds and checks them.
+
+To release a version: raise it in `package.json`, describe it at the top of `CHANGES.md`, run `npm test`, then push the commit and a tag such as `v2.4.0`. Installed apps offer it once the tag is there.
 
 ## Credits
 

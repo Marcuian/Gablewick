@@ -88,3 +88,17 @@ test('one building can be exported by itself',()=>{
   const g=T.generate(town([[5,5,2,1],[15,15,1,1]]),opt),all=T.crop(g,true),q=g.byKey.get('s1:5,0,5'),up=g.byKey.get('s1:5,1,5'),one=T.crop(g,true,new Set([q.o,up.o]));
   assert.ok(one.count>200&&one.count<all.count&&one.w<all.w);
 });
+test('the app updates itself, and puts the old version back when something goes wrong',async()=>{
+  const os=require('os'),U=require('../updater.js'),root=path.join(__dirname,'..'),list=JSON.parse(fs.readFileSync(path.join(root,'update.json'),'utf8')),sha=U.hash;
+  assert.equal(list.version,JSON.parse(fs.readFileSync(path.join(root,'package.json'),'utf8')).version);assert.ok(list.notes.length,'CHANGES.md says nothing about this version');U.readList(JSON.stringify(list));
+  assert.ok(U.newer('2.10.0','2.9.9')&&!U.newer('2.4.0','2.4.0')&&!U.newer('2.3.9','2.4.0'));for(const f of['../x.js','ui/../main.js','ui/a/b.js','package.json','C:/x.js','ui\\\\x.js'])assert.ok(!U.goodPath(f),f);
+  const make=()=>{const d=fs.mkdtempSync(path.join(os.tmpdir(),'gw-'));fs.mkdirSync(path.join(d,'ui'));for(const[f,t]of[['main.js','old main'],['updater.js','same'],['ui/index.html','old page'],['package.json','{ "name": "x", "version": "1.0.0" }']])fs.writeFileSync(path.join(d,f),t);return d},read=(d,f)=>fs.readFileSync(path.join(d,f),'utf8');
+  const next={'main.js':'new main','updater.js':'same','ui/index.html':'new page','ui/extra.js':'added'},json=JSON.stringify({version:'1.1.0',shell:45,notes:['Better'],files:Object.fromEntries(Object.entries(next).map(([f,t])=>[f,sha(Buffer.from(t))]))});
+  const web=(over={})=>{const all={'main/update.json':json,'v1.1.0/update.json':json,...Object.fromEntries(Object.entries(next).map(([f,t])=>['v1.1.0/'+f,t])),...over},asked=[];return{asked,fetch:async u=>{u=u.replace('test:/','');asked.push(u);return all[u]==null?new Response('',{status:404}):new Response(all[u])}}},on=(d,w,shell=45)=>U({dir:d,fetch:w.fetch,shell,source:'test:/'});
+  let d=make(),w=web(),u=on(d,w);assert.equal((await u.check()).next,'1.1.0');await u.apply();assert.deepEqual([read(d,'main.js'),read(d,'ui/index.html'),read(d,'ui/extra.js'),u.version()],['new main','new page','added','1.1.0']);assert.ok(!w.asked.includes('v1.1.0/updater.js'),'fetched a file that had not changed');
+  u.starting();u.started();assert.deepEqual(fs.readdirSync(d).filter(f=>f.startsWith('.')),[]);assert.equal((await u.check()).next,undefined);
+  d=make();u=on(d,web());await u.check();await u.apply();assert.deepEqual([u.starting(),u.starting(),u.starting()],[false,false,true]);assert.deepEqual([read(d,'main.js'),u.version(),fs.existsSync(path.join(d,'ui/extra.js'))],['old main','1.0.0',false]);
+  d=make();u=on(d,web({'v1.1.0/ui/index.html':'new pa'}));await u.check();await assert.rejects(u.apply(),/whole/);assert.deepEqual([read(d,'main.js'),u.version()],['old main','1.0.0']);
+  assert.equal((await on(make(),web({'v1.1.0/update.json':null})).check()).next,undefined);assert.equal((await on(make(),web(),44).check()).fresh,true);
+  d=make();fs.mkdirSync(path.join(d,'.git'));assert.equal((await on(d,web()).check()).source,true);
+});
