@@ -1,5 +1,5 @@
   // ---- more surprises
-  function farApart(q,r){return rooms.every(e=>e===q||e.l===q.l&&e.x===q.x&&e.z===q.z||Math.max(e.X-(q.X+q.S),q.X-(e.X+e.S),e.Z-(q.Z+q.S),q.Z-(e.Z+e.S))>=r)}
+  function farApart(q,r){for(const e of byKey.values())if(!(e===q||e.l===q.l&&e.x===q.x&&e.z===q.z||Math.max(e.X-(q.X+q.S),q.X-(e.X+e.S),e.Z-(q.Z+q.S),q.Z-(e.Z+e.S))>=r))return false;return true}
   function room(q,dx,dy,dz){return byKey.get(q.l+':'+(q.x+dx)+','+(q.y+dy)+','+(q.z+dz))}
   function sails(q,d){ // a mill on a hilltop
     const {M,Y,H,S,m,o}=q,[hx,hz]=at(q,d,M,2),cy=Y+H-2,R=Math.min(S+1,cy-ht(hx,hz)-3);if(R<3)return false;
@@ -76,7 +76,7 @@
   }
   function glowReal(){ // coloured glass gives no light in the game, so invisible light blocks stand next to the neon
     const id=B('light',{level:'15'}),cells=[];
-    for(const i of touched){const n=REG[vox[i]].name;const tubeL=/^(purple|cyan|lime|orange|magenta|yellow|red|light_blue)_concrete$/.test(n);if(!tubeL&&!n.endsWith('_stained_glass')&&!n.endsWith('_stained_glass_pane')||n[0]==='b'&&n[1]==='l'&&n[2]==='a')continue;const e=ents[own[i]],th=e?.m?e.m.t:e?.item?.th;if(th===5||!tubeL&&th===6&&!n.startsWith('white'))cells.push(i)}
+    const maybe=[];for(const i of touched){const v=vox[i];if(!(maybe[v]??(maybe[v]=/_concrete$|_stained_glass(_pane)?$/.test(REG[v].name)?1:0)))continue;const n=REG[v].name;const tubeL=/^(purple|cyan|lime|orange|magenta|yellow|red|light_blue)_concrete$/.test(n);if(!tubeL&&!n.endsWith('_stained_glass')&&!n.endsWith('_stained_glass_pane')||n[0]==='b'&&n[1]==='l'&&n[2]==='a')continue;const e=ents[own[i]],th=e?.m?e.m.t:e?.item?.th;if(th===5||!tubeL&&th===6&&!n.startsWith('white'))cells.push(i)}
     const grid2=new Map(),gk=(x,y,z)=>(x>>2)+','+(y>>2)+','+(z>>2);
     for(const i of cells){const x=i%DX-P,z=Math.floor(i/DX)%DZ-P,y=Math.floor(i/(DX*DZ))-YB;let ok=false;
       for(let a=-1;a<2&&!ok;a++)for(let b=-1;b<2&&!ok;b++)for(let c=-1;c<2&&!ok;c++)for(const l of grid2.get(gk(x+a*4,y+b*4,z+c*4))||[])if(Math.abs(l[0]-x)+Math.abs(l[1]-y)+Math.abs(l[2]-z)<4){ok=true;break}

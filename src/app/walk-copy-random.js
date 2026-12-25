@@ -19,7 +19,7 @@ $('finds').onclick=()=>{drawBook();$('bookdlg').showModal()};$('bookclose').oncl
 function houseOf(q){const seen=new Set([q.key]),l=[q];for(let i=0;i<l.length;i++)for(const[a,b,c]of[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]){const k=l[i].l+':'+(l[i].x+a)+','+(l[i].y+b)+','+(l[i].z+c),r=G.byKey.get(k);if(r&&!seen.has(k)){seen.add(k);l.push(r)}}return l}
 function oneBuilding(q){ // the rooms, and the stairs, bridges, decks and canopies that touch them
   const l=houseOf(q),keep=new Set(l.map(r=>r.o)),near=new Set();
-  G.ents.forEach((e,o)=>{if(!e?.item||e.item.t==='deco')return;for(const i of lists.get(e.key)||[]){const x=i%DX-P,z=Math.floor(i/DX)%DZ-P,y=Math.floor(i/(DX*DZ))-YB;if(l.some(r=>x>=r.X-1&&x<=r.X+r.S&&z>=r.Z-1&&z<=r.Z+r.S&&y>=r.Y-1&&y<=r.Y+r.H+1)){near.add(o);break}}});
+  G.ents.forEach((e,o)=>{if(!e?.item||e.item.t==='deco')return;const eb=itemBox(e.item,town);if(!l.some(r=>hits(eb,[r.X,r.Z,r.X+r.S,r.Z+r.S],2)))return;for(const i of blocksOf(e.key)){const x=i%DX-P,z=Math.floor(i/DX)%DZ-P,y=Math.floor(i/(DX*DZ))-YB;if(l.some(r=>x>=r.X-1&&x<=r.X+r.S&&z>=r.Z-1&&z<=r.Z+r.S&&y>=r.Y-1&&y<=r.Y+r.H+1)){near.add(o);break}}});
   for(const o of near)keep.add(o);return keep;
 }
 function pickUp(q){const l=houseOf(q),m=['x','y','z'].map(k=>Math.min(...l.map(r=>r[k])));clip={s:SIZES.findIndex(z=>z.S===q.S),cells:l.map(r=>[r.x-m[0],r.y-m[1],r.z-m[2],r.c])};measure();plop(true);strip();ui();notice(`Picked up ${l.length===1?'one room':l.length+' rooms'}. Click the ground to place a copy, R turns it.`)}
@@ -32,7 +32,7 @@ function copyTarget(h){
 }
 function stamp(h){
   const t=copyTarget(h);if(!t.ok){notice('No room there.');return}
-  mark();const g=gridFor(clip.s,t.X,t.Y,t.Z);if(g.lat)town.lats[g.l]=g.lat;const ks=clip.cells.map(([x,y,z,c])=>{const k=g.l+':'+(g.x+x)+','+(g.y+y)+','+(g.z+z);town.cells.set(k,c);return k});rebuild();ks.forEach(pop);plop(true);
+  mark();const g=gridFor(clip.s,t.X,t.Y,t.Z);if(g.lat)town.lats[g.l]=g.lat;const ks=clip.cells.map(([x,y,z,c])=>{const k=g.l+':'+(g.x+x)+','+(g.y+y)+','+(g.z+z);town.cells.set(k,c);return k});rebuild();pop(...ks);plop(true);
 }
 function copyAct(h){if(clip)stamp(h);else if(h.ent?.cell)pickUp(h.ent);else notice('Click a building first.')}
 function copyBox(h){
@@ -41,7 +41,6 @@ function copyBox(h){
 }
 
 /* ---------- Landmarks ---------- */
-const REACH={barn:[5,7,9],chapel:[8,10,14],greenhouse:[4,6,9],teahouse:[5,6,8],pyramid:[7,10,15],ferris:[7,10,14],lighthouse:[2,3,4],reactor:[4,5,7],stave:[4,5,6],factory:[7,9,12],airdock:[3,3,3],clockhall:[5,5,6]};
 function planCells(k){let l=PLANS[k][1].map(c=>[...c]);for(let n=0;n<turn;n++){const d=Math.max(...l.map(c=>c[1]));l=l.map(([x,z,f])=>[d-z,x,f])}return l}
 function markTarget(h){
   if(!h)return null;const k=variant.landmark;
@@ -55,7 +54,7 @@ function markTarget(h){
 function markAct(h){
   const t=markTarget(h);if(!t)return;if(!t.ok){notice('Not enough room there.');return}
   if(t.item){place(t);return}
-  mark();const {S,H}=SIZES[size],g=gridFor(size,t.X,t.Y,t.Z),ks=[];if(g.lat)town.lats[g.l]=g.lat;for(const[x,z,n]of t.l)for(let y=0;y<n;y++){const k=`${g.l}:${g.x+x},${g.y+y},${g.z+z}`;town.cells.set(k,paint);ks.push(k)}rebuild();ks.forEach(pop);plop(true);
+  mark();const {S,H}=SIZES[size],g=gridFor(size,t.X,t.Y,t.Z),ks=[];if(g.lat)town.lats[g.l]=g.lat;for(const[x,z,n]of t.l)for(let y=0;y<n;y++){const k=`${g.l}:${g.x+x},${g.y+y},${g.z+z}`;town.cells.set(k,paint);ks.push(k)}rebuild();pop(...ks);plop(true);
 }
 
 /* ---------- 13. Pictures and the block list ---------- */
@@ -70,7 +69,7 @@ $('savelist').onclick=()=>{const c=crop(G,$('o-ground').checked,only);if(!c)retu
 
 /* ---------- 14. A random town ---------- */
 function randomTown(){
-  const mine=STYLES.map((q,i)=>q&&q.t===theme?i:0).filter(Boolean),R0=Math.random,pickOf=a=>a[Math.floor(R0()*a.length)],LOT=28,O=12,N=6;
+  const mine=STYLES.map((q,i)=>q&&q.t===theme?i:0).filter(Boolean),R0=Math.random,pickOf=a=>a[Math.floor(R0()*a.length)],LOT=28,O=HALF-84,N=6;
   const put=(s,X,Z,cells,c)=>{ // cells: x, z, floors
     const {S,H}=SIZES[s],w=Math.max(...cells.map(q=>q[0]))+1,d=Math.max(...cells.map(q=>q[1]))+1;let Y=0;for(let a=0;a<w*S;a++)for(let b=0;b<d*S;b++)Y=Math.max(Y,G.ht(X+a,Z+b));
     const t=gridFor(s,X,Y,Z);if(!cells.every(([x,z,n])=>{for(let y=0;y<n;y++)if(!roomFree(X+x*S,Y+y*H,Z+z*S,s))return false;return true}))return;
@@ -113,7 +112,7 @@ const kindIn=(x,y,z)=>REG[G.get(Math.floor(x),Math.floor(y),Math.floor(z))].kind
 function bump(x,y,z){ // does a body standing here touch anything solid?
   const r=.3,h=1.75;if(x<r||z<r||x>WS-r||z>WS-r)return true;
   for(let a=Math.floor(x-r);a<=Math.floor(x+r);a++)for(let c=Math.floor(z-r);c<=Math.floor(z+r);c++)for(let b=Math.floor(y);b<=Math.floor(y+h);b++){
-    if(b<0&&(b<-YB||G.own[G.ix(a,b,c)]===-1))return true; // the meadow itself
+    if(b<0&&(b<-YB||G.own[G.ix(a,b,c)]===NONE))return true; // the meadow itself
     const id=G.get(a,b,c);if(!id||PASS.has(REG[id].kind))continue;
     for(const q of boxes(id))if(x+r>a+q[0]/16&&x-r<a+q[3]/16&&y+h>b+q[1]/16&&y<b+q[4]/16-1e-4&&z+r>c+q[2]/16&&z-r<c+q[5]/16)return true;
   }
@@ -121,7 +120,10 @@ function bump(x,y,z){ // does a body standing here touch anything solid?
 }
 function startWalk(){
   const tx=view.x+HALF,tz=view.z+HALF;let best=null;
-  for(const i of G.touched){const b=REG[G.vox[i]];if(b.kind!=='door'||b.p.half!=='lower')continue;const x=i%DX-P,z=Math.floor(i/DX)%DZ-P,y=Math.floor(i/(DX*DZ))-YB,f=DIRN.indexOf(b.p.facing),px=x+.5-DV[f][0]*4,pz=z+.5-DV[f][1]*4,g=G.standAt(Math.floor(px),Math.floor(pz));
+  for(let r=0;!best&&r<70;r+=2)for(let a=0;a<6.28&&!best;a+=.35){ // in a city, begin in the middle of a street, looking along it
+    const x=Math.floor(tx+Math.cos(a)*r),z=Math.floor(tz+Math.sin(a)*r);if(!onMap(x,z)||!isRoad(town.paths.get(x+','+z)))continue;const y=G.ht(x,z);if(bump(x+.5,y,z+.5)||G.get(x,y+4,z))continue;
+    const run=DV.map(([p,q])=>{let n=1;while(n<60&&isRoad(town.paths.get((x+p*n)+','+(z+q*n)))&&!G.get(x+p*n,y+1,z+q*n))n++;return n}),d=run.indexOf(Math.max(...run));if(run[d]>12)best={x:x+.5,y,z:z+.5,yaw:Math.atan2(-DV[d][0],-DV[d][1])}}
+  if(!best)for(const s of G.tc)for(const i of s){const b=REG[G.vox[i]];if(b.kind!=='door'||b.p.half!=='lower')continue;const x=i%DX-P,z=Math.floor(i/DX)%DZ-P,y=Math.floor(i/(DX*DZ))-YB,f=DIRN.indexOf(b.p.facing),px=x+.5-DV[f][0]*4,pz=z+.5-DV[f][1]*4,g=G.standAt(Math.floor(px),Math.floor(pz));
     if(Math.abs(g-y)>2||G.wet(Math.floor(px),Math.floor(pz))||bump(px,g,pz))continue;const d=Math.hypot(px-tx,pz-tz);if(!best||d<best.d)best={d,x:px,y:g,z:pz,yaw:Math.atan2(-DV[f][0],-DV[f][1])}}
   for(let r=0;!best&&r<90;r++)for(let a=0;a<6.28;a+=.4){const x=Math.floor(tx+Math.cos(a)*r)+.5,z=Math.floor(tz+Math.sin(a)*r)+.5;if(!onMap(x|0,z|0)||G.wet(x|0,z|0))continue;const y=G.standAt(x|0,z|0);if(!bump(x,y,z)){best={x,y,z,yaw:view.t};break}}
   if(!best){notice('There is nowhere to stand.');return}
@@ -130,7 +132,7 @@ function startWalk(){
 }
 function stopWalk(){
   if(!walker)return;view.x=walker.x-HALF;view.z=walker.z-HALF;view.y=Math.max(4,walker.y+3);view.d=Math.min(view.d,120);walker=null;held.clear();document.exitPointerLock?.();
-  document.body.classList.remove('walking');$('walkpad').hidden=true;cam.near=1;cam.far=2500;grid.visible=tool==='build';fit();aim();if(deep){deep=false;rebuild(true)}cv.focus();
+  document.body.classList.remove('walking');$('walkpad').hidden=true;cam.near=1;cam.far=3600;grid.visible=tool==='build';fit();aim();if(deep){deep=false;rebuild(true)}cv.focus();
 }
 function walkStep(dt){
   const w=walker,f=(held.has('w')?1:0)-(held.has('s')?1:0),s=(held.has('d')?1:0)-(held.has('a')?1:0),n=Math.hypot(f,s)||1;

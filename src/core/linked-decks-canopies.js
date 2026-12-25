@@ -36,7 +36,7 @@
   }
   // ---- canopies and each other
   function canopyLayout(){
-    const all=town.items.filter(i=>i.t==='canopy'), free=all.filter(i=>!i.k), H=[3,4,5], par=new Map(free.map(i=>[i,i])), root=i=>{while(par.get(i)!==i)i=par.get(i);return i}, top=new Map(free.map(i=>[i,i.y+H[i.s]]));
+    const all=items.filter(i=>i.t==='canopy'), free=all.filter(i=>!i.k), H=[3,4,5], par=new Map(free.map(i=>[i,i])), root=i=>{while(par.get(i)!==i)i=par.get(i);return i}, top=new Map(free.map(i=>[i,i.y+H[i.s]]));
     const gap=(a,b)=>[Math.max(a.x0-b.x1,b.x0-a.x1),Math.max(a.z0-b.z1,b.z0-a.z1)];
     for(const a of free)for(const b of free)if(a.id<b.id&&Math.abs(top.get(a)-top.get(b))<=2){const[g,h]=gap(a,b);if(g<=1&&h<=1&&g+h<2)par.set(root(b),root(a))}
     const groups=new Map();for(const i of free){const r=root(i);if(!groups.has(r))groups.set(r,[]);groups.get(r).push(i)}

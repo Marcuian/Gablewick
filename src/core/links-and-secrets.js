@@ -29,8 +29,12 @@
       if(!clear||done.has(key))continue; if(!four&&C(r.l,A.x,1,D.z))continue; done.add(key);links.push(['cross',r,A,D,four]);
     }
     // two lone towers further apart: a cable between them
-    const tops=rooms.filter(q=>q.up===0&&q.y>=2&&alone(q)&&room(q,0,-1,0)), at2=new Map(tops.map(q=>[q.l+':'+q.x+','+q.z,q])), used=new Set();
+    const tops=[...byKey.values()].filter(q=>q.up===0&&q.y>=2&&alone(q)&&room(q,0,-1,0)).sort((a,b)=>a.X-b.X||a.Z-b.Z||a.Y-b.Y), at2=new Map(tops.map(q=>[q.l+':'+q.x+','+q.z,q])), used=new Set();
     for(const q of tops)for(const d of[1,2]){const[a,b]=DV[d];if(used.has(q))continue;for(let n=5;n<=12;n++){const e=at2.get(q.l+':'+(q.x+a*n)+','+(q.z+b*n));if(e){if(!used.has(e)){links.push(['cable',q,e,d,n]);used.add(q).add(e)}break}}}
+  }
+  function planBoxes(){ // every link by name, with the ground it covers
+    const l=[];for(const[k,...a]of[...gates.map(g=>['gate',...g]),...links]){const b=noBox(),n=[k];for(const q of a)if(q&&q.cell){grow(b,q.X,q.Z,q.X+q.S,q.Z+q.S);n.push(q.key)}else n.push(q);if(k==='arcade'){const q=a[0],s=q.S*a[3];grow(b,q.X,q.Z,q.X+(a[2]===1?q.S:s),q.Z+(a[2]===1?s:q.S))}l.push([n.join('|'),b])}
+    const o=part&&[rx0,rz0,rx1,rz1];return part?l.filter(e=>hits(e[1],o)):l;
   }
   function townGate(q,e,d,n){
     const {S,M,Y,m,o}=q,{mat,full,rail,lamp}=look(m),L=S*(n-1),neonish=m.look==='cyber';

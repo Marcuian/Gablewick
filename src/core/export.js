@@ -21,7 +21,7 @@ const Sh=x=>[2,x<<16>>16],In=x=>[3,x],Lo=x=>[4,x],BA=x=>[7,x],Str=x=>[8,x],Li=x=
 async function gz(name,root){const w=new W();w.u1(10);w.str(name);w.val(Co(root));return new Uint8Array(await new Response(new Blob([w.b.subarray(0,w.n)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer())}
 function crop(g,ground,only){ // only: the numbers of the things to keep, when one building is wanted
   let a=[1e9,1e9,1e9],b=[-1,-1,-1],count=0;const {vox}=g;
-  for(const i of g.touched){if(!vox[i])continue;const x=i%DX,z=Math.floor(i/DX)%DZ,y=Math.floor(i/(DX*DZ));if(only?!only.has(g.own[i]):!ground&&g.ents[g.own[i]].ground)continue;count++;a=[Math.min(a[0],x),Math.min(a[1],y),Math.min(a[2],z)];b=[Math.max(b[0],x),Math.max(b[1],y),Math.max(b[2],z)]}
+  for(const t of g.tc)for(const i of t){if(!vox[i])continue;const x=i%DX,z=Math.floor(i/DX)%DZ,y=Math.floor(i/(DX*DZ));if(only?!only.has(g.own[i]):!ground&&g.ents[g.own[i]].ground)continue;count++;a=[Math.min(a[0],x),Math.min(a[1],y),Math.min(a[2],z)];b=[Math.max(b[0],x),Math.max(b[1],y),Math.max(b[2],z)]}
   if(!count)return null;
   const w=b[0]-a[0]+1,h=b[1]-a[1]+1,l=b[2]-a[2]+1,data=new Uint16Array(w*h*l);let n=0;
   for(let y=0;y<h;y++)for(let z=0;z<l;z++)for(let x=0;x<w;x++){const i=x+a[0]+DX*(z+a[2]+DZ*(y+a[1]));data[n++]=only&&!only.has(g.own[i])?0:vox[i]}
@@ -31,9 +31,9 @@ let DATAV=5141; // data version of the chosen Minecraft version
 const LITEV=()=>DATAV>=3837?7:DATAV>=2860?6:5;
 function paletteOf(data){const map=new Map([[0,0]]),pal=[0],ids=new Uint16Array(data.length);data.forEach((v,i)=>{let k=map.get(v);if(k===undefined){k=pal.length;map.set(v,k);pal.push(v)}ids[i]=k});return{pal,ids}}
 function toSchem(c,name){
-  const {pal,ids}=paletteOf(c.data),out=[];for(let v of ids){while(v>127){out.push(v&127|128);v>>=7}out.push(v)}
+  const {pal,ids}=paletteOf(c.data),buf=new Uint8Array(ids.length*2+8);let m=0;for(let v of ids){while(v>127){buf[m++]=v&127|128;v>>=7}buf[m++]=v}const out=buf.subarray(0,m);
   const p={};pal.forEach((id,i)=>p[REG[id].key]=In(i));
-  return gz('Schematic',{Version:In(2),DataVersion:In(DATAV),Metadata:Co({Name:Str(name),WEOffsetX:In(2),WEOffsetY:In(c.dy),WEOffsetZ:In(2)}),Width:Sh(c.w),Height:Sh(c.h),Length:Sh(c.l),Offset:IA([0,0,0]),PaletteMax:In(pal.length),Palette:Co(p),BlockData:BA(Uint8Array.from(out)),BlockEntities:Li([]),Entities:Li([])});
+  return gz('Schematic',{Version:In(2),DataVersion:In(DATAV),Metadata:Co({Name:Str(name),WEOffsetX:In(2),WEOffsetY:In(c.dy),WEOffsetZ:In(2)}),Width:Sh(c.w),Height:Sh(c.h),Length:Sh(c.l),Offset:IA([0,0,0]),PaletteMax:In(pal.length),Palette:Co(p),BlockData:BA(out),BlockEntities:Li([]),Entities:Li([])});
 }
 function toLitematic(c,name){
   const {pal,ids}=paletteOf(c.data),bits=Math.max(2,Math.ceil(Math.log2(pal.length))),longs=Math.ceil(ids.length*bits/64),le=new Uint8Array(longs*8);

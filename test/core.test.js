@@ -3,7 +3,7 @@ const test=require('node:test'),assert=require('node:assert'),fs=require('fs'),p
 const src=fs.readFileSync(path.join(__dirname,'..','ui','core.js'),'utf8');
 const sandbox={console,TextEncoder,Blob,Response,CompressionStream,Uint8Array,DataView};
 vm.createContext(sandbox);
-vm.runInContext(src+'\n;globalThis.T={generate,newTown,STYLES,VERSIONS,REG,THEMES,crop,toSchem,toLitematic,toSchematic,legacy,inVersion}',sandbox);
+vm.runInContext(src+'\n;globalThis.T={generate,newTown,STYLES,VERSIONS,REG,THEMES,crop,toSchem,toLitematic,toSchematic,legacy,inVersion,city,update,shiftTown,get BUF(){return BUF}}',sandbox);
 const T=sandbox.T, opt={inside:true,furn:true,dv:T.VERSIONS[0].dv};
 const town=cells=>{const t=T.newTown();for(const[x,z,floors,style]of cells)for(let y=0;y<floors;y++)t.cells.set(`s1:${x},${y},${z}`,style);return t};
 const styleOf=t=>T.STYLES.findIndex(s=>s&&s.t===t);
@@ -23,6 +23,19 @@ test('every landmark is drawn',()=>{
 test('older versions only get blocks they know',()=>{
   const c=styleOf(5);for(const v of T.VERSIONS){const g=T.generate(town([[5,5,5,c],[8,5,2,c]]),{...opt,dv:v.dv});
     for(const i of g.touched){const id=g.vox[i];if(!id)continue;assert.equal(T.inVersion(id,v.dv),id,T.REG[id].name+' is too new for '+v.n);const l=T.legacy(id);assert.ok(l&&l[0]>=0&&l[1]>=0&&l[1]<16,'no 1.12 id for '+T.REG[id].name)}}
+});
+const dice=n=>()=>{n=Math.imul(n^n>>>15,1|n)+0x6D2B79F5|0;let t=Math.imul(n^n>>>7,61|n);return((t^t>>>14)>>>0)/4294967296};
+const makeCity=(themes,seed,size=0)=>{const t=T.newTown();let id=1;T.city(t,{R:dice(seed),add:i=>{i.id=id++;t.items.push(i)}}).whole({size,themes,river:true});return t};
+test('a city can be planned in every theme, with streets that meet',()=>{
+  T.THEMES.forEach((name,th)=>{const t=makeCity([th],th+1),k=[...t.paths.values()].map(v=>v%100);assert.ok(t.cells.size>150,name+' has only '+t.cells.size+' rooms');for(const v of[4,11,12,14])assert.ok(k.includes(v),name+' lacks path type '+v);assert.ok(t.items.some(i=>i.t==='bridge'),name+' has no bridge')});
+});
+test('rebuilding only the area round an edit gives the same blocks as rebuilding everything',()=>{
+  const t=makeCity([0,1,4],9),R=dice(3);let G=T.update(t,opt,null);const light=new Set();T.REG.forEach((b,i)=>{if(b.name==='light')light.add(i)});
+  for(let e=0;e<6;e++){const k=[...t.cells.keys()];t.cells.delete(k[Math.floor(R()*k.length)]);const[l,a]=k[Math.floor(R()*k.length)].split(':'),[x,,z]=a.split(',');let y=0;while(t.cells.has(`${l}:${x},${y},${z}`))y++;if(y<7)t.cells.set(`${l}:${x},${y},${z}`,1);G=T.update(t,opt,G)}
+  const part=T.BUF.vox.slice();T.generate(t,opt);const all=T.BUF.vox;let bad=0;for(let i=0;i<all.length;i++)if(all[i]!==part[i]&&!light.has(all[i])&&!light.has(part[i]))bad++;assert.equal(bad,0,bad+' blocks differ');
+});
+test('towns saved on the smaller map keep their shape when they are moved',()=>{
+  const t=town([[10,10,2,1],[11,10,1,1]]);t.items.push({t:'canopy',v:0,k:'s1:10,0,10',d:2,s:1,x:70,z:77,th:0,id:1});const a=T.crop(T.generate(t,opt),true);T.shiftTown(t,144);const g=T.generate(t,opt),b=T.crop(g,true);assert.deepEqual([a.w,a.h,a.l],[b.w,b.h,b.l]);assert.equal(g.dead.length,0);assert.ok(t.items[0].k.startsWith('t1:'));
 });
 test('all three schematic formats are written',async()=>{
   const c=T.crop(T.generate(town([[10,10,2,1]]),opt),true);
