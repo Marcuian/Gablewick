@@ -16,13 +16,14 @@ function cheapIn(v,dv){
   const p={};for(const k of KEEP[b.kind]||[])if(b.p[k]!==undefined)p[k]=b.p[k];return b.kind==='stairs'?B('birch_stairs',p):b.kind==='slab'?B('birch_slab',p):b.kind==='wall'?B('cobblestone_wall'):b.kind==='cube'?B('andesite'):n;
 }
 // ---- light, worked out the way the game does it
-const SHINE={lava:15,campfire:15,lantern:15,copper_lantern:15,sea_lantern:15,glowstone:15,shroomlight:15,pearlescent_froglight:15,verdant_froglight:15,ochre_froglight:15,jack_o_lantern:15,end_rod:14,torch:14,magma_block:3};
-const shineL=[],shine=id=>shineL[id]??(shineL[id]=(b=>b.p.lit==='false'?0:SHINE[b.name]||0)(REG[id]));
+const SHINE={redstone_lamp:15,lava:15,campfire:15,lantern:15,copper_lantern:15,sea_lantern:15,glowstone:15,shroomlight:15,pearlescent_froglight:15,verdant_froglight:15,ochre_froglight:15,jack_o_lantern:15,end_rod:14,torch:14,magma_block:3};
+const shineL=[],shine=id=>shineL[id]??(shineL[id]=(b=>b.p.lit==='false'&&b.name!=='redstone_lamp'?0:SHINE[b.name]||0)(REG[id]));
 // how much a block takes from the light that passes: 0 stops it. Stairs and slabs count as shut, which errs on the dark side
 const dimL=[],dim=id=>dimL[id]??(dimL[id]=(b=>!id?1:b.kind==='water'||b.name.endsWith('_leaves')?2:/glass/.test(b.name)?1:['cube','stairs','slab','farmland','lava'].includes(b.kind)?0:1)(REG[id]));
 // can a mob stand on it? can it stand in it?
 const floorL=[],goodFloor=id=>floorL[id]??(floorL[id]=(b=>(b.kind==='cube'||b.kind==='pumpkin')&&!/_leaves$|glass|magma/.test(b.name)||b.kind==='slab'&&b.p.type==='top'||b.kind==='stairs'&&b.p.half==='top')(REG[id]));
-const roomL=[],emptyFor=id=>roomL[id]??(roomL[id]=!id||['plant','crop','button'].includes(REG[id].kind));
+const roomL=[],emptyFor=id=>roomL[id]??(roomL[id]=!id||['plant','crop','button'].includes(REG[id].kind)||REG[id].name==='snow'||REG[id].name==='leaf_litter');
+const bareL=[],bareId=id=>bareL[id]??(bareL[id]=!id||REG[id].name==='snow'||REG[id].name==='leaf_litter'); // nothing there but what a lantern may push aside
 const SIX=[1,-1,DX_(),-DX_(),LAYER,-LAYER];function DX_(){return WS+2*P}
 function spread(light,vox,q){ // q: cells that have just been lit; every step costs one, water and leaves two
   for(let n=0;n<q.length;n++){const i=q[n],l=light[i];if(l<2)continue;for(const d of SIX){const j=i+d;if(j<0||j>=VOL)continue;const c=dim(vox[j]);if(!c)continue;const v=l-c;if(v>light[j]){light[j]=v;q.push(j)}}}
@@ -53,11 +54,11 @@ function lightUp(G,town,dv){ // chooses where lanterns go until no dark spot is 
     // look round for the best-looking place from which this spot is lit
     const q=[s],seen=new Set(q),dist=new Map([[s,0]]);let best=null;
     for(let n=0;n<q.length&&n<420;n++){const i=q[n],d=dist.get(i),y=Math.floor(i/LY),k=i%LY,x=k%DX-P,z=Math.floor(k/DX)-P;
-      if(!vox[i]&&!taken.has(i)&&x>=0&&z>=0&&x<WS&&z<WS){
+      if(bareId(vox[i])&&!taken.has(i)&&x>=0&&z>=0&&x<WS&&z<WS){
         const step=!!vox[i-LY]&&REG[vox[i-LY]].kind==='slab',onFloor=vox[i-LY]?(solid(i-LY)||step)&&goodFloor(vox[i-LY]):ground(i),t=town.paths.get(x+','+z)%100;let sc=-1,kind='';
-        if(vox[i+LY]&&solid(i+LY)&&!vox[i-LY]&&!vox[i-2*LY]){sc=12-(vox[i-3*LY]?0:3);kind='h'}
+        if(vox[i+LY]&&solid(i+LY)&&!vox[i-LY]&&bareId(vox[i-2*LY])){sc=12-(vox[i-3*LY]?0:3);kind='h'}
         else if(onFloor&&!bad(i)){let w=0;for(const e of[1,-1,DX,-DX])if(solid(i+e))w++;let sky=true;for(let r=1;r<7&&sky;r++)if(vox[i+r*LY])sky=false;const road=t===11||t===13||t===14||t===19;
-          if(sky&&!vox[i+LY]&&!road&&w<2&&(!vox[i-LY]||['grass_block','dirt','gravel','coarse_dirt'].includes(REG[vox[i-LY]].name)||t>0)){sc=9+(t===12?3:0)+(t>0&&t!==12?-2:0);kind='p'}else{sc=4+w*2-(road?6:0)-(w>2?3:0)-(step?5:0);kind='s'}}
+          if(sky&&bareId(vox[i+LY])&&!road&&w<2&&(!vox[i-LY]||['grass_block','dirt','gravel','coarse_dirt'].includes(REG[vox[i-LY]].name)||t>0)){sc=9+(t===12?3:0)+(t>0&&t!==12?-2:0);kind='p'}else{sc=4+w*2-(road?6:0)-(w>2?3:0)-(step?5:0);kind='s'}}
         if(kind){sc+=Math.min(d,reach)*.35;if(!best||sc>best[0])best=[sc,i,kind]}}
       if(d<reach)for(const e of SIX){const j=i+e;if(j<LY||j>=VOL-2*LY||seen.has(j)||!dim(vox[j]))continue;seen.add(j);dist.set(j,d+dim(vox[j]));q.push(j)}}
     if(!best||best[0]<-4)continue;const[,i,kind]=best,at=kind==='p'?i+LY:i,k=i%LY,key=(k%DX-P)+','+(Math.floor(k/DX)-P),v=(Math.floor(i/LY)-YB)+kind;
@@ -67,7 +68,7 @@ function lightUp(G,town,dv){ // chooses where lanterns go until no dark spot is 
 }
 // ---- who could live here: beds and work that a villager can walk to
 const WORK={composter:'Farmer',barrel:'Fisherman',blast_furnace:'Armourer',smoker:'Butcher',cartography_table:'Cartographer',brewing_stand:'Cleric',cauldron:'Leatherworker',lectern:'Librarian',fletching_table:'Fletcher',smithing_table:'Toolsmith',loom:'Shepherd',grindstone:'Weaponsmith',stonecutter:'Mason'};
-const walkL=[],walkable=id=>walkL[id]??(walkL[id]=(b=>!id||['carpet','plant','rail','crop','ladder','button'].includes(b.kind)||b.kind==='door'&&b.name!=='iron_door')(REG[id]));
+const walkL=[],walkable=id=>walkL[id]??(walkL[id]=(b=>!id||['carpet','plant','rail','crop','ladder','button','wire','lever'].includes(b.kind)||b.kind==='door'&&b.name!=='iron_door')(REG[id]));
 function census(G,town){
   const {vox}=G,LY=LAYER,near=homeGround(G,town),seen=new Uint8Array(VOL),q=[],firm=i=>{const b=REG[vox[i]];return vox[i]&&!walkable(vox[i])&&!['water','lava','fence','wall','pane'].includes(b.kind)},
     level=(k)=>{const x=k%DX-P,z=Math.floor(k/DX)-P;return x>=0&&z>=0&&x<WS&&z<WS&&!G.wet(x,z)?G.ht(x,z)+YB:-1},stand=i=>walkable(vox[i])&&walkable(vox[i+LY])&&(firm(i-LY)||Math.floor(i/LY)===level(i%LY)&&!vox[i-LY]);

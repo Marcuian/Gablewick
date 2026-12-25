@@ -15,6 +15,8 @@ Place a single room and the walls, roofs, doors and furniture sort themselves ou
 | ![A ski village with a chair lift](docs/ski-village.png) | ![A vineyard](docs/vineyard.png) |
 | ![A village railway station](docs/railway.png) | ![A town on land from a Minecraft world](docs/own-land.png) |
 | ![Making a style](docs/own-style.png) | ![A caravan stop](docs/caravan.png) |
+| ![A village in winter](docs/winter.png) | ![A village in autumn](docs/autumn.png) |
+| ![A working drawbridge](docs/drawbridge.png) | ![Lamps that come on at night](docs/night-lamps.png) |
 | ![A theme park](docs/theme-park.png) | ![A monastery on a hill](docs/monastery.png) |
 | ![Villagers in the street](docs/villagers.png) | ![The build plan, one layer at a time](docs/build-plan.png) |
 | ![A mine](docs/mine.png) | ![Dragon mountain](docs/dragon-mountain.png) |
@@ -48,7 +50,9 @@ Place a single room and the walls, roofs, doors and furniture sort themselves ou
 - **Landmarks**: whole buildings in one click, from a cottage or castle to a pyramid, Ferris wheel, clock hall or airship dock
 - **Three room sizes** that join up into one building
 - **Tools** for terrain, water, stairs, bridges at any angle, decks, canopies, paths and decorations
-- **62 discoveries**: designs that appear only when you build in certain shapes, such as a town gate between two towers
+- **76 discoveries**: designs that appear only when you build in certain shapes, such as a town gate between two towers. Some need two themes side by side, and some are hidden rooms with a story
+- **Four seasons** for the whole town, with coloured trees, snow or blossom, exported with it
+- **Working redstone**: a drawbridge and a secret library with real levers, water lifts, and lamp posts that switch on at night
 - **Furnished rooms**, with a cutaway to look inside houses and mountains and a mode for walking around on foot
 - **Any time of day**, from sunrise to a starry night, with chimney smoke and moving water
 - **Copy** whole buildings, or start from a **random town** or a small example

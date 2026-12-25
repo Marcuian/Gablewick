@@ -2,6 +2,12 @@
 
 The app shows the top list when it offers an update.
 
+## 2.6.0
+
+- Seasons: press Summer to turn the whole town to autumn, winter or spring. Coloured trees, snow on the roofs, ice along the banks and blossom are all exported
+- Working redstone: a drawbridge and a secret library with real levers, a lift of rising bubbles, and lamp posts that switch on at night
+- 11 new secrets: seven that appear where two themes meet, and four hidden rooms with a story
+
 ## 2.5.0
 
 - Real stairs inside houses, so villagers can go upstairs too. Only the smallest rooms keep a ladder

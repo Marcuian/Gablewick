@@ -17,7 +17,7 @@ function itemBox(it,town){ // a generous outline of anything the player placed
   if(it.x0!==undefined)return[it.x0-7,it.z0-7,it.x1+7,it.z1+7];
   if(it.t==='bridge'){const[a,b]=DV[it.d],n=it.n||1;return grow([it.x-8,it.z-8,it.x+8,it.z+8],it.x+a*n-8,it.z+b*n-8,it.x+a*n+8,it.z+b*n+8)}
   if(it.k&&it.t==='canopy'){const b=roomBox(town,it.k);return b?[b[0]-6,b[1]-6,b[2]+6,b[3]+6]:[it.x||0,it.z||0,it.x||0,it.z||0]}
-  if(it.t==='stairs'){const r=it.v===4||it.v===11?8:Math.min(60,(it.Y||0)*2+14);return[it.x-r,it.z-r,it.x+r,it.z+r]}
+  if(it.t==='stairs'){const r=it.v===4||it.v===11||it.v===12?10:Math.min(60,(it.Y||0)*2+14);return[it.x-r,it.z-r,it.x+r,it.z+r]}
   const r=THEMED.has(it.k)?(REACH[it.k]?.[it.s]||16)+3:9;return[it.x-r,it.z-r,it.x+r,it.z+r];
 }
 function diffMap(old,now,cb){ // brings old up to date and reports every key that differs

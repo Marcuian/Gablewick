@@ -6,12 +6,16 @@ const DISC=[
  ['On its own',[['Cottage garden','A small house far from the rest. All but Modern and Cyberpunk'],['Old graveyard','A small castle far from the rest'],['Private pool','A small house far from the rest. Modern'],['Solar farm','A small house far from the rest. Cyberpunk'],['Tree house','One room alone, high in the air. All but Modern and Cyberpunk'],['Tower on a stem','One room alone, high in the air. Modern, Cyberpunk']]],
  ['On the water',[['Lake house','A house with water all round'],['Lighthouse','A tower of three or four floors with water all round'],['Water mill','A house beside the water, now and then. Medieval, Seaside, Nordic']]],
  ['Shapes and courtyards',[['Grand entrance','Four or more rooms in a straight row'],['Cupola','A room with rooms on all four sides'],['Glass atrium','A 3 by 3 block with a flat roof'],['Corner turrets','A 2 by 2 block, four or more floors'],['Forecourt','Rooms on three sides of an empty space'],['Courtyard','Rooms closing in one empty space'],['Great courtyard','Rooms closing in several empty spaces']]],
- ['Inside',[['Great hall','A ground-floor room with rooms on all four sides'],['Throne room','A ground-floor castle room with rooms on all four sides'],['Treasure hoard','An upper room with rooms on all four sides and one above']]]];
+ ['Inside',[['Great hall','A ground-floor room with rooms on all four sides'],['Throne room','A ground-floor castle room with rooms on all four sides'],['Treasure hoard','An upper room with rooms on all four sides and one above']]],
+ ['Where two worlds meet',[['Gate under the castle','A Dwarven ground floor against a castle wall'],['World tree','An Elven room on top of a Dwarven one, with nothing above'],['Elven bridge','Two Elven houses in line, 2 to 5 spaces apart, with water between'],['Hot spring','A Japanese and a Nordic house, one space apart'],['Spice market','A Medieval and a Desert house, one space apart'],['Time gate','A Steampunk and a Cyberpunk roof side by side at the same height'],['Observatory','A Modern room on top of a Desert one, with nothing above']]],
+ ['Hidden rooms',[['Smuggler’s cellar','A Seaside house on its own, close to the water. Medium or Large'],['Alchemist’s cellar','A Medieval house against an Elven one. Medium or Large'],['Tomb of the lost king','A castle room with rooms on all four sides and one above. Medium or Large'],['Robot workshop','A Cyberpunk house against a Modern one. Medium or Large']]],
+ ['Working machines',[['Working drawbridge','In Decorate. Pull the lever, and the road slides into the walls'],['Secret library','In Decorate. A lever by the shelves opens the way to a hidden room'],['Water lift','In Stairs. Step into the bubbles and rise to the top']]]];
+const STORY={'Smuggler’s cellar':'Every barrel says fish. None of them smells of it.','Alchemist’s cellar':'She borrowed one page from the elves. That was forty years ago.','Tomb of the lost king':'They crowned his brother the same week, and nobody asked where he was.','Robot workshop':'It has been waiting for its maker to come back. The lamp is still warm.','Secret library':'The missing book is the lever.','World tree':'The dwarves dug down to find its roots, and stayed.','Time gate':'Step through at noon and arrive last Tuesday.','Hot spring':'Two old rivals met here once. They still share the towels.','Gate under the castle':'The king taxed the mountain. The mountain sent a door.'};
 const ALLDISC=DISC.flatMap(g=>g[1].map(d=>d[0]));
 function readFound(){try{const a=JSON.parse(localStorage.getItem('gablewick-found'));if(Array.isArray(a))for(const f of a)if(ALLDISC.includes(f))found.add(f)}catch{}}
 function drawBook(){
   $('bookn').textContent=`${found.size} of ${ALLDISC.length} found`;
-  $('book').innerHTML=DISC.map(([g,l])=>`<h3>${g}</h3><ul>${l.map(([n,h])=>`<li class="${found.has(n)?'got':''}"><b>${n}</b><span>${h}</span></li>`).join('')}</ul>`).join('');
+  $('book').innerHTML=DISC.map(([g,l])=>`<h3>${g}</h3><ul>${l.map(([n,h])=>`<li class="${found.has(n)?'got':''}"><b>${n}</b><span>${h}</span>${found.has(n)&&STORY[n]?`<span><i>${STORY[n]}</i></span>`:''}</li>`).join('')}</ul>`).join('');
 }
 $('finds').onclick=()=>{drawBook();$('bookdlg').showModal()};$('bookclose').onclick=()=>$('bookdlg').close();
 
@@ -107,7 +111,7 @@ function randomTown(){
 }
 
 /* ---------- 15. Walking around ---------- */
-const PASS=new Set(['air','water','door','trapdoor','ladder','plant','button','crop','carpet','sugar_cane','lily_pad']), held=new Set();
+const PASS=new Set(['air','water','door','trapdoor','ladder','plant','button','crop','carpet','sugar_cane','lily_pad','wire','lever']), held=new Set();
 const kindIn=(x,y,z)=>REG[G.get(Math.floor(x),Math.floor(y),Math.floor(z))].kind;
 function bump(x,y,z){ // does a body standing here touch anything solid?
   const r=.3,h=1.75;if(x<r||z<r||x>WS-r||z>WS-r)return true;
@@ -127,7 +131,7 @@ function startWalk(){
     if(Math.abs(g-y)>2||G.wet(Math.floor(px),Math.floor(pz))||bump(px,g,pz))continue;const d=Math.hypot(px-tx,pz-tz);if(!best||d<best.d)best={d,x:px,y:g,z:pz,yaw:Math.atan2(-DV[f][0],-DV[f][1])}}
   for(let r=0;!best&&r<90;r++)for(let a=0;a<6.28;a+=.4){const x=Math.floor(tx+Math.cos(a)*r)+.5,z=Math.floor(tz+Math.sin(a)*r)+.5;if(!onMap(x|0,z|0)||G.wet(x|0,z|0))continue;const y=G.standAt(x|0,z|0);if(!bump(x,y,z)){best={x,y,z,yaw:view.t};break}}
   if(!best){notice('There is nowhere to stand.');return}
-  walker={...best,pitch:0,vy:0,on:true,t:0};held.clear();showBox(null);tell(null);grid.visible=false;deep=G.finds.has('Secret tunnel');if(cutY<1e9){$('cut').value=50;$('cut').oninput({target:$('cut')})}else if(deep)rebuild(true);
+  walker={...best,pitch:0,vy:0,on:true,t:0};held.clear();showBox(null);tell(null);grid.visible=false;deep=['Secret tunnel','Smuggler’s cellar','Alchemist’s cellar','Tomb of the lost king','Robot workshop'].some(n=>G.finds.has(n));if(cutY<1e9){$('cut').value=50;$('cut').oninput({target:$('cut')})}else if(deep)rebuild(true);
   document.body.classList.add('walking');$('walkpad').hidden=false;$('walkpad').focus();cam.near=.05;cam.far=1600;cam.fov=innerWidth<innerHeight?85:70;cam.updateProjectionMatrix();dirty=true;
 }
 function stopWalk(){
@@ -140,6 +144,7 @@ function walkStep(dt){
   const go=(dx,dz)=>{if(!dx&&!dz)return;if(!bump(w.x+dx,w.y,w.z+dz)){w.x+=dx;w.z+=dz;return}if((w.on||lad||wet)&&!bump(w.x,w.y+.6,w.z)&&!bump(w.x+dx,w.y+.6,w.z+dz)){w.x+=dx;w.z+=dz;let u=.6;while(u>0&&!bump(w.x,w.y+u-1/16,w.z))u-=1/16;w.y+=u}};
   go((-sn*f+cs*s)*v,0);go(0,(-cs*f-sn*s)*v);
   if(lad)w.vy=held.has(' ')||f>0&&w.pitch>-.6?3:f>0||f<0?-3:0;
+  else if([.1,.9].some(e=>REG[G.get(Math.floor(w.x),Math.floor(w.y+e),Math.floor(w.z))].name==='bubble_column'))w.vy=6;
   else if(wet)w.vy=held.has(' ')?3:Math.max(-1.6,w.vy-10*dt);
   else{if(held.has(' ')&&w.on)w.vy=8.4;w.vy=Math.max(-40,w.vy-26*dt)}
   let dy=w.vy*dt;w.on=false;while(Math.abs(dy)>1e-6){const q=Math.max(-.2,Math.min(.2,dy));if(bump(w.x,w.y+q,w.z)){if(q<0){let k=0;while(k>q&&!bump(w.x,w.y-1/64,w.z)&&k>-.3){w.y-=1/64;k-=1/64}w.on=true}w.vy=0;break}w.y+=q;dy-=q}

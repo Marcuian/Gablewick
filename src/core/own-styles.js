@@ -32,3 +32,6 @@ const ownCode=d=>'Gablewick style; name='+d.name+'; like='+d.like+Object.entries
 function readCode(t){const m={};if(!/^\s*Gablewick style\s*;/i.test(t))return null;for(const e of t.split(';').slice(1)){const i=e.indexOf('=');if(i>0)m[e.slice(0,i).trim()]=e.slice(i+1).trim()}return ownDef(+m.like,m.name,m)}
 const ownAt=d=>{const c=ownCode(d);for(let i=OWN0;i<OWN0+OWNMAX;i++)if(STYLES[i]&&ownCode(STYLES[i].mine)===c)return i;return 0};
 function addOwn(d,at=0){d=d&&ownDef(+d.like,d.name,d.parts||{});if(!d)return 0;if(!at){at=ownAt(d);if(at)return at;for(at=OWN0;STYLES[at];at++);if(at>=OWN0+OWNMAX)return 0}STYLES[at]=ownStyle(d);return at}
+// parts of machines and hidden rooms
+const PISTON=(f,out)=>B('sticky_piston',{extended:String(out),facing:f}), HEAD=f=>B('piston_head',{facing:f,short:'false',type:'sticky'});
+const CHEST=f=>B('chest',{facing:f,type:'single'}),KEG=B('barrel',{facing:'up',open:'false'}),LOW=B('lantern',{hanging:'false'});

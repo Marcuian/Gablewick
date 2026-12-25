@@ -92,7 +92,7 @@ function work(ms){ // builds waiting squares, nearest first, for so many millise
   if(n){R.shadowMap.needsUpdate=true;dirty=true}return n;
 }
 const flush=()=>{while(work(1e9));};
-const OPTS=()=>({inside:$('o-inside').checked,furn:$('o-furn').checked,cheap:!!town.cheap,dv:VERSIONS[ver].dv});
+const OPTS=()=>({inside:$('o-inside').checked,furn:$('o-furn').checked,cheap:!!town.cheap,season:town.season||'',selflit:!!town.selflit,dv:VERSIONS[ver].dv});
 function regen(fully){ // brings the blocks up to date with the plan of the town
   if(fully)G=null;G=update(town,OPTS(),G);entCache.clear();
   if(G.dirty)for(const c of G.dirty){dirtySq.add(c);freshSq.add(c)}else for(let c=0;c<CN*CN;c++){dirtySq.add(c);freshSq.add(c)}
@@ -108,10 +108,10 @@ function rebuild(all){
   if(!G.dirty)lastFinds=new Set(all||quiet?G.finds:[...G.finds].filter(f=>lastFinds.has(f)));
   const got=all||quiet?[]:[...G.got].filter(f=>!lastFinds.has(f));for(const f of G.got)lastFinds.add(f);justFound=got.length>0;
   if(got.length){const fresh=got.filter(f=>ALLDISC.includes(f)&&!found.has(f));for(const f of fresh)found.add(f);if(fresh.length)try{localStorage.setItem('gablewick-found',JSON.stringify([...found]))}catch{}
-    notice('Found: '+(fresh[0]||got[0])+'!'+(fresh.length?` ${found.size} of ${ALLDISC.length} discovered.`:''));setTimeout(()=>plop(true),130)}
+    notice('Found: '+(fresh[0]||got[0])+'!'+(fresh.length?` ${found.size} of ${ALLDISC.length} discovered.`:'')+(STORY[fresh[0]||got[0]]?' '+STORY[fresh[0]||got[0]]:''));setTimeout(()=>plop(true),130)}
   // things that no longer have any blocks (their house is gone) are dropped
   if(G.dead.length){const dead=new Set(G.dead.map(i=>i.id));town.items=town.items.filter(i=>!dead.has(i.id));for(const id of dead){SEEN.items.delete(id);const o=G.ids.get('i'+id);if(o!==undefined){G.ents[o]={key:'none'};G.ids.delete('i'+id)}}}
   if(freshSq.size){closeIn([...freshSq]);smokeAt(freshSq);freshSq.clear()}
   let s=0;for(let c=0;c<CN*CN;c++)if(G.tc[c].length){const[x,z]=sqMid(c);s=Math.max(s,Math.abs(x)+CH/2,Math.abs(z)+CH/2)}s=Math.max(40,s)+12;if(Math.abs(s-span)>4){span=s;shade()}
-  hideDark();folkSoon();dirty=true;store();ui();
+  lawnLook();seasonName();hideDark();folkSoon();dirty=true;store();ui();
 }

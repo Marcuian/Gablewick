@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Gablewick</title>
-<meta name="claude:search" content="A click-to-build maker of towns, cities, villages, castles and farms for Minecraft with medieval, modern, Japanese, desert, seaside, cyberpunk, Nordic, steampunk, dwarven and elven themes, in the manner of Townscaper. It plans whole places, fills dragged-out areas and lays streets, up to 480 by 480 blocks. Rooms of three scales mix freely, and there are tools for outside stairs, bridges, paths, streams, hedges and decorations such as trees, wells and market stalls. Players can make their own block styles and build on terrain read from a schematic of their world. A survival mode swaps rare blocks for cheap ones, lights up dark spots against monsters, counts homes for villagers and gives a layer-by-layer build plan with shopping lists. Everything exports as .schem, .litematic and .schematic files for WorldEdit and Litematica.">
+<meta name="claude:search" content="A click-to-build maker of towns, cities, villages, castles and farms for Minecraft with medieval, modern, Japanese, desert, seaside, cyberpunk, Nordic, steampunk, dwarven and elven themes, in the manner of Townscaper. It plans whole places, fills dragged-out areas and lays streets, up to 480 by 480 blocks. Rooms of three scales mix freely, and there are tools for outside stairs, bridges, paths, streams, hedges and decorations such as trees, wells and market stalls. Players can make their own block styles and build on terrain read from a schematic of their world. It has four seasons, working redstone drawbridges, hidden doors and lifts, and 76 discoveries. A survival mode swaps rare blocks for cheap ones, lights up dark spots against monsters, counts homes for villagers and gives a layer-by-layer build plan with shopping lists. Everything exports as .schem, .litematic and .schematic files for WorldEdit and Litematica.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 @font-face{font-family:"Grenze Gotisch";font-weight:600;src:url(fonts/grenze-gotisch-latin-600-normal.woff2)}
@@ -103,7 +103,7 @@ aside.open{z-index:3;max-height:calc(100vh - 16px);overflow-y:auto}
   <div class="card" id="cutbox"><label for="cut"><span>Cutaway</span><span id="cutv">Off</span></label><input type="range" id="cut" min="3" max="50" value="50"><label for="hour"><span>Time of day</span><span id="hourv">12:00</span></label><input type="range" id="hour" min="0" max="24" step="0.5" value="12"></div>
   <button id="more" aria-expanded="false" aria-controls="extras">More</button>
   <div class="tools" id="extras">
-    <button id="walk" class="wide">Walk around</button><button id="finds" class="wide">Discoveries</button><button id="survival" class="wide">Survival</button><button id="photo" class="wide">Photo</button><button id="updates" hidden>Updates</button><button id="night" aria-pressed="false">Night</button><button id="motion" aria-pressed="true">Motion</button>
+    <button id="walk" class="wide">Walk around</button><button id="finds" class="wide">Discoveries</button><button id="survival">Survival</button><button id="season">Summer</button><button id="photo" class="wide">Photo</button><button id="updates" hidden>Updates</button><button id="night" aria-pressed="false">Night</button><button id="motion" aria-pressed="true">Motion</button>
     <button id="save">Save</button><button id="open">Open</button><button id="sound" aria-pressed="true">Sound</button><button id="clear">New map</button>
     
     <input type="file" id="file" accept=".json,.schem,.schematic,.litematic" hidden>
@@ -185,6 +185,7 @@ details p{margin:4px 0 10px;font-size:15px}code{background:var(--oak2);padding:1
   <p id="v-dark" role="status"></p><p class="help" id="v-rule"></p>
   <div class="row"><button class="primary alt" id="v-light">Light it up</button><button class="line" id="v-show">Show them</button></div>
   <button class="line" id="v-unlight" hidden>Take the lanterns away</button>
+  <label class="f"><input type="checkbox" id="v-lamps"><b>Lamps that switch on at night</b><small>Lantern posts become redstone lamps with a daylight sensor on top</small></label>
   <h3>Villagers</h3>
   <p id="v-pop"></p><p class="help" id="v-jobs"></p><p class="help" id="v-tip"></p>
   <h3>Building it</h3>

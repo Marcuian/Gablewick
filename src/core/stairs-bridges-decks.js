@@ -1,6 +1,6 @@
   function buildStairs(it,o){
     if(linked(it))return; if(it.deck&&!byKey.has(it.deck))return;
-    if(it.v===6)return buildHelix(it,o);if(it.v===7)return buildCorner(it,o);if(it.v===11)return buildLadder(it,o);
+    if(it.v===6)return buildHelix(it,o);if(it.v===7)return buildCorner(it,o);if(it.v===11)return buildLadder(it,o);if(it.v===12)return waterLift(it,o);
     const {x,z,Y,run,side,v}=it, st=v>=1&&v<=3, [ux,uz]=DV[run], [vx,vz]=DV[side];
     if(v===4)return buildSpiral(it,o);
     if(v===10){for(const e of[run,opp(run)])buildStairs({...it,v:5,plain:1,both:false,nocap:1,run:e,x:it.lx+DV[e][0]*2,z:it.lz+DV[e][1]*2},o);return}

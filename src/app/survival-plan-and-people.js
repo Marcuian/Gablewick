@@ -14,7 +14,7 @@ function light(on){ // puts lanterns where monsters could appear, or takes them 
 const hardOnes=()=>{const m=new Map();for(const t of G.tc)for(const i of t){const v=G.vox[i];if(!v)continue;const n=REG[v].name;if(CHEAPER[n])for(const[a,q]of inHand(v))m.set(a,(m.get(a)||0)+q)}return[...m].sort((a,b)=>b[1]-a[1])};
 let lastLight='';
 function survive(){
-  settle();$('v-cheap').checked=!!town.cheap;const h=town.cheap?[]:hardOnes(),empty=!G.byKey.size&&!town.items.length;
+  settle();$('v-cheap').checked=!!town.cheap;$('v-lamps').checked=!!town.selflit;const h=town.cheap?[]:hardOnes(),empty=!G.byKey.size&&!town.items.length;
   $('v-hard').textContent=town.cheap?'Rare blocks are swapped for ones you can make early on.':h.length?`Now used: ${h.slice(0,4).map(([n,k])=>`${num1(k)} ${nice(n).toLowerCase()}`).join(', ')}${h.length>4?` and ${h.length-4} more kinds`:''}.`:'No rare blocks in this town.';
   const d=darkNow().length,safe=DVNOW()>=2860;$('v-dark').textContent=empty?'Nothing is built yet.':d?`${many(d,'dark spot')} where monsters could appear.`:'Every spot is lit. Monsters that need the dark can’t appear here.';
   $('v-rule').textContent=(lastLight?lastLight+' ':'')+(safe?'From 1.18 on, monsters need complete darkness.':'Before 1.18, monsters appear in dim light too, so it takes many more lanterns.');
@@ -27,6 +27,7 @@ const openSurvive=()=>{lastLight='';survive();if(!$('survdlg').open)$('survdlg')
 $('survival').onclick=openSurvive;$('v-close').onclick=()=>$('survdlg').close();
 const doing=(say,fn)=>{$('v-dark').textContent=say;$('survdlg').inert=true;setTimeout(()=>{try{fn()}finally{$('survdlg').inert=false;survive()}},window.__quiet?0:40)};
 $('v-cheap').onchange=e=>{const on=e.target.checked;mark();town.cheap=on;doing('One moment…',()=>{quiet=true;rebuild(true);quiet=false})};
+$('v-lamps').onchange=e=>{const on=e.target.checked;mark();town.selflit=on;doing('One moment…',()=>{quiet=true;rebuild(true);quiet=false})};
 $('v-light').onclick=()=>doing('Placing lanterns…',()=>{const r=light(true);lastLight=`Added ${many(r.lamps,'lantern')}.`});
 $('v-unlight').onclick=()=>doing('Taking lanterns away…',()=>{light(false);lastLight='Lanterns taken away.'});
 $('v-show').onclick=()=>{$('survdlg').close();const n=showDark();notice(`${many(n,'dark spot')} in red. Cutaway shows the ones indoors.`)};

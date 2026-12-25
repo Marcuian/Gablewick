@@ -39,7 +39,7 @@ function stairTarget(hit,to){
   const old=town.items.find(i=>i.t==='stairs'&&i.at===a.id), src=a.q?{k:a.q.key,d,deck:a.deck}:{d,x:lx,z:lz};
   const base={t:'stairs',v,Y,at:a.id,src,link:a.link,...a.link}, free=(x,z,y0,y1)=>{if(!onMap(x,z))return false;for(let y=y0;y<=y1;y++)if(G.cellAt(x,y,z))return false;return true};
   const nextHand=old&&old.v===v&&old.s===size?((old.turnNo||0)+1):old?.turnNo||0, W=[1,1.7,2.5][size];
-  if(to&&v!==4&&v!==6&&v!==11){ // dragged: any direction
+  if(to&&v!==4&&v!==6&&v!==11&&v!==12){ // dragged: any direction
     const p=spotOf(to),t=stairTrack(base,a,(need,x,z)=>{const l=Math.max(1,Math.hypot(p.x-x,p.z-z)),k=Math.max(need,l)/l;return[[x,z],[x+(p.x-x)*k,z+(p.z-z)*k]]},W);return t.item?{...t,old}:t}
   if(v===8||v===9){let last;for(let k=0;k<2;k++){const no=nextHand+k,sg=no%2?-1:1,[ox,oz]=DV[d],[tx,tz]=DV[cw(d)].map(q=>q*sg);
     const t=stairTrack(base,a,(need,x,z)=>{if(v===8)return[[x,z],[x+(ox+tx)*need*.7071,z+(oz+tz)*need*.7071]];
@@ -47,6 +47,7 @@ function stairTarget(hit,to){
     if(t.item){t.item.turnNo=no;return{...t,old}}last=t}return last}
   if(v===6){const r=[1.6,2.6,3.5][size],o=Math.ceil(r+1),x=lx+DV[d][0]*o,z=lz+DV[d][1]*o;for(let i=-o;i<=o;i++)for(let j=-o;j<=o;j++)if(Math.hypot(i,j)<=r+1&&!free(x+i,z+j,Math.min(Y,G.ht(Math.max(0,Math.min(WS-1,x+i)),Math.max(0,Math.min(WS-1,z+j)))),Y+3))return{why:'No room for a spiral here. Try a smaller size.'};
     return{item:{...base,x,z,r,side:d,s:size,turnNo:nextHand,hand:nextHand%2?-1:1},old,box:[x-o,G.standAt(x,z),z-o,2*o+1,Y+2-G.standAt(x,z),2*o+1]}}
+  if(v===12){const g=Math.min(Y-2,G.standAt(lx+DV[d][0]*2,lz+DV[d][1]*2));if(Y-G.standAt(lx+DV[d][0]*2,lz+DV[d][1]*2)<3)return{why:'A lift needs at least three blocks to climb.'};for(let k=0;k<4;k++)for(let j=-1;j<2;j++)if(!free(lx+DV[d][0]*k+DV[cw(d)][0]*j,lz+DV[d][1]*k+DV[cw(d)][1]*j,g,Y+3))return{why:'No room for a lift here.'};return{item:{...base,x:lx,z:lz,side:d,s:size},old,box:boxAround([[lx,lz],[lx+DV[d][0]*3,lz+DV[d][1]*3]],cw(d),-1,1,g,Y+2)}}
   if(v===11){for(let k=0;k<3;k++)for(let j=-1;j<2;j++)if(!free(lx+DV[d][0]*k+DV[cw(d)][0]*j,lz+DV[d][1]*k+DV[cw(d)][1]*j,G.ht(lx,lz),Y+2))return{why:'No room for a ladder here.'};return{item:{...base,x:lx,z:lz,side:d,s:size},old,box:boxAround([[lx,lz],[lx+DV[d][0]*2,lz+DV[d][1]*2]],cw(d),-1,1,G.standAt(lx,lz),Y+2)}}
   if(v===7||v===10){
     const hw=[1,2,2][size],tot=Y-G.standAt(lx,lz),opt=[];

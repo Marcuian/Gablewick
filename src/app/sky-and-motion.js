@@ -40,6 +40,6 @@ function smokeAt(sq){
 }
 let motion=!still&&!window.__quiet,lastDraw=0;
 function live(t){ // keeps the picture moving, at most thirty times a second
-  if(motion&&!document.hidden&&t-lastDraw>32){clock.value=t/1000;people(t/1000);clouds.position.x=(t/1000*1.3)%300-150;dirty=true}
+  if(motion&&!document.hidden&&t-lastDraw>32){clock.value=t/1000;people(t/1000);snowfall(t/1000);clouds.position.x=(t/1000*1.3)%300-150;dirty=true}
   if(!dirty)return;lastDraw=t;stars.position.copy(cam.position);disc.position.copy(disc.userData.d).multiplyScalar(2200).add(cam.position);disc.lookAt(cam.position);clouds.visible=cam.position.y<105;
 }
