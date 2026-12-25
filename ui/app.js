@@ -575,7 +575,7 @@ function pop(...ks){ // makes new pieces spring up
   if(b[0]<1e9)pops={n:popN,t:performance.now(),c:new THREE.Vector3((b[0]+b[3])/2-HALF,b[1],(b[2]+b[4])/2-HALF)};
 }
 let ac;function plop(up){if(!sound)return;try{ac=ac||new AudioContext();const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain(),f=up?300+Math.random()*160:170;o.type='sine';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(up?f*2.1:f*.5,t+.09);g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.17)}catch{}}
-const HINT={terrain:'Drag to shape the land. Land and Island make ground in the middle of water.',deck:'Drag out a deck on land or water, or click a wall. Decks that meet join up. Click a deck again to restyle it.',canopy:'Click a wall for an awning, or drag one out. Canopies that touch become one roof.',build:'Click to add a room. Some arrangements bring out surprises.',stairs:'Click a wall upstairs, a castle roof or a raised deck. Click again to turn it, or drag to send it in any direction.',bridge:'Click an upper wall to reach the building opposite, or drag between any two points, at any angle. Click a bridge to change it.',path:'Drag across the ground to draw.',street:'Drag to lay a street. Where streets meet, crossings appear; over water they become bridges. The dial sets the width.',district:'Drag out an area to fill it with streets and buildings. Start beside a street and the new district joins on.',decor:'Click to place. Press R to turn it.',landmark:'Click the ground to place a whole building. R turns it, and the dial sets its size.',copy:'Click a building to pick it up, then click the ground to place copies.',paint:'Click a room to change its style.',erase:'Click anything to remove it. Drag over paths to rub them out.'};
+const HINT={terrain:'Drag to shape the land. Land and Island make ground in the middle of water.',deck:'Drag out a deck on land or water, or click a wall. Decks that meet join up. Click a deck again to restyle it.',canopy:'Click a wall for an awning, or drag one out. Canopies that touch become one roof.',build:'Click to add a room. Some arrangements bring out surprises.',stairs:'Click a wall upstairs, a castle roof or a raised deck. Click again to turn it, or drag to send it in any direction.',bridge:'Click an upper wall to reach the building opposite, or drag between any two points, at any angle. Click a bridge to change it.',path:'Drag across the ground to draw.',street:'Drag to lay a street. Where streets meet, crossings appear; over water they become bridges. The dial sets the width.',district:'Drag out an area to fill it, or click to drop one at its usual size. Areas with streets join on to the streets beside them.',decor:'Click to place. Press R to turn it.',landmark:'Click the ground to place a whole building. R turns it, and the dial sets its size.',copy:'Click a building to pick it up, then click the ground to place copies.',paint:'Click a room to change its style.',erase:'Click anything to remove it. Drag over paths to rub them out.'};
 let noteT;const notice=t=>{$('hint').textContent=t;clearTimeout(noteT);noteT=setTimeout(()=>$('hint').textContent=HINT[tool],4200)};
 function addItem(t){if(t.old)town.items=town.items.filter(i=>i!==t.old);const it={...t.item,id:nid++};if(it.th===undefined)it.th=theme;town.items.push(it);return'i'+it.id}
 function place(t){if(!t)return;if(t.why){notice(t.why);return}mark();const k=addItem(t);rebuild();if(!alive(k)){load(undo.pop());rebuild();notice('That does not fit there.');return}pop(k);plop(true);if(t.say&&!justFound)notice(t.say)}
@@ -726,7 +726,7 @@ function ui(){
   document.querySelectorAll('[data-tool]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===tool));
   document.querySelectorAll('#themes button').forEach(b=>b.setAttribute('aria-checked',+b.dataset.t===theme));
   $('undo').disabled=!undo.length;$('redo').disabled=!redo.length;
-  const {S,H}=SIZES[size];$('dims').textContent=tool==='stairs'?(variant.stairs===6?[5,7,9][size]+' across':variant.stairs===4?'Stair tower':variant.stairs===11?'Ladder':[2,3,4][size]+' wide'):tool==='bridge'?([5,8].includes(variant.bridge)?[5,7,9]:variant.bridge===3?[3,3,5]:[3,5,7])[size]+' wide':tool==='terrain'?2*TR()+1+' across':tool==='deck'?[5,7,9][size]+' wide, or drag':tool==='canopy'?[3,4,5][size]+' high':tool==='erase'?'Rubs '+[3,5,7][size]+' wide':tool==='street'||tool==='district'?'Streets '+[3,5,7][size]+' wide':tool==='path'?(isLine()?(variant.path===6?'Fence':[1,2,3][size]+' high'):[1,3,5][size]+' wide'):tool==='copy'?(clip?clip.cells.length+(clip.cells.length>1?' rooms':' room'):'Pick a building'):tool==='landmark'?'Next building':tool==='decor'?'Next decoration':`${S} × ${S}, ${H} high`;
+  const {S,H}=SIZES[size];$('dims').textContent=tool==='stairs'?(variant.stairs===6?[5,7,9][size]+' across':variant.stairs===4?'Stair tower':variant.stairs===11?'Ladder':[2,3,4][size]+' wide'):tool==='bridge'?([5,8].includes(variant.bridge)?[5,7,9]:variant.bridge===3?[3,3,5]:[3,5,7])[size]+' wide':tool==='terrain'?2*TR()+1+' across':tool==='deck'?[5,7,9][size]+' wide, or drag':tool==='canopy'?[3,4,5][size]+' high':tool==='erase'?'Rubs '+[3,5,7][size]+' wide':tool==='district'&&OPEN.has(DIST.kind)?'Drag out an area':tool==='street'||tool==='district'?'Streets '+[3,5,7][size]+' wide':tool==='path'?(isLine()?(variant.path===6?'Fence':[1,2,3][size]+' high'):[1,3,5][size]+' wide'):tool==='copy'?(clip?clip.cells.length+(clip.cells.length>1?' rooms':' room'):'Pick a building'):tool==='landmark'?'Next building':tool==='decor'?'Next decoration':`${S} × ${S}, ${H} high`;
   $('knob').style.transform=`rotate(${[-128,0,128][size]}deg)`;document.querySelectorAll('#dial [role=radio]').forEach((e,i)=>e.setAttribute('aria-checked',i===size));
 }
 const state=()=>({v:3,...JSON.parse(snap()),size,paint,theme,ver:VERSIONS[ver].dv,variant,night,hour,motion,sound,view:{...view},name:$('nm').value});
@@ -758,8 +758,8 @@ let setupTheme=0;
 function openSetup(first){setupTheme=theme;$('sver').value=ver;$('setup').dataset.first=first?1:'';$('scancel').hidden=!!first;drawSetup();$('setup').showModal()}
 const drawSetup=()=>{$('sthemes').innerHTML=THEMES.map((n,i)=>`<button type="button" role="radio" aria-checked="${i===setupTheme}" data-t="${i}">${n}</button>`).join('')};
 $('sthemes').onclick=e=>{const b=e.target.closest('button');if(b){setupTheme=+b.dataset.t;drawSetup()}};$('scancel').onclick=()=>$('setup').close();
-const begin=example=>{setVersion(+$('sver').value);setTheme(setupTheme);if($('setup').dataset.first){undo=[];redo=[]}else if(town.cells.size||town.items.length||town.paths.size||town.height.size)mark();town=newTown();regen();if(example==='random')randomTown();else if(example==='city')newCity();else if(example)sample();$('setup').close();tool='build';refresh();notice(undo.length?'New city. Undo brings the old one back.':HINT[tool])};
-$('sempty').onclick=()=>begin(false);$('sexample').onclick=()=>begin(true);$('srandom').onclick=()=>begin('random');$('scity').onclick=()=>{$('setup').close();busy('Building the city…',()=>begin('city'))};
+const begin=example=>{setVersion(+$('sver').value);setTheme(setupTheme);if($('setup').dataset.first){undo=[];redo=[]}else if(town.cells.size||town.items.length||town.paths.size||town.height.size)mark();town=newTown();regen();if(example==='random')randomTown();else if(example==='city')newPlace();else if(example)sample();$('setup').close();tool='build';refresh();notice(undo.length?'New map. Undo brings the old one back.':HINT[tool])};
+$('sempty').onclick=()=>begin(false);$('sexample').onclick=()=>begin(true);$('srandom').onclick=()=>begin('random');$('scity').onclick=()=>{$('setup').close();busy('Building…',()=>begin('city'))};
 $('clear').onclick=()=>openSetup(false);
 $('night').onclick=()=>{hour=night?12:22;mood();store()};$('hour').oninput=e=>{hour=+e.target.value;mood();store()};
 $('motion').onclick=()=>{motion=!motion;$('motion').setAttribute('aria-pressed',motion);store();dirty=true};$('motion').setAttribute('aria-pressed',motion);$('sound').onclick=()=>{sound=!sound;$('sound').setAttribute('aria-pressed',sound);store()};
@@ -1009,8 +1009,9 @@ function edgeOf(ax,v,lo,hi){ // ax 0: x is fixed
   if(!best)return{c:v,w:0};const m=best.map(b=>b[0]),l=m[0];let r=l;while(m.includes(r+1))r++;return{c:(l+r)>>1,w:Math.max(1,(r-l)>>1),full:best[0][1]>.97};
 }
 function districtPlan(a,b){
-  const p=groundOf(a),q=groundOf(b||a);if(!p||!q)return null;let x0=Math.min(p.x,q.x),x1=Math.max(p.x,q.x),z0=Math.min(p.z,q.z),z1=Math.max(p.z,q.z);if(x1-x0<12&&z1-z0<12){x0=p.x-24;x1=p.x+24;z0=p.z-24;z1=p.z+24}
+  const p=groundOf(a),q=groundOf(b||a);if(!p||!q)return null;const open=OPEN.has(DIST.kind);let x0=Math.min(p.x,q.x),x1=Math.max(p.x,q.x),z0=Math.min(p.z,q.z),z1=Math.max(p.z,q.z);if(x1-x0<12&&z1-z0<12){const r=open?PLACES[DIST.kind][1]>>1:24;x0=p.x-r;x1=p.x+r;z0=p.z-r;z1=p.z+r}
   x0=Math.max(4,x0);z0=Math.max(4,z0);x1=Math.min(WS-5,x1);z1=Math.min(WS-5,z1);
+  if(open){const n=Math.min(x1-x0,z1-z0),m={village:44,farm:44,castle:36,harbour:40,camp:26}[DIST.kind];return{open:[x0,z0,x1,z1],box:[x0,0,z0,x1-x0+1,12,z1-z0+1],why:n<m?`Drag out a bigger area, at least ${m} blocks each way.`:Math.max(x1-x0,z1-z0)>240?'That is too much at once. Try up to 240 blocks each way.':''}}
   const e=[edgeOf(0,x0,z0,z1),edgeOf(1,z0,x0,x1),edgeOf(0,x1,z0,z1),edgeOf(1,z1,x0,x1)];return{e,box:[e[0].c,0,e[1].c,e[2].c-e[0].c+1,DIST.kind==='high'?40:12,e[3].c-e[1].c+1],why:Math.min(e[2].c-e[0].c,e[3].c-e[1].c)<26?'Drag out a bigger area, at least 26 blocks each way.':Math.max(e[2].c-e[0].c,e[3].c-e[1].c)>240?'That is too much at once. Try up to 240 blocks each way.':''};
 }
 function clearGreen(c,n0){ // plants and lamps that stood where a street or a house is now
@@ -1025,16 +1026,19 @@ const AREA={
     act(s){mark();const c=planner(),n=town.items.length;s.forEach(l=>c.street(...l,size+1,theme));clearGreen(c,n);rebuild();plop(true)}},
   district:{plan:districtPlan,show(d){showBox(d.box,d.why?'#ff6a4d':'#ffffff')},
     act(d){if(d.why){notice(d.why);return}mark();const before=town.cells.size;busy('Building…',()=>{
-      const c=planner(),[L,N,Rr,F]=d.e,w=size+1,n=town.items.length,keys=new Set(town.cells.keys()),lay=(e,...l)=>{if(!e.full){c.street(...l,e.w||w,theme);e.w=e.w||w}};
+      const c=planner(),n=town.items.length,keys=new Set(town.cells.keys());if(d.open)c.district(d.open,DIST.kind,theme);else{const[L,N,Rr,F]=d.e,w=size+1,lay=(e,...l)=>{if(!e.full){c.street(...l,e.w||w,theme);e.w=e.w||w}};
       lay(N,L.c,N.c,Rr.c,N.c);lay(F,L.c,F.c,Rr.c,F.c);lay(L,L.c,N.c,L.c,F.c);lay(Rr,Rr.c,N.c,Rr.c,F.c);
-      const g=e=>e.w+WALKW[Math.min(2,e.w-1)]+1;c.district([L.c+g(L),N.c+g(N),Rr.c-g(Rr),F.c-g(F)],DIST.kind,theme,Math.max(1,Math.min(2,w)));clearGreen(c,n);rebuild();
-      pop(...[...town.cells.keys()].filter(k=>!keys.has(k)).slice(0,400));plop(true);const m=town.cells.size-before;if(!justFound)notice(m>0?`${m} rooms built. Drag next to this district to go on from its streets.`:'Done. Drag next to it to go on.')})}},
+      const g=e=>e.w+WALKW[Math.min(2,e.w-1)]+1;c.district([L.c+g(L),N.c+g(N),Rr.c-g(Rr),F.c-g(F)],DIST.kind,theme,Math.max(1,Math.min(2,w)))}clearGreen(c,n);rebuild();
+      pop(...[...town.cells.keys()].filter(k=>!keys.has(k)).slice(0,400));plop(true);const m=town.cells.size-before;if(!justFound)notice(m>0?`${m} rooms built.${d.open?'':' Drag next to this area to go on from its streets.'}`:'Done.')})}},
 };
-function newCity(){
-  const pickSize=+(document.querySelector('#csize [aria-checked=true]')?.dataset.v||1),mixed=$('cmix').checked;
-  const c=planner();c.whole({size:pickSize,themes:mixed?THEMES.map((_,i)=>i):[theme],river:$('criver').checked});Object.assign(view,{t:.7,p:.62,d:[300,430,560][pickSize],x:0,y:6,z:0});
+const picked=id=>document.querySelector('#'+id+' [aria-checked=true]').dataset.v;
+function newPlace(){
+  const kind=picked('cplace'),many=!OPEN.has(kind);planner().place(kind,$('cmix').checked&&many?THEMES.map((_,i)=>i).sort((a,b)=>(a===theme?-1:b===theme?1:0)):[theme],picked('cwater'));
+  Object.assign(view,{t:.7,p:.6,d:Math.max(120,PLACES[kind][1]*1.28),x:0,y:6,z:0});
 }
-document.querySelectorAll('#csize button').forEach(b=>b.onclick=()=>document.querySelectorAll('#csize button').forEach(o=>o.setAttribute('aria-checked',o===b)));
+$('cplace').innerHTML=Object.entries(PLACES).map(([k,v])=>`<button type="button" role="radio" aria-checked="${k==='town'}" data-v="${k}">${v[0]}</button>`).join('');
+const placeText=()=>{const k=picked('cplace');$('csay').textContent=`About ${PLACES[k][1]} by ${PLACES[k][1]} blocks.`;$('cmix').disabled=OPEN.has(k);$('cmix').closest('label').style.opacity=OPEN.has(k)?.45:1;$('scity').textContent='Build a '+PLACES[k][0].toLowerCase()};
+for(const id of['cplace','cwater'])$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;for(const o of $(id).children)o.setAttribute('aria-checked',o===b);placeText()};placeText();
 function start(d){
   readFound();  let s=d&&Array.isArray(d.cells)?d:null;if(!s)try{s=JSON.parse(localStorage.getItem('gablewick')||localStorage.getItem('hamlet'))}catch{}
   const t=document.documentElement.dataset.theme;hour=(t?t==='dark':app?false:matchMedia('(prefers-color-scheme:dark)').matches)?22:12;
@@ -1042,7 +1046,7 @@ function start(d){
   fit();refresh();$('load').hidden=true;requestAnimationFrame(frame);if(fresh&&!window.__quiet)openSetup(true);
 }
 addEventListener('resize',fit);
-window.gablewick={groups,flush,regen,update,scene,AREA,planner,DIST,newCity,markAct,markTarget,startWalk,stopWalk,walkStep,randomTown,copyAct,turnClip,found,ALLDISC,get walker(){return walker},get clip(){return clip},held,setTheme(t){setTheme(t);strip();ui()},setVersion(i){setVersion(i);rebuild(true)},sample(){town=newTown();regen();sample();refresh()},setPaint(p){paint=p},files,state,restore,refresh,get G(){return G},get town(){return town},view,aim,setSize,setTool,pick,roomTarget,stairTarget,bridgeTarget,bridgeFrom,deckTarget,canopyTarget,restyle,checkTrack,anchor,attach,decorTarget,addRoom,place,rebuild,set(k,v){variant[k]=v},cam,cv};
+window.gablewick={groups,flush,regen,update,scene,AREA,planner,DIST,newPlace,markAct,markTarget,startWalk,stopWalk,walkStep,randomTown,copyAct,turnClip,found,ALLDISC,get walker(){return walker},get clip(){return clip},held,setTheme(t){setTheme(t);strip();ui()},setVersion(i){setVersion(i);rebuild(true)},sample(){town=newTown();regen();sample();refresh()},setPaint(p){paint=p},files,state,restore,refresh,get G(){return G},get town(){return town},view,aim,setSize,setTool,pick,roomTarget,stairTarget,bridgeTarget,bridgeFrom,deckTarget,canopyTarget,restyle,checkTrack,anchor,attach,decorTarget,addRoom,place,rebuild,set(k,v){variant[k]=v},cam,cv};
 window.claude?.hot?.snapshot(()=>state());
 if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data);
 }

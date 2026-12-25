@@ -11,8 +11,9 @@ function edgeOf(ax,v,lo,hi){ // ax 0: x is fixed
   if(!best)return{c:v,w:0};const m=best.map(b=>b[0]),l=m[0];let r=l;while(m.includes(r+1))r++;return{c:(l+r)>>1,w:Math.max(1,(r-l)>>1),full:best[0][1]>.97};
 }
 function districtPlan(a,b){
-  const p=groundOf(a),q=groundOf(b||a);if(!p||!q)return null;let x0=Math.min(p.x,q.x),x1=Math.max(p.x,q.x),z0=Math.min(p.z,q.z),z1=Math.max(p.z,q.z);if(x1-x0<12&&z1-z0<12){x0=p.x-24;x1=p.x+24;z0=p.z-24;z1=p.z+24}
+  const p=groundOf(a),q=groundOf(b||a);if(!p||!q)return null;const open=OPEN.has(DIST.kind);let x0=Math.min(p.x,q.x),x1=Math.max(p.x,q.x),z0=Math.min(p.z,q.z),z1=Math.max(p.z,q.z);if(x1-x0<12&&z1-z0<12){const r=open?PLACES[DIST.kind][1]>>1:24;x0=p.x-r;x1=p.x+r;z0=p.z-r;z1=p.z+r}
   x0=Math.max(4,x0);z0=Math.max(4,z0);x1=Math.min(WS-5,x1);z1=Math.min(WS-5,z1);
+  if(open){const n=Math.min(x1-x0,z1-z0),m={village:44,farm:44,castle:36,harbour:40,camp:26}[DIST.kind];return{open:[x0,z0,x1,z1],box:[x0,0,z0,x1-x0+1,12,z1-z0+1],why:n<m?`Drag out a bigger area, at least ${m} blocks each way.`:Math.max(x1-x0,z1-z0)>240?'That is too much at once. Try up to 240 blocks each way.':''}}
   const e=[edgeOf(0,x0,z0,z1),edgeOf(1,z0,x0,x1),edgeOf(0,x1,z0,z1),edgeOf(1,z1,x0,x1)];return{e,box:[e[0].c,0,e[1].c,e[2].c-e[0].c+1,DIST.kind==='high'?40:12,e[3].c-e[1].c+1],why:Math.min(e[2].c-e[0].c,e[3].c-e[1].c)<26?'Drag out a bigger area, at least 26 blocks each way.':Math.max(e[2].c-e[0].c,e[3].c-e[1].c)>240?'That is too much at once. Try up to 240 blocks each way.':''};
 }
 function clearGreen(c,n0){ // plants and lamps that stood where a street or a house is now
@@ -27,13 +28,16 @@ const AREA={
     act(s){mark();const c=planner(),n=town.items.length;s.forEach(l=>c.street(...l,size+1,theme));clearGreen(c,n);rebuild();plop(true)}},
   district:{plan:districtPlan,show(d){showBox(d.box,d.why?'#ff6a4d':'#ffffff')},
     act(d){if(d.why){notice(d.why);return}mark();const before=town.cells.size;busy('Building…',()=>{
-      const c=planner(),[L,N,Rr,F]=d.e,w=size+1,n=town.items.length,keys=new Set(town.cells.keys()),lay=(e,...l)=>{if(!e.full){c.street(...l,e.w||w,theme);e.w=e.w||w}};
+      const c=planner(),n=town.items.length,keys=new Set(town.cells.keys());if(d.open)c.district(d.open,DIST.kind,theme);else{const[L,N,Rr,F]=d.e,w=size+1,lay=(e,...l)=>{if(!e.full){c.street(...l,e.w||w,theme);e.w=e.w||w}};
       lay(N,L.c,N.c,Rr.c,N.c);lay(F,L.c,F.c,Rr.c,F.c);lay(L,L.c,N.c,L.c,F.c);lay(Rr,Rr.c,N.c,Rr.c,F.c);
-      const g=e=>e.w+WALKW[Math.min(2,e.w-1)]+1;c.district([L.c+g(L),N.c+g(N),Rr.c-g(Rr),F.c-g(F)],DIST.kind,theme,Math.max(1,Math.min(2,w)));clearGreen(c,n);rebuild();
-      pop(...[...town.cells.keys()].filter(k=>!keys.has(k)).slice(0,400));plop(true);const m=town.cells.size-before;if(!justFound)notice(m>0?`${m} rooms built. Drag next to this district to go on from its streets.`:'Done. Drag next to it to go on.')})}},
+      const g=e=>e.w+WALKW[Math.min(2,e.w-1)]+1;c.district([L.c+g(L),N.c+g(N),Rr.c-g(Rr),F.c-g(F)],DIST.kind,theme,Math.max(1,Math.min(2,w)))}clearGreen(c,n);rebuild();
+      pop(...[...town.cells.keys()].filter(k=>!keys.has(k)).slice(0,400));plop(true);const m=town.cells.size-before;if(!justFound)notice(m>0?`${m} rooms built.${d.open?'':' Drag next to this area to go on from its streets.'}`:'Done.')})}},
 };
-function newCity(){
-  const pickSize=+(document.querySelector('#csize [aria-checked=true]')?.dataset.v||1),mixed=$('cmix').checked;
-  const c=planner();c.whole({size:pickSize,themes:mixed?THEMES.map((_,i)=>i):[theme],river:$('criver').checked});Object.assign(view,{t:.7,p:.62,d:[300,430,560][pickSize],x:0,y:6,z:0});
+const picked=id=>document.querySelector('#'+id+' [aria-checked=true]').dataset.v;
+function newPlace(){
+  const kind=picked('cplace'),many=!OPEN.has(kind);planner().place(kind,$('cmix').checked&&many?THEMES.map((_,i)=>i).sort((a,b)=>(a===theme?-1:b===theme?1:0)):[theme],picked('cwater'));
+  Object.assign(view,{t:.7,p:.6,d:Math.max(120,PLACES[kind][1]*1.28),x:0,y:6,z:0});
 }
-document.querySelectorAll('#csize button').forEach(b=>b.onclick=()=>document.querySelectorAll('#csize button').forEach(o=>o.setAttribute('aria-checked',o===b)));
+$('cplace').innerHTML=Object.entries(PLACES).map(([k,v])=>`<button type="button" role="radio" aria-checked="${k==='town'}" data-v="${k}">${v[0]}</button>`).join('');
+const placeText=()=>{const k=picked('cplace');$('csay').textContent=`About ${PLACES[k][1]} by ${PLACES[k][1]} blocks.`;$('cmix').disabled=OPEN.has(k);$('cmix').closest('label').style.opacity=OPEN.has(k)?.45:1;$('scity').textContent='Build a '+PLACES[k][0].toLowerCase()};
+for(const id of['cplace','cwater'])$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;for(const o of $(id).children)o.setAttribute('aria-checked',o===b);placeText()};placeText();

@@ -3,7 +3,7 @@ const test=require('node:test'),assert=require('node:assert'),fs=require('fs'),p
 const src=fs.readFileSync(path.join(__dirname,'..','ui','core.js'),'utf8');
 const sandbox={console,TextEncoder,Blob,Response,CompressionStream,Uint8Array,DataView};
 vm.createContext(sandbox);
-vm.runInContext(src+'\n;globalThis.T={generate,newTown,STYLES,VERSIONS,REG,THEMES,crop,toSchem,toLitematic,toSchematic,legacy,inVersion,city,update,shiftTown,get BUF(){return BUF}}',sandbox);
+vm.runInContext(src+'\n;globalThis.T={generate,newTown,STYLES,VERSIONS,REG,THEMES,crop,toSchem,toLitematic,toSchematic,legacy,inVersion,city,PLACES,update,shiftTown,get BUF(){return BUF}}',sandbox);
 const T=sandbox.T, opt={inside:true,furn:true,dv:T.VERSIONS[0].dv};
 const town=cells=>{const t=T.newTown();for(const[x,z,floors,style]of cells)for(let y=0;y<floors;y++)t.cells.set(`s1:${x},${y},${z}`,style);return t};
 const styleOf=t=>T.STYLES.findIndex(s=>s&&s.t===t);
@@ -25,9 +25,12 @@ test('older versions only get blocks they know',()=>{
     for(const i of g.touched){const id=g.vox[i];if(!id)continue;assert.equal(T.inVersion(id,v.dv),id,T.REG[id].name+' is too new for '+v.n);const l=T.legacy(id);assert.ok(l&&l[0]>=0&&l[1]>=0&&l[1]<16,'no 1.12 id for '+T.REG[id].name)}}
 });
 const dice=n=>()=>{n=Math.imul(n^n>>>15,1|n)+0x6D2B79F5|0;let t=Math.imul(n^n>>>7,61|n);return((t^t>>>14)>>>0)/4294967296};
-const makeCity=(themes,seed,size=0)=>{const t=T.newTown();let id=1;T.city(t,{R:dice(seed),add:i=>{i.id=id++;t.items.push(i)}}).whole({size,themes,river:true});return t};
+const makeCity=(themes,seed,size=0)=>{const t=T.newTown();let id=1;T.city(t,{R:dice(seed),add:i=>{i.id=id++;t.items.push(i)}}).place(size?'city':'large',themes,'river');return t};
 test('a city can be planned in every theme, with streets that meet',()=>{
   T.THEMES.forEach((name,th)=>{const t=makeCity([th],th+1),k=[...t.paths.values()].map(v=>v%100);assert.ok(t.cells.size>150,name+' has only '+t.cells.size+' rooms');for(const v of[4,11,12,14])assert.ok(k.includes(v),name+' lacks path type '+v);assert.ok(t.items.some(i=>i.t==='bridge'),name+' has no bridge')});
+});
+test('every kind of place can be built, by water and on dry land',()=>{
+  for(const k of Object.keys(T.PLACES).filter(k=>k!=='metropolis'))for(const w of['none','river','coast','island']){const t=T.newTown();let id=1;T.city(t,{R:dice(5),add:i=>{i.id=id++;t.items.push(i)}}).place(k,[4],w);assert.ok(t.items.length>10,k+' by '+w+' is nearly empty');if(k!=='camp')assert.ok(t.cells.size>=4,k+' by '+w+' has no rooms');if(k!=='city'&&k!=='large'){const g=T.generate(t,opt);assert.ok(g.dead.length<t.items.length/4,k+' by '+w+' lost '+g.dead.length+' of '+t.items.length)}}
 });
 test('rebuilding only the area round an edit gives the same blocks as rebuilding everything',()=>{
   const t=makeCity([0,1,4],9),R=dice(3);let G=T.update(t,opt,null);const light=new Set();T.REG.forEach((b,i)=>{if(b.name==='light')light.add(i)});

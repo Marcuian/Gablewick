@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Gablewick</title>
-<meta name="claude:search" content="A click-to-build city maker for Minecraft with medieval, modern, Japanese, desert, seaside, cyberpunk, Nordic and steampunk themes, in the manner of Townscaper. It plans whole cities, fills dragged-out districts and lays streets, up to 480 by 480 blocks. Rooms of three scales mix freely, and there are tools for outside stairs, bridges, paths, streams, hedges and decorations such as trees, wells and market stalls. The city exports as .schem, .litematic and .schematic files for WorldEdit and Litematica.">
+<meta name="claude:search" content="A click-to-build maker of towns, cities, villages, castles and farms for Minecraft with medieval, modern, Japanese, desert, seaside, cyberpunk, Nordic and steampunk themes, in the manner of Townscaper. It plans whole places, fills dragged-out areas and lays streets, up to 480 by 480 blocks. Rooms of three scales mix freely, and there are tools for outside stairs, bridges, paths, streams, hedges and decorations such as trees, wells and market stalls. Everything exports as .schem, .litematic and .schematic files for WorldEdit and Litematica.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 @font-face{font-family:"Grenze Gotisch";font-weight:600;src:url(fonts/grenze-gotisch-latin-600-normal.woff2)}
@@ -61,13 +61,13 @@ input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--tile)}
 #strip .sw[aria-checked=true]{border-color:#fff}
 #strip i{display:block}
 .tick{display:flex;align-items:center;gap:10px;min-height:36px;cursor:pointer}.tick input{width:20px;height:20px;accent-color:var(--tile)}
-#csize,#themes,#sthemes{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
+.chips,#themes,#sthemes{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
 #themes button{min-height:34px;padding:0 12px;color:var(--dim);border-radius:17px}
 #themes button:hover{color:#fff}
 #themes button[aria-checked=true]{background:#fbeedb;color:#2c1b12;font-weight:700}
-#csize,#sthemes{justify-content:flex-start;margin:6px 0}
-#csize button,#sthemes button{padding:0 14px;background:var(--oak2)}
-#csize button[aria-checked=true],#sthemes button[aria-checked=true]{background:#fbeedb;color:#2c1b12;font-weight:700}
+.chips,#sthemes{justify-content:flex-start;margin:6px 0}
+.chips button,#sthemes button{padding:0 14px;background:var(--oak2)}
+.chips button[aria-checked=true],#sthemes button[aria-checked=true]{background:#fbeedb;color:#2c1b12;font-weight:700}
 .help{color:var(--dim);font-size:15px;margin:4px 0 12px}.help2{margin:8px 0 0}.alt{background:#5b3b27}.alt:hover{background:#704a32}
 #verbox select{min-height:40px;font-size:15px;margin:4px 0 0}#verbox label{font-size:15px}
 #strip .pick{padding:0 11px;background:#5b3b27}
@@ -85,6 +85,7 @@ input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--tile)}
 @media(min-width:661px) and (max-width:1700px){#dock{left:12px;transform:none;max-width:calc(100vw - 214px)}#dock .tools{flex-wrap:wrap;justify-content:center}#dock .tools button{padding:0 8px}.gap{width:0}}
 @media(max-width:660px){#dock{padding:7px;bottom:8px}#dock .tools{flex-wrap:wrap;justify-content:center}#dock .tools button{padding:0 9px}.gap{display:none}#themes{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;max-width:100%}#themes button{flex:none;min-height:40px}#verbox{display:none}aside.open #verbox{display:block}aside.open .card:not(#verbox){display:none}#strip{gap:3px;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;max-width:100%}#strip button{flex:none}#strip .sw{width:40px}
 aside{width:132px;right:8px;top:8px;gap:6px}.card{padding:8px}#more{display:block}aside:not(.open) #extras{display:none}header{left:12px}header p{font-size:14px}}
+aside.open{z-index:3;max-height:calc(100vh - 16px);overflow-y:auto}
 @media(max-height:790px){#more{display:block}aside:not(.open) #extras{display:none}aside.open .card{display:none}}
 </style>
 <aside>
@@ -103,7 +104,7 @@ aside{width:132px;right:8px;top:8px;gap:6px}.card{padding:8px}#more{display:bloc
   <button id="more" aria-expanded="false" aria-controls="extras">More</button>
   <div class="tools" id="extras">
     <button id="walk" class="wide">Walk around</button><button id="finds" class="wide">Discoveries</button><button id="photo" class="wide">Photo</button><button id="night" aria-pressed="false">Night</button><button id="motion" aria-pressed="true">Motion</button>
-    <button id="save">Save</button><button id="open">Open</button><button id="sound" aria-pressed="true">Sound</button><button id="clear">New city</button>
+    <button id="save">Save</button><button id="open">Open</button><button id="sound" aria-pressed="true">Sound</button><button id="clear">New map</button>
     
     <input type="file" id="file" accept=".json" hidden>
   </div>
@@ -112,7 +113,7 @@ aside{width:132px;right:8px;top:8px;gap:6px}.card{padding:8px}#more{display:bloc
   <div id="themes" role="radiogroup" aria-label="Theme of the next piece"></div>
   <div id="strip" role="radiogroup" aria-label="Options for this tool"></div>
   <div class="tools" role="group" aria-label="Tools">
-    <button data-tool="terrain">Terrain</button><button data-tool="build">Build</button><button data-tool="landmark">Landmarks</button><button data-tool="district">District</button><button data-tool="street">Street</button><button data-tool="stairs">Stairs</button><button data-tool="bridge">Bridge</button><button data-tool="deck">Deck</button><button data-tool="canopy">Canopy</button><button data-tool="path">Path</button><button data-tool="decor">Decorate</button><button data-tool="paint">Paint</button><button data-tool="copy">Copy</button><button data-tool="erase">Erase</button>
+    <button data-tool="terrain">Terrain</button><button data-tool="build">Build</button><button data-tool="landmark">Landmarks</button><button data-tool="district">Area</button><button data-tool="street">Street</button><button data-tool="stairs">Stairs</button><button data-tool="bridge">Bridge</button><button data-tool="deck">Deck</button><button data-tool="canopy">Canopy</button><button data-tool="path">Path</button><button data-tool="decor">Decorate</button><button data-tool="paint">Paint</button><button data-tool="copy">Copy</button><button data-tool="erase">Erase</button>
     <span class="gap"></span><button id="undo">Undo</button><button id="redo">Redo</button>
   </div>
 </div>
@@ -137,17 +138,19 @@ details p{margin:4px 0 10px;font-size:15px}code{background:var(--oak2);padding:1
 .row{display:flex;gap:8px;margin-top:8px}.row button:last-child:not(.primary){background:var(--oak2);padding:0 16px}
 </style>
 <dialog id="setup" aria-labelledby="st">
-  <h2 id="st">New city</h2>
+  <h2 id="st">New map</h2>
   <label for="sver">Minecraft version</label><select id="sver"></select>
   <p class="help">Only blocks from this version are used. If you play on a server or with mods, match its version. You can change it later.</p>
   <p class="help2">Starting theme</p>
   <div id="sthemes" role="radiogroup" aria-label="Starting theme"></div>
   <p class="help">Themes mix freely: switch at any time for the next piece.</p>
-  <p class="help2" id="cl">City size</p>
-  <div id="csize" role="radiogroup" aria-labelledby="cl"><button type="button" role="radio" aria-checked="false" data-v="0">Small, 210 blocks</button><button type="button" role="radio" aria-checked="true" data-v="1">City, 330 blocks</button><button type="button" role="radio" aria-checked="false" data-v="2">Metropolis, 450 blocks</button></div>
-  <label class="tick"><input type="checkbox" id="cmix"> Every district in a different theme</label>
-  <label class="tick"><input type="checkbox" id="criver" checked> A river with bridges</label>
-  <div class="row"><button class="primary" id="scity">Build a city</button></div>
+  <p class="help2" id="cl">What to build</p>
+  <div id="cplace" class="chips" role="radiogroup" aria-labelledby="cl"></div>
+  <p class="help" id="csay"></p>
+  <p class="help2" id="cw">Water</p>
+  <div id="cwater" class="chips" role="radiogroup" aria-labelledby="cw"><button type="button" role="radio" aria-checked="false" data-v="none">None</button><button type="button" role="radio" aria-checked="true" data-v="river">River</button><button type="button" role="radio" aria-checked="false" data-v="coast">Coast</button><button type="button" role="radio" aria-checked="false" data-v="island">Island</button></div>
+  <label class="tick"><input type="checkbox" id="cmix"> Mix the themes, one for each district</label>
+  <div class="row"><button class="primary" id="scity">Build</button></div>
   <div class="row"><button class="primary alt" id="sempty">Empty map</button><button class="primary alt" id="srandom">Random town</button><button class="primary alt" id="sexample">Example</button></div>
   <div class="row"><button id="scancel">Cancel</button></div>
 </dialog>
@@ -165,7 +168,7 @@ details p{margin:4px 0 10px;font-size:15px}code{background:var(--oak2);padding:1
 <dialog id="dlg" aria-labelledby="dt">
   <h2 id="dt">Export to Minecraft</h2>
   <label for="nm">Name</label><input type="text" id="nm" value="my town" maxlength="40">
-  <label for="what">What to export</label><select id="what"><option value="all">The whole city</option><option value="one">One building (click it next)</option></select>
+  <label for="what">What to export</label><select id="what"><option value="all">Everything</option><option value="one">One building (click it next)</option></select>
   <label class="f"><input type="checkbox" id="f-schem" checked><b>.schem</b><small>WorldEdit and FAWE, Minecraft 1.16 or newer</small></label>
   <label class="f"><input type="checkbox" id="f-litematic" checked><b>.litematic</b><small>Litematica, Minecraft 1.16 or newer</small></label>
   <label class="f"><input type="checkbox" id="f-schematic" checked><b>.schematic</b><small>Old WorldEdit and MCEdit, Minecraft 1.12</small></label>

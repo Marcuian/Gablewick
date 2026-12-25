@@ -1,14 +1,16 @@
 # Gablewick
 
-Build whole cities for Minecraft, by the click or by the district.
+Build towns, villages, cities, castles, farms and harbours for Minecraft.
 
-Drag out an area and it fills with streets and buildings, or place a single room and the walls, roofs, doors and furniture sort themselves out around it. Cities export as `.schem`, `.litematic` and `.schematic` files for WorldEdit and Litematica.
+Place a single room and the walls, roofs, doors and furniture sort themselves out around it. Drag out an area and it fills with a district, a village or a castle. Or let a whole place be planned for you. Everything exports as `.schem`, `.litematic` and `.schematic` files for WorldEdit and Litematica.
 
 ![A city where every district has its own theme](docs/city.png)
 
 | | |
 |---|---|
 | ![The high-rise middle of a modern city](docs/modern-city.png) | ![A medieval city on a river](docs/medieval-city.png) |
+| ![A village on a river](docs/village.png) | ![A castle with a moat](docs/castle.png) |
+| ![A farm](docs/farm.png) | ![A harbour](docs/harbour.png) |
 | ![A city at night](docs/city-night.png) | ![A medieval harbour town under a castle](docs/medieval.png) |
 | ![A Japanese town](docs/japanese.png) | ![A cyberpunk town at night](docs/cyberpunk.png) |
 | ![A seaside town at sunset](docs/sunset.png) | ![Walking through a street](docs/street.png) |
@@ -17,10 +19,10 @@ Drag out an area and it fills with streets and buildings, or place a single room
 
 ## What it does
 
-- **Whole cities** in one go: pick a size up to 450 by 450 blocks, a theme or a mix, and get avenues, a dense centre, quieter outskirts, parks, squares and a river with bridges
-- **Districts**: drag out an area for houses, town, city centre, high-rise, workshops, a square or a park. Each one joins on to the streets beside it
+- **Whole places** in one go: a village, town, large town, city, metropolis, castle, farm, harbour or camp, on dry land, by a river, on the coast or on an island
+- **Areas**: click or drag to add any of these to the map: houses, town, city centre, high-rise, workshops, a square, a park, a village, a farm, a castle, a harbour or a camp. Areas with streets join on to the streets beside them
 - **Streets** in three widths, with pavements, lamps, crossings where they meet and bridges over water
-- **A map of 480 by 480 blocks**, 96 high. Only the area round an edit is rebuilt, so large cities stay quick to work on
+- **A map of 480 by 480 blocks**, 96 high. Only the area round an edit is rebuilt, so large maps stay quick to work on
 - **Eight themes** that mix freely: medieval, modern, Japanese, desert, seaside, cyberpunk, Nordic and steampunk
 - **Landmarks**: whole buildings in one click, from a cottage or castle to a pyramid, Ferris wheel, clock hall or airship dock
 - **Three room sizes** that join up into one building
@@ -29,7 +31,7 @@ Drag out an area and it fills with streets and buildings, or place a single room
 - **Furnished rooms**, with a cutaway to look inside and a mode for walking around on foot
 - **Any time of day**, from sunrise to a starry night, with chimney smoke and moving water
 - **Copy** whole buildings, or start from a **random town** or a small example
-- **Export** the whole city or just one building
+- **Export** everything or just one building
 - **Minecraft 1.12.2 to 26.4.1**: only blocks from the version you pick are used
 - A **block list** counted in stacks, for building by hand
 
@@ -52,7 +54,7 @@ npm start
 |---|---|
 | Left click | Place |
 | Right click | Remove |
-| Drag | Look around; with District, Street, Terrain, Stairs, Bridge, Deck, Canopy and Path it draws, so use right-drag |
+| Drag | Look around; with Area, Street, Terrain, Stairs, Bridge, Deck, Canopy and Path it draws, so use right-drag |
 | Shift + drag, middle drag | Move the view |
 | Wheel | Zoom |
 | `[` `]` | Size of the next piece |
@@ -61,9 +63,9 @@ npm start
 | `F` | Walk around |
 | `Ctrl+Z`, `Ctrl+Y` | Undo, redo |
 
-Tools: `T` terrain, `B` build, `L` landmarks, `I` district, `U` street, `S` stairs, `G` bridge, `K` deck, `O` canopy, `P` path, `D` decorate, `C` paint, `V` copy, `E` erase.
+Tools: `T` terrain, `B` build, `L` landmarks, `I` area, `U` street, `S` stairs, `G` bridge, `K` deck, `O` canopy, `P` path, `D` decorate, `C` paint, `V` copy, `E` erase.
 
-## Load a city in Minecraft
+## Load a build in Minecraft
 
 - **WorldEdit:** put the file in `config/worldedit/schematics` (mod) or `plugins/WorldEdit/schematics` (server), then type `//schem load my_town` and `//paste -a`.
 - **Litematica:** put the file in `.minecraft/schematics`, press M and choose Load Schematics.
