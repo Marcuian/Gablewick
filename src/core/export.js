@@ -19,12 +19,12 @@ class W{ // big-endian NBT writer
 }
 const Sh=x=>[2,x<<16>>16],In=x=>[3,x],Lo=x=>[4,x],BA=x=>[7,x],Str=x=>[8,x],Li=x=>[9,x],Co=x=>[10,x],IA=x=>[11,x],LA=x=>[12,x];
 async function gz(name,root){const w=new W();w.u1(10);w.str(name);w.val(Co(root));return new Uint8Array(await new Response(new Blob([w.b.subarray(0,w.n)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer())}
-function crop(g,ground){
+function crop(g,ground,only){ // only: the numbers of the things to keep, when one building is wanted
   let a=[1e9,1e9,1e9],b=[-1,-1,-1],count=0;const {vox}=g;
-  for(const i of g.touched){if(!vox[i])continue;const x=i%DX,z=Math.floor(i/DX)%DZ,y=Math.floor(i/(DX*DZ));if(!ground&&g.ents[g.own[i]].ground)continue;count++;a=[Math.min(a[0],x),Math.min(a[1],y),Math.min(a[2],z)];b=[Math.max(b[0],x),Math.max(b[1],y),Math.max(b[2],z)]}
+  for(const i of g.touched){if(!vox[i])continue;const x=i%DX,z=Math.floor(i/DX)%DZ,y=Math.floor(i/(DX*DZ));if(only?!only.has(g.own[i]):!ground&&g.ents[g.own[i]].ground)continue;count++;a=[Math.min(a[0],x),Math.min(a[1],y),Math.min(a[2],z)];b=[Math.max(b[0],x),Math.max(b[1],y),Math.max(b[2],z)]}
   if(!count)return null;
   const w=b[0]-a[0]+1,h=b[1]-a[1]+1,l=b[2]-a[2]+1,data=new Uint16Array(w*h*l);let n=0;
-  for(let y=0;y<h;y++)for(let z=0;z<l;z++)for(let x=0;x<w;x++)data[n++]=vox[x+a[0]+DX*(z+a[2]+DZ*(y+a[1]))];
+  for(let y=0;y<h;y++)for(let z=0;z<l;z++)for(let x=0;x<w;x++){const i=x+a[0]+DX*(z+a[2]+DZ*(y+a[1]));data[n++]=only&&!only.has(g.own[i])?0:vox[i]}
   return{w,h,l,data,count,dy:a[1]-YB};
 }
 let DATAV=5141; // data version of the chosen Minecraft version

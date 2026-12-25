@@ -29,3 +29,7 @@ test('all three schematic formats are written',async()=>{
   for(const[f,word]of[['toSchem','BlockData'],['toLitematic','BlockStatePalette'],['toSchematic','Blocks']]){
     const raw=zlib.gunzipSync(Buffer.from(await T[f](c,'test')));assert.equal(raw[0],10,f+' is not NBT');assert.ok(raw.includes(word)||raw.includes('Data'),f+' has no blocks')}
 });
+test('one building can be exported by itself',()=>{
+  const g=T.generate(town([[5,5,2,1],[15,15,1,1]]),opt),all=T.crop(g,true),q=g.byKey.get('s1:5,0,5'),up=g.byKey.get('s1:5,1,5'),one=T.crop(g,true,new Set([q.o,up.o]));
+  assert.ok(one.count>200&&one.count<all.count&&one.w<all.w);
+});

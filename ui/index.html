@@ -84,7 +84,7 @@ input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--tile)}
 @media(min-width:661px) and (max-width:1340px){#dock{left:12px;transform:none;max-width:calc(100vw - 214px)}#dock .tools{flex-wrap:wrap;justify-content:center}#dock .tools button{padding:0 8px}.gap{width:0}}
 @media(max-width:660px){#dock{padding:7px;bottom:8px}#dock .tools{flex-wrap:wrap;justify-content:center}#dock .tools button{padding:0 9px}.gap{display:none}#themes{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;max-width:100%}#themes button{flex:none;min-height:40px}#verbox{display:none}aside.open #verbox{display:block}aside.open .card:not(#verbox){display:none}#strip{gap:3px;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;max-width:100%}#strip button{flex:none}#strip .sw{width:40px}
 aside{width:132px;right:8px;top:8px;gap:6px}.card{padding:8px}#more{display:block}aside:not(.open) #extras{display:none}header{left:12px}header p{font-size:14px}}
-@media(max-height:720px){#more{display:block}aside:not(.open) #extras{display:none}aside.open .card{display:none}}
+@media(max-height:790px){#more{display:block}aside:not(.open) #extras{display:none}aside.open .card{display:none}}
 </style>
 <aside>
   <button class="primary" id="openExport">Export</button>
@@ -98,10 +98,10 @@ aside{width:132px;right:8px;top:8px;gap:6px}.card{padding:8px}#more{display:bloc
     <p id="dims"></p>
   </div>
   <div class="card" id="verbox"><label for="ver">Minecraft version</label><select id="ver"></select></div>
-  <div class="card" id="cutbox"><label for="cut"><span>Cutaway</span><span id="cutv">Off</span></label><input type="range" id="cut" min="3" max="50" value="50"></div>
+  <div class="card" id="cutbox"><label for="cut"><span>Cutaway</span><span id="cutv">Off</span></label><input type="range" id="cut" min="3" max="50" value="50"><label for="hour"><span>Time of day</span><span id="hourv">12:00</span></label><input type="range" id="hour" min="0" max="24" step="0.5" value="12"></div>
   <button id="more" aria-expanded="false" aria-controls="extras">More</button>
   <div class="tools" id="extras">
-    <button id="walk" class="wide">Walk around</button><button id="finds" class="wide">Discoveries</button><button id="photo">Photo</button><button id="night" aria-pressed="false">Night</button>
+    <button id="walk" class="wide">Walk around</button><button id="finds" class="wide">Discoveries</button><button id="photo" class="wide">Photo</button><button id="night" aria-pressed="false">Night</button><button id="motion" aria-pressed="true">Motion</button>
     <button id="save">Save</button><button id="open">Open</button><button id="sound" aria-pressed="true">Sound</button><button id="clear">New town</button>
     
     <input type="file" id="file" accept=".json" hidden>
@@ -160,6 +160,7 @@ details p{margin:4px 0 10px;font-size:15px}code{background:var(--oak2);padding:1
 <dialog id="dlg" aria-labelledby="dt">
   <h2 id="dt">Export to Minecraft</h2>
   <label for="nm">Name</label><input type="text" id="nm" value="my town" maxlength="40">
+  <label for="what">What to export</label><select id="what"><option value="all">The whole town</option><option value="one">One building (click it next)</option></select>
   <label class="f"><input type="checkbox" id="f-schem" checked><b>.schem</b><small>WorldEdit and FAWE, Minecraft 1.16 or newer</small></label>
   <label class="f"><input type="checkbox" id="f-litematic" checked><b>.litematic</b><small>Litematica, Minecraft 1.16 or newer</small></label>
   <label class="f"><input type="checkbox" id="f-schematic" checked><b>.schematic</b><small>Old WorldEdit and MCEdit, Minecraft 1.12</small></label>

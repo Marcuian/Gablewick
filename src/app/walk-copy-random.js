@@ -17,6 +17,11 @@ $('finds').onclick=()=>{drawBook();$('bookdlg').showModal()};$('bookclose').oncl
 
 /* ---------- 12. Copying a building ---------- */
 function houseOf(q){const seen=new Set([q.key]),l=[q];for(let i=0;i<l.length;i++)for(const[a,b,c]of[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]){const k=l[i].l+':'+(l[i].x+a)+','+(l[i].y+b)+','+(l[i].z+c),r=G.byKey.get(k);if(r&&!seen.has(k)){seen.add(k);l.push(r)}}return l}
+function oneBuilding(q){ // the rooms, and the stairs, bridges, decks and canopies that touch them
+  const l=houseOf(q),keep=new Set(l.map(r=>r.o)),near=new Set();
+  G.ents.forEach((e,o)=>{if(!e?.item||e.item.t==='deco')return;for(const i of lists.get(e.key)||[]){const x=i%DX-P,z=Math.floor(i/DX)%DZ-P,y=Math.floor(i/(DX*DZ))-YB;if(l.some(r=>x>=r.X-1&&x<=r.X+r.S&&z>=r.Z-1&&z<=r.Z+r.S&&y>=r.Y-1&&y<=r.Y+r.H+1)){near.add(o);break}}});
+  for(const o of near)keep.add(o);return keep;
+}
 function pickUp(q){const l=houseOf(q),m=['x','y','z'].map(k=>Math.min(...l.map(r=>r[k])));clip={s:SIZES.findIndex(z=>z.S===q.S),cells:l.map(r=>[r.x-m[0],r.y-m[1],r.z-m[2],r.c])};measure();plop(true);strip();ui();notice(`Picked up ${l.length===1?'one room':l.length+' rooms'}. Click the ground to place a copy, R turns it.`)}
 function measure(){clip.w=1+Math.max(...clip.cells.map(c=>c[0]));clip.h=1+Math.max(...clip.cells.map(c=>c[1]));clip.d=1+Math.max(...clip.cells.map(c=>c[2]))}
 function turnClip(){if(!clip)return;clip.cells=clip.cells.map(([x,y,z,c])=>[clip.d-1-z,y,x,c]);measure();plop(true);notice('Turned the copy.')}
@@ -60,7 +65,7 @@ async function give(name,data){ // hosted pages may only hand over zip files
 }
 const told=(p,ok)=>p.then(()=>notice(ok)).catch(e=>notice(e.code==='declined'?'Save cancelled.':e.message||'Could not save.'));
 $('photo').onclick=()=>{const g=grid.visible;grid.visible=false;showBox(null);R.render(scene,cam);const u=cv.toDataURL('image/png');grid.visible=g;dirty=true;told(give(fname()+'.png',bytes(u)),'Picture saved.')};
-$('savelist').onclick=()=>{const c=crop(G,$('o-ground').checked);if(!c)return;const rows=tally(c).map(([n,k])=>`${nice(n)},${k},${Math.floor(k/64)},${k%64}`);
+$('savelist').onclick=()=>{const c=crop(G,$('o-ground').checked,only);if(!c)return;const rows=tally(c).map(([n,k])=>`${nice(n)},${k},${Math.floor(k/64)},${k%64}`);
   give(fname()+'_blocks.csv',new TextEncoder().encode('Block,Count,Full stacks,Left over\r\n'+rows.join('\r\n')+'\r\n')).then(()=>$('msg').textContent='Block list saved.').catch(e=>$('msg').textContent=e.code==='declined'?'Save cancelled.':e.message||'Could not save.')};
 
 /* ---------- 14. A random town ---------- */
@@ -121,7 +126,7 @@ function startWalk(){
   for(let r=0;!best&&r<90;r++)for(let a=0;a<6.28;a+=.4){const x=Math.floor(tx+Math.cos(a)*r)+.5,z=Math.floor(tz+Math.sin(a)*r)+.5;if(!onMap(x|0,z|0)||G.wet(x|0,z|0))continue;const y=G.standAt(x|0,z|0);if(!bump(x,y,z)){best={x,y,z,yaw:view.t};break}}
   if(!best){notice('There is nowhere to stand.');return}
   walker={...best,pitch:0,vy:0,on:true,t:0};held.clear();showBox(null);tell(null);grid.visible=false;deep=G.finds.has('Secret tunnel');if(cutY<1e9){$('cut').value=50;$('cut').oninput({target:$('cut')})}else if(deep)rebuild(true);
-  document.body.classList.add('walking');$('walkpad').hidden=false;$('walkpad').focus();cam.near=.05;cam.far=700;cam.fov=innerWidth<innerHeight?85:70;cam.updateProjectionMatrix();dirty=true;
+  document.body.classList.add('walking');$('walkpad').hidden=false;$('walkpad').focus();cam.near=.05;cam.far=1600;cam.fov=innerWidth<innerHeight?85:70;cam.updateProjectionMatrix();dirty=true;
 }
 function stopWalk(){
   if(!walker)return;view.x=walker.x-HALF;view.z=walker.z-HALF;view.y=Math.max(4,walker.y+3);view.d=Math.min(view.d,120);walker=null;held.clear();document.exitPointerLock?.();
@@ -143,6 +148,7 @@ function walkFrame(t){
   w.eye=w.eye===undefined||Math.abs(w.eye-w.y)>1.5?w.y:w.eye+(w.y-w.eye)*Math.min(1,dt*14);
   cam.position.set(w.x-HALF,w.eye+1.6,w.z-HALF);cam.rotation.set(w.pitch,w.yaw,0,'YXZ');dirty=true;
 }
+addEventListener('keydown',e=>{if(e.key==='Escape'&&choosing){e.preventDefault();choosing=false;only=null;notice(HINT[tool]||'');setTimeout(openExport)}});
 const ARROW={arrowup:'w',arrowdown:'s',arrowleft:'a',arrowright:'d'};
 addEventListener('keydown',e=>{if(!walker)return;const k=e.key.toLowerCase();if(k==='escape'){e.preventDefault();stopWalk()}else if(!e.ctrlKey&&!e.metaKey){e.preventDefault();held.add(ARROW[k]||k)}e.stopImmediatePropagation()},true);
 addEventListener('keyup',e=>{const k=e.key.toLowerCase();held.delete(ARROW[k]||k)},true);addEventListener('blur',()=>held.clear());

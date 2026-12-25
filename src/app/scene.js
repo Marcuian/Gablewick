@@ -8,10 +8,10 @@ const tex=new THREE.DataArrayTexture(new Uint8Array(TILES.length*1024),16,16,TIL
 tex.magFilter=THREE.NearestFilter;tex.minFilter=THREE.LinearMipmapLinearFilter;tex.generateMipmaps=true;tex.colorSpace=THREE.SRGBColorSpace;tex.needsUpdate=true;
 const glow={value:0},mat=new THREE.MeshLambertMaterial({vertexColors:true}),glassMat=new THREE.MeshLambertMaterial({vertexColors:true,transparent:true,depthWrite:false}),glassDepth=new THREE.MeshBasicMaterial({colorWrite:false,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:2}); // only the nearest sheet of glass is drawn
 mat.onBeforeCompile=glassMat.onBeforeCompile=s=>{
-  s.uniforms.tiles={value:tex};s.uniforms.glow=glow;
-  s.vertexShader='attribute vec4 tl;varying vec4 vT;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvT=tl;');
-  s.fragmentShader='precision highp sampler2DArray;uniform sampler2DArray tiles;uniform float glow;varying vec4 vT;\n'+s.fragmentShader
-    .replace('#include <map_fragment>','vec4 tc=texture(tiles,vec3(vT.xy,floor(vT.z+.5)));if(tc.a<.2)discard;diffuseColor*=tc;diffuseColor.a=mix(diffuseColor.a,.93,clamp(vT.w*glow*.7,0.,1.));')
+  s.uniforms.tiles={value:tex};s.uniforms.glow=glow;s.uniforms.clock=clock;
+  s.vertexShader='attribute vec4 tl;varying vec4 vT;varying vec3 vW;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvT=tl;vW=(modelMatrix*vec4(position,1.)).xyz;');
+  s.fragmentShader='precision highp sampler2DArray;uniform sampler2DArray tiles;uniform float glow,clock;varying vec4 vT;varying vec3 vW;\n'+s.fragmentShader
+    .replace('#include <map_fragment>','vec4 tc=texture(tiles,vec3(vT.xy,floor(vT.z+.5)));if(tc.a<.2)discard;diffuseColor*=tc;if(abs(vT.z-'+TI.water+'.)<.5){vec2 q=floor(vW.xz*8.)/8.;float w=sin(q.x*.9+clock*1.1)*sin(q.y*.7-clock*.8)+.6*sin(q.x*2.3-q.y*1.7+clock*1.6);diffuseColor.rgb*=1.+.09*w;diffuseColor.rgb+=.10*step(1.18,w);}diffuseColor.a=mix(diffuseColor.a,.93,clamp(vT.w*glow*.7,0.,1.));')
     .replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=vT.w>1.99?(vT.w-2.)*glow*tc.rgb:vT.w*glow*vec3(1.,.55,.16)*(.35+tc.r);');
 };
 const GLOWS={glass_pane:1,lantern:1.6,campfire:1.6,sea_lantern:2.8,end_rod:2.8,glowstone:2.8,shroomlight:2.9,pearlescent_froglight:3,verdant_froglight:3,ochre_froglight:3,white_stained_glass_pane:1}, HALF=WS/2; // 2 and up: lit in the block's own colour
@@ -26,7 +26,7 @@ const ghost=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry
 const face=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshBasicMaterial({color:'#fff',transparent:true,opacity:.16,depthWrite:false}));face.visible=false;scene.add(face);
 
 const trail=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:'#fff',depthTest:false}));trail.visible=false;trail.renderOrder=9;scene.add(trail);
-let theme=0,ver=0,town=newTown(),size=1,paint=1,tool='build',G=null,undo=[],redo=[],night=false,sound=true,cutY=1e9,turn=0,nid=1;
+let theme=0,ver=0,town=newTown(),size=1,paint=1,tool='build',G=null,undo=[],redo=[],night=false,hour=12,only=null,choosing=false,sound=true,cutY=1e9,turn=0,nid=1;
 let variant={terrain:0,stairs:0,bridge:0,path:1,deck:0,canopy:0,decor:'tree',landmark:'chapel'};
 let walker=null,deep=false,clip=null,quiet=false,lastFinds=new Set(),justFound=false;const found=new Set();
 let meshes=new Map(),hashes=new Map(),lists=new Map(),pops=[],dirty=true,span=70;
@@ -81,20 +81,15 @@ function rebuild(all){
   for(const k of hashes.keys())if(!hs.has(k)){chg.add(k);const m=meshes.get(k);if(m){scene.remove(m);m.geometry.dispose();m.children[0].geometry.dispose();meshes.delete(k)}}
   if(!all)for(const k of chg)for(const l of[lists.get(k),byKey.get(k)])if(l)for(const i of l)for(const j of[i+1,i-1,i+DX,i-DX,i+DX*DZ,i-DX*DZ]){const o=G.own[j];if(o>=0)need.add(o)}
   for(const o of need)if(now.has(o))meshEnt(o,now.get(o));
-  hashes=hs;lists=byKey;
+  hashes=hs;lists=byKey;smokeAt();
   const s=Math.max(r,cx+14);if(Math.abs(s-span)>4){span=s;shade()}
   R.shadowMap.needsUpdate=true;dirty=true;store();ui();
 }
-function shade(){const s=sun.shadow.camera,r=span*1.25;s.left=s.bottom=-r;s.right=s.top=r;s.near=10;s.far=r*5;s.updateProjectionMatrix();sun.position.set(...(night?[-.5,.9,.55]:[.62,.85,.5])).multiplyScalar(span*2.6)}
 function fitGrid(){
   const {S}=SIZES[size],n=Math.floor(WS/S),e=n*S-HALF,v=[];for(let i=0;i<=n;i++)v.push(i*S-HALF,0,-HALF,i*S-HALF,0,e,-HALF,0,i*S-HALF,e,0,i*S-HALF);
   grid.geometry.dispose();grid.geometry=new THREE.BufferGeometry();grid.geometry.setAttribute('position',new THREE.Float32BufferAttribute(v,3));dirty=true;
 }
-function mood(){
-  const a=night?{sky:'#1b2444',sun:'#8ea6ff',si:.75,h:'#4a5a96',g:'#222a3a',hi:1.05,gl:1.3}:{sky:'#bfdfe2',sun:'#ffe9c4',si:2.7,h:'#d6ecff',g:'#8b9a62',hi:1.5,gl:0};
-  col.set(a.sky);scene.background=col.clone();scene.fog=new THREE.Fog(a.sky,330,800);sun.color.set(a.sun);sun.intensity=a.si;hemi.color.set(a.h);hemi.groundColor.set(a.g);hemi.intensity=a.hi;glow.value=a.gl;
-  shade();document.body.classList.toggle('night',night);document.body.style.background=a.sky;$('night').setAttribute('aria-pressed',night);R.shadowMap.needsUpdate=true;dirty=true;
-}
+//@@SKY
 function aim(){const v=view;v.p=Math.max(.06,Math.min(1.5,v.p));v.d=Math.max(20,Math.min(560,v.d));v.x=Math.max(-HALF,Math.min(HALF,v.x));v.z=Math.max(-HALF,Math.min(HALF,v.z));v.y=Math.max(0,Math.min(80,v.y));
   if(walker)return;cam.position.set(v.x+v.d*Math.cos(v.p)*Math.sin(v.t),v.y+v.d*Math.sin(v.p),v.z+v.d*Math.cos(v.p)*Math.cos(v.t));cam.lookAt(v.x,v.y,v.z);dirty=true}
 function fit(){const w=innerWidth,h=innerHeight;R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(w,h,false);cam.aspect=w/h;cam.fov=walker?(w<h?85:70):w<h?48:32;cam.updateProjectionMatrix();dirty=true}
@@ -103,7 +98,7 @@ function frame(t){
   if(stale){stale=false;rebuild()}
   if(walker)walkFrame(t);
   if(pops.length){pops=pops.filter(p=>{const k=(t-p.t)/320,m=meshes.get(p.k);if(!m)return false;if(k>=1){m.scale.set(1,1,1);return false}const e=1+Math.sin(k*Math.PI*2.2)*(1-k)*.16;m.scale.set(2-e,e,2-e);return true});R.shadowMap.needsUpdate=true;dirty=true}
-  if(dirty){dirty=false;R.render(scene,cam)}requestAnimationFrame(frame);
+  live(t);if(dirty){dirty=false;R.render(scene,cam)}requestAnimationFrame(frame);
 }
 
 /* ---------- 8. Where does the pointer land? ---------- */

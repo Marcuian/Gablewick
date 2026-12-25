@@ -118,10 +118,10 @@ const tex=new THREE.DataArrayTexture(new Uint8Array(TILES.length*1024),16,16,TIL
 tex.magFilter=THREE.NearestFilter;tex.minFilter=THREE.LinearMipmapLinearFilter;tex.generateMipmaps=true;tex.colorSpace=THREE.SRGBColorSpace;tex.needsUpdate=true;
 const glow={value:0},mat=new THREE.MeshLambertMaterial({vertexColors:true}),glassMat=new THREE.MeshLambertMaterial({vertexColors:true,transparent:true,depthWrite:false}),glassDepth=new THREE.MeshBasicMaterial({colorWrite:false,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:2}); // only the nearest sheet of glass is drawn
 mat.onBeforeCompile=glassMat.onBeforeCompile=s=>{
-  s.uniforms.tiles={value:tex};s.uniforms.glow=glow;
-  s.vertexShader='attribute vec4 tl;varying vec4 vT;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvT=tl;');
-  s.fragmentShader='precision highp sampler2DArray;uniform sampler2DArray tiles;uniform float glow;varying vec4 vT;\n'+s.fragmentShader
-    .replace('#include <map_fragment>','vec4 tc=texture(tiles,vec3(vT.xy,floor(vT.z+.5)));if(tc.a<.2)discard;diffuseColor*=tc;diffuseColor.a=mix(diffuseColor.a,.93,clamp(vT.w*glow*.7,0.,1.));')
+  s.uniforms.tiles={value:tex};s.uniforms.glow=glow;s.uniforms.clock=clock;
+  s.vertexShader='attribute vec4 tl;varying vec4 vT;varying vec3 vW;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvT=tl;vW=(modelMatrix*vec4(position,1.)).xyz;');
+  s.fragmentShader='precision highp sampler2DArray;uniform sampler2DArray tiles;uniform float glow,clock;varying vec4 vT;varying vec3 vW;\n'+s.fragmentShader
+    .replace('#include <map_fragment>','vec4 tc=texture(tiles,vec3(vT.xy,floor(vT.z+.5)));if(tc.a<.2)discard;diffuseColor*=tc;if(abs(vT.z-'+TI.water+'.)<.5){vec2 q=floor(vW.xz*8.)/8.;float w=sin(q.x*.9+clock*1.1)*sin(q.y*.7-clock*.8)+.6*sin(q.x*2.3-q.y*1.7+clock*1.6);diffuseColor.rgb*=1.+.09*w;diffuseColor.rgb+=.10*step(1.18,w);}diffuseColor.a=mix(diffuseColor.a,.93,clamp(vT.w*glow*.7,0.,1.));')
     .replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=vT.w>1.99?(vT.w-2.)*glow*tc.rgb:vT.w*glow*vec3(1.,.55,.16)*(.35+tc.r);');
 };
 const GLOWS={glass_pane:1,lantern:1.6,campfire:1.6,sea_lantern:2.8,end_rod:2.8,glowstone:2.8,shroomlight:2.9,pearlescent_froglight:3,verdant_froglight:3,ochre_froglight:3,white_stained_glass_pane:1}, HALF=WS/2; // 2 and up: lit in the block's own colour
@@ -136,7 +136,7 @@ const ghost=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry
 const face=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshBasicMaterial({color:'#fff',transparent:true,opacity:.16,depthWrite:false}));face.visible=false;scene.add(face);
 
 const trail=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:'#fff',depthTest:false}));trail.visible=false;trail.renderOrder=9;scene.add(trail);
-let theme=0,ver=0,town=newTown(),size=1,paint=1,tool='build',G=null,undo=[],redo=[],night=false,sound=true,cutY=1e9,turn=0,nid=1;
+let theme=0,ver=0,town=newTown(),size=1,paint=1,tool='build',G=null,undo=[],redo=[],night=false,hour=12,only=null,choosing=false,sound=true,cutY=1e9,turn=0,nid=1;
 let variant={terrain:0,stairs:0,bridge:0,path:1,deck:0,canopy:0,decor:'tree',landmark:'chapel'};
 let walker=null,deep=false,clip=null,quiet=false,lastFinds=new Set(),justFound=false;const found=new Set();
 let meshes=new Map(),hashes=new Map(),lists=new Map(),pops=[],dirty=true,span=70;
@@ -191,19 +191,51 @@ function rebuild(all){
   for(const k of hashes.keys())if(!hs.has(k)){chg.add(k);const m=meshes.get(k);if(m){scene.remove(m);m.geometry.dispose();m.children[0].geometry.dispose();meshes.delete(k)}}
   if(!all)for(const k of chg)for(const l of[lists.get(k),byKey.get(k)])if(l)for(const i of l)for(const j of[i+1,i-1,i+DX,i-DX,i+DX*DZ,i-DX*DZ]){const o=G.own[j];if(o>=0)need.add(o)}
   for(const o of need)if(now.has(o))meshEnt(o,now.get(o));
-  hashes=hs;lists=byKey;
+  hashes=hs;lists=byKey;smokeAt();
   const s=Math.max(r,cx+14);if(Math.abs(s-span)>4){span=s;shade()}
   R.shadowMap.needsUpdate=true;dirty=true;store();ui();
 }
-function shade(){const s=sun.shadow.camera,r=span*1.25;s.left=s.bottom=-r;s.right=s.top=r;s.near=10;s.far=r*5;s.updateProjectionMatrix();sun.position.set(...(night?[-.5,.9,.55]:[.62,.85,.5])).multiplyScalar(span*2.6)}
 function fitGrid(){
   const {S}=SIZES[size],n=Math.floor(WS/S),e=n*S-HALF,v=[];for(let i=0;i<=n;i++)v.push(i*S-HALF,0,-HALF,i*S-HALF,0,e,-HALF,0,i*S-HALF,e,0,i*S-HALF);
   grid.geometry.dispose();grid.geometry=new THREE.BufferGeometry();grid.geometry.setAttribute('position',new THREE.Float32BufferAttribute(v,3));dirty=true;
 }
+// the sky through the day: each row is an hour with its colours and light
+const DAY=[ // hour, sky, sun, strength, light from above, light from below, its strength, lamps
+ [0,'#1b2444','#8ea6ff',.75,'#4a5a96','#222a3a',1.05,1.3],[4.8,'#1f2a4e','#8ea6ff',.7,'#52629c','#262e40',1.05,1.3],[6,'#d9a79a','#ffbd8c',2.3,'#d3c4dc','#7d7a68',1.5,.45],[7.5,'#c9dbe0','#ffdcae',2.2,'#d2e2f4','#87935f',1.4,.08],
+ [10,'#bfdfe2','#ffe9c4',2.7,'#d6ecff','#8b9a62',1.5,0],[15,'#bfdfe2','#ffe9c4',2.7,'#d6ecff','#8b9a62',1.5,0],[17.6,'#f0c391','#ffc07e',2.7,'#e6d3d8','#8c8764',1.5,.12],[19,'#d98a6c','#ffa066',2.5,'#c8a8cc','#6d6670',1.45,.7],[20.2,'#4a4470','#9a8ad8',.8,'#5f619e','#2a2e40',1.05,1.2],[21.5,'#1b2444','#8ea6ff',.75,'#4a5a96','#222a3a',1.05,1.3],[24,'#1b2444','#8ea6ff',.75,'#4a5a96','#222a3a',1.05,1.3]];
+const cA=new THREE.Color(),cB=new THREE.Color(),mixC=(a,b,k)=>cA.set(a).lerp(cB.set(b),k).clone();
+function sunAt(){ // low in the east at six, high at noon, low in the west by evening; the moon has its own place
+  if(hour<5.4||hour>19.8)return[-.5,.9,.55]; const k=(hour-5.4)/14.4,a=Math.PI*k;return[Math.cos(a)*.95,.22+Math.sin(a)*.8,.5];
+}
+function shade(){const s=sun.shadow.camera,r=span*1.25;s.left=s.bottom=-r;s.right=s.top=r;s.near=10;s.far=r*5;s.updateProjectionMatrix();sun.position.set(...sunAt()).normalize().multiplyScalar(span*3)}
 function mood(){
-  const a=night?{sky:'#1b2444',sun:'#8ea6ff',si:.75,h:'#4a5a96',g:'#222a3a',hi:1.05,gl:1.3}:{sky:'#bfdfe2',sun:'#ffe9c4',si:2.7,h:'#d6ecff',g:'#8b9a62',hi:1.5,gl:0};
-  col.set(a.sky);scene.background=col.clone();scene.fog=new THREE.Fog(a.sky,330,800);sun.color.set(a.sun);sun.intensity=a.si;hemi.color.set(a.h);hemi.groundColor.set(a.g);hemi.intensity=a.hi;glow.value=a.gl;
-  shade();document.body.classList.toggle('night',night);document.body.style.background=a.sky;$('night').setAttribute('aria-pressed',night);R.shadowMap.needsUpdate=true;dirty=true;
+  let i=1;while(DAY[i][0]<hour)i++;const a=DAY[i-1],b=DAY[i],k=(hour-a[0])/(b[0]-a[0]||1),L=n=>a[n]+(b[n]-a[n])*k,sky=mixC(a[1],b[1],k);night=hour<5.6||hour>=19.6;
+  scene.background=sky;scene.fog=new THREE.Fog(sky,330,800);sun.color.copy(mixC(a[2],b[2],k));sun.intensity=L(3);hemi.color.copy(mixC(a[4],b[4],k));hemi.groundColor.copy(mixC(a[5],b[5],k));hemi.intensity=L(6);glow.value=L(7);
+  cloudMat.color.copy(sky).lerp(cB.set(night?'#2c3764':'#ffffff'),night?.6:.8);stars.material.opacity=Math.max(0,Math.min(1,(glow.value-.7)*1.8));stars.visible=stars.material.opacity>0;puffMat.color.set(night?'#6d7390':'#e9e6e0');
+  const d=sunAt(),q=new THREE.Vector3(...d).normalize();disc.userData.d=q;disc.material.color.set(night?'#e6ecff':'#fff3c9');disc.scale.setScalar(night?70:90);
+  shade();document.body.classList.toggle('night',night);document.body.style.background='#'+sky.getHexString();$('night').setAttribute('aria-pressed',night);$('hour').value=hour;$('hourv').textContent=String(Math.floor(hour)).padStart(2,'0')+':'+(hour%1?'30':'00');R.shadowMap.needsUpdate=true;dirty=true;
+}
+// stars, a square sun and moon, and blocky clouds; clouds only show when you are down among the houses
+const stars=(()=>{const v=[];for(let i=0;i<700;i++){const a=rnd(i,1,3)*6.283,h=.05+rnd(i,2,3)*.95,r=Math.sqrt(1-h*h);v.push(Math.cos(a)*r*1000,h*1000,Math.sin(a)*r*1000)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));const p=new THREE.Points(g,new THREE.PointsMaterial({color:'#dfe6ff',size:2.2,sizeAttenuation:false,transparent:true,fog:false,depthWrite:false}));p.frustumCulled=false;p.renderOrder=-3;scene.add(p);return p})();
+const disc=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({fog:false,depthWrite:false,transparent:true}));disc.renderOrder=-2;disc.frustumCulled=false;scene.add(disc);
+const cloudMat=new THREE.MeshBasicMaterial({transparent:true,opacity:.75,fog:false,depthWrite:false}),clouds=new THREE.Group();
+for(let i=0;i<26;i++){const m=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),cloudMat);m.scale.set(36+rnd(i,1,9)*70,7,22+rnd(i,2,9)*46);m.position.set((rnd(i,3,9)-.5)*1100,150+rnd(i,4,9)*22,(rnd(i,5,9)-.5)*1100);clouds.add(m)}scene.add(clouds);
+// smoke: little cubes that rise, drift and shrink above every open fire
+const clock={value:0},PUFF=7,puffMat=new THREE.MeshLambertMaterial({transparent:true,opacity:.55,depthWrite:false});
+puffMat.onBeforeCompile=s=>{s.uniforms.clock=clock;s.vertexShader='uniform float clock;attribute vec4 rise;\n'+s.vertexShader.replace('#include <begin_vertex>','float k=fract(clock*.085+rise.x);float grow=(.25+k*1.1)*smoothstep(0.,.12,k)*(1.-smoothstep(.65,1.,k));vec3 transformed=position*grow*rise.z+vec3(sin(k*5.+rise.x*20.)*.35+k*k*2.6,k*rise.y,cos(k*4.+rise.x*31.)*.35+k*.8);')};
+let puffs=null;
+function smokeAt(){
+  if(puffs){scene.remove(puffs);puffs.geometry.dispose();puffs.dispose();puffs=null}
+  const src=[];for(const i of G.touched){if(REG[G.vox[i]].kind!=='campfire')continue;const x=i%DX-P,z=Math.floor(i/DX)%DZ-P,y=Math.floor(i/(DX*DZ))-YB;if(y>=cutY)continue;let open=true;for(let r=1;r<9&&open;r++)if(isOp(G.get(x,y+r,z)))open=false;if(open)src.push([x,y,z,REG[G.vox[i]].p.signal_fire==='true'?17:9])}
+  src.length=Math.min(src.length,260);if(!src.length)return;
+  const g=new THREE.BoxGeometry(1,1,1),r=new Float32Array(src.length*PUFF*4),m=new THREE.Matrix4();puffs=new THREE.InstancedMesh(g,puffMat,src.length*PUFF);
+  src.forEach(([x,y,z,h],n)=>{for(let k=0;k<PUFF;k++){const i=n*PUFF+k;puffs.setMatrixAt(i,m.makeTranslation(x+.5-HALF,y+.8,z+.5-HALF));r.set([k/PUFF+rnd(x,y,z,k)*.1,h,h>9?1.25:.85,0],i*4)}});
+  g.setAttribute('rise',new THREE.InstancedBufferAttribute(r,4));puffs.frustumCulled=false;puffs.renderOrder=3;scene.add(puffs);
+}
+let motion=!still&&!window.__quiet,lastDraw=0;
+function live(t){ // keeps the picture moving, at most thirty times a second
+  if(motion&&!document.hidden&&t-lastDraw>32){clock.value=t/1000;clouds.position.x=(t/1000*1.3)%300-150;dirty=true}
+  if(!dirty)return;lastDraw=t;stars.position.copy(cam.position);disc.position.copy(disc.userData.d).multiplyScalar(900).add(cam.position);disc.lookAt(cam.position);clouds.visible=cam.position.y<105;
 }
 function aim(){const v=view;v.p=Math.max(.06,Math.min(1.5,v.p));v.d=Math.max(20,Math.min(560,v.d));v.x=Math.max(-HALF,Math.min(HALF,v.x));v.z=Math.max(-HALF,Math.min(HALF,v.z));v.y=Math.max(0,Math.min(80,v.y));
   if(walker)return;cam.position.set(v.x+v.d*Math.cos(v.p)*Math.sin(v.t),v.y+v.d*Math.sin(v.p),v.z+v.d*Math.cos(v.p)*Math.cos(v.t));cam.lookAt(v.x,v.y,v.z);dirty=true}
@@ -213,7 +245,7 @@ function frame(t){
   if(stale){stale=false;rebuild()}
   if(walker)walkFrame(t);
   if(pops.length){pops=pops.filter(p=>{const k=(t-p.t)/320,m=meshes.get(p.k);if(!m)return false;if(k>=1){m.scale.set(1,1,1);return false}const e=1+Math.sin(k*Math.PI*2.2)*(1-k)*.16;m.scale.set(2-e,e,2-e);return true});R.shadowMap.needsUpdate=true;dirty=true}
-  if(dirty){dirty=false;R.render(scene,cam)}requestAnimationFrame(frame);
+  live(t);if(dirty){dirty=false;R.render(scene,cam)}requestAnimationFrame(frame);
 }
 
 /* ---------- 8. Where does the pointer land? ---------- */
@@ -523,6 +555,7 @@ function tell(h){ // names the block under the pointer
   $('blk').textContent=at?nice(id?REG[id].name:'grass_block'):'';$('blk').hidden=!at;
 }
 function act(e,del){
+  if(choosing){const h=pick(e);if(!h?.ent?.cell){notice('Click a building.');return}only=oneBuilding(h.ent);choosing=false;notice(HINT[tool]||'');openExport();return}
   const h=pick(e);if(!h)return;
   if(del||tool==='erase'){if(!erase(h)&&h.ground){stroke={};const s=snap();drawTo(h,true);if(stroke.changed){undo.push(s);redo=[];plop(false)}stroke=null}}
   else if(tool==='build')addRoom(roomTarget(h));
@@ -617,7 +650,7 @@ function ui(){
   const {S,H}=SIZES[size];$('dims').textContent=tool==='stairs'?(variant.stairs===6?[5,7,9][size]+' across':variant.stairs===4?'Stair tower':variant.stairs===11?'Ladder':[2,3,4][size]+' wide'):tool==='bridge'?([5,8].includes(variant.bridge)?[5,7,9]:variant.bridge===3?[3,3,5]:[3,5,7])[size]+' wide':tool==='terrain'?2*TR()+1+' across':tool==='deck'?[5,7,9][size]+' wide, or drag':tool==='canopy'?[3,4,5][size]+' high':tool==='erase'?'Rubs '+[3,5,7][size]+' wide':tool==='path'?(isLine()?(variant.path===6?'Fence':[1,2,3][size]+' high'):[1,3,5][size]+' wide'):tool==='copy'?(clip?clip.cells.length+(clip.cells.length>1?' rooms':' room'):'Pick a building'):tool==='landmark'?'Next building':tool==='decor'?'Next decoration':`${S} × ${S}, ${H} high`;
   $('knob').style.transform=`rotate(${[-128,0,128][size]}deg)`;document.querySelectorAll('#dial [role=radio]').forEach((e,i)=>e.setAttribute('aria-checked',i===size));
 }
-const state=()=>({v:2,...JSON.parse(snap()),size,paint,theme,ver:VERSIONS[ver].dv,variant,night,sound,view:{...view},name:$('nm').value});
+const state=()=>({v:2,...JSON.parse(snap()),size,paint,theme,ver:VERSIONS[ver].dv,variant,night,hour,motion,sound,view:{...view},name:$('nm').value});
 let storeT;const store=()=>{clearTimeout(storeT);storeT=setTimeout(()=>{try{localStorage.setItem('gablewick',JSON.stringify(state()))}catch{}},250)};
 function restore(s){
   if(!s||!Array.isArray(s.cells))return false;const int=Number.isInteger,t=newTown();let top=1;
@@ -631,7 +664,7 @@ function restore(s){
     const z=[0,1,2].includes(s.size)?s.size:1,off=Math.floor((WS/SIZES[z].S-16)/2);
     for(let i=0;i+1<s.cells.length;i+=2){const k=s.cells[i],v=s.cells[i+1];if(int(k)&&k>=0&&k<3072&&STYLES[v])t.cells.set(`s${z}:${k%16+off},${Math.floor(k/256)},${Math.floor(k/16)%16+off}`,v)}
   }
-  town=t;nid=top;if([0,1,2].includes(s.size))size=s.size;if(THEMES[s.theme])theme=s.theme;if(STYLES[s.paint])paint=s.paint;{const i=VERSIONS.findIndex(v=>v.dv===s.ver);setVersion(i<0?0:i)}if('night'in s)night=!!s.night;if('sound'in s)sound=!!s.sound;if(typeof s.name==='string')$('nm').value=s.name.slice(0,40);
+  town=t;nid=top;if([0,1,2].includes(s.size))size=s.size;if(THEMES[s.theme])theme=s.theme;if(STYLES[s.paint])paint=s.paint;{const i=VERSIONS.findIndex(v=>v.dv===s.ver);setVersion(i<0?0:i)}if(s.hour>=0&&s.hour<=24)hour=+s.hour;else if('night'in s)hour=s.night?22:12;if('motion'in s&&!still&&!window.__quiet){motion=!!s.motion;$('motion').setAttribute('aria-pressed',motion)}if('sound'in s)sound=!!s.sound;if(typeof s.name==='string')$('nm').value=s.name.slice(0,40);
   if(s.view)for(const k in view)if(Number.isFinite(s.view[k]))view[k]=s.view[k];
   if(s.variant)for(const k in variant)if((k==='decor'?ALLDECOR:k==='landmark'?ALLMARKS:PICKS[k]).some(p=>p[0]===s.variant[k]))variant[k]=s.variant[k];setTheme(theme);return true;
 }
@@ -648,7 +681,8 @@ $('sthemes').onclick=e=>{const b=e.target.closest('button');if(b){setupTheme=+b.
 const begin=example=>{setVersion(+$('sver').value);setTheme(setupTheme);if($('setup').dataset.first){undo=[];redo=[]}else if(town.cells.size||town.items.length||town.paths.size||town.height.size)mark();town=newTown();regen();if(example==='random')randomTown();else if(example)sample();$('setup').close();tool='build';refresh();notice(undo.length?'New town. Undo brings the old one back.':HINT[tool])};
 $('sempty').onclick=()=>begin(false);$('sexample').onclick=()=>begin(true);$('srandom').onclick=()=>begin('random');
 $('clear').onclick=()=>openSetup(false);
-$('night').onclick=()=>{night=!night;mood();store()};$('sound').onclick=()=>{sound=!sound;$('sound').setAttribute('aria-pressed',sound);store()};
+$('night').onclick=()=>{hour=night?12:22;mood();store()};$('hour').oninput=e=>{hour=+e.target.value;mood();store()};
+$('motion').onclick=()=>{motion=!motion;$('motion').setAttribute('aria-pressed',motion);store();dirty=true};$('motion').setAttribute('aria-pressed',motion);$('sound').onclick=()=>{sound=!sound;$('sound').setAttribute('aria-pressed',sound);store()};
 const app=window.gablewickApp||null, hosted=!app&&!!window.claude?.use, dl=hosted?window.claude.use('downloads').catch(()=>null):null;
 async function deliver(name,data){
   if(app){const r=await app.saveAs(name,typeof data==='string'?data:new Uint8Array(data));if(!r)throw{code:'declined'};return r}
@@ -666,10 +700,13 @@ const stacks=k=>k<64?'':[Math.floor(k/64)+(k<128?' stack':' stacks'),k%64||''].f
 function blockList(c){ // what the town is made of, counted the way a chest is
   $('blocks').innerHTML=tally(c).map(([n,k])=>`<li><i style="background:${n==='light'?'none':swatch(n)}"></i><span>${nice(n)}${n==='light'?' (invisible)':''}<small>${stacks(k)}</small></span><b>${k.toLocaleString('en')}</b></li>`).join('');
 }
-function sum(){const c=crop(G,$('o-ground').checked);$('sum').textContent=c?`${c.w} × ${c.l} blocks, ${c.h} high. ${c.count.toLocaleString('en')} blocks in all.`:'The meadow is empty.';blockList(c);const n=FM.filter(wanted).length;$('go').disabled=!c||!n;$('go').textContent=app?'Export':hosted?'Download zip':n>1?`Download ${n} files`:'Download'}
-$('openExport').onclick=()=>{$('msg').textContent='';sum();if(app)targets();$('dlg').showModal()};$('close').onclick=()=>$('dlg').close();
+function sum(){const c=crop(G,$('o-ground').checked,only);$('sum').textContent=c?`${only?'One building. ':''}${c.w} × ${c.l} blocks, ${c.h} high. ${c.count.toLocaleString('en')} blocks in all.`:'The meadow is empty.';blockList(c);const n=FM.filter(wanted).length;$('go').disabled=!c||!n;$('go').textContent=app?'Export':hosted?'Download zip':n>1?`Download ${n} files`:'Download'}
+$('openExport').onclick=()=>{only=null;openExport()};
+function openExport(){$('msg').textContent='';$('what').value=only?'one':'all';$('o-ground').disabled=!!only;sum();if(app)targets();$('dlg').showModal()}
+$('what').onchange=e=>{if(e.target.value==='one'){choosing=true;$('dlg').close();notice('Click the building you want to export. Esc goes back.')}else{only=null;$('o-ground').disabled=false;sum()}};
+$('close').onclick=()=>$('dlg').close();
 $('o-furn').onchange=$('o-inside').onchange=()=>{rebuild(true);sum()};for(const f of FM)$('f-'+f).onchange=sum;$('o-ground').onchange=sum;$('nm').onchange=store;
-async function files(){const c=crop(G,$('o-ground').checked),n=fname(),mk={schem:toSchem,litematic:toLitematic,schematic:toSchematic},o=[];for(const f of FM)if(wanted(f))o.push({name:n+'.'+f,data:await mk[f](c,n)});return o}
+async function files(){const c=crop(G,$('o-ground').checked,only),n=fname(),mk={schem:toSchem,litematic:toLitematic,schematic:toSchematic},o=[];for(const f of FM)if(wanted(f))o.push({name:n+'.'+f,data:await mk[f](c,n)});return o}
 // desktop app only: write straight into a Minecraft installation or a folder of your choice
 async function targets(pickIt){const t=await app.targets(),s=$('inst');s.replaceChildren(...t.list.map(x=>new Option(x.name,x.path)),new Option('Choose a folder…','?'));s.value=pickIt||(t.list.some(x=>x.path===t.last)?t.last:t.list[0]?.path??'?')}
 if(app){$('appbox').hidden=false;$('inst').onchange=async()=>{if($('inst').value==='?'){const p=await app.chooseFolder();await targets(p||undefined)}}}
@@ -736,6 +773,11 @@ $('finds').onclick=()=>{drawBook();$('bookdlg').showModal()};$('bookclose').oncl
 
 /* ---------- 12. Copying a building ---------- */
 function houseOf(q){const seen=new Set([q.key]),l=[q];for(let i=0;i<l.length;i++)for(const[a,b,c]of[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]){const k=l[i].l+':'+(l[i].x+a)+','+(l[i].y+b)+','+(l[i].z+c),r=G.byKey.get(k);if(r&&!seen.has(k)){seen.add(k);l.push(r)}}return l}
+function oneBuilding(q){ // the rooms, and the stairs, bridges, decks and canopies that touch them
+  const l=houseOf(q),keep=new Set(l.map(r=>r.o)),near=new Set();
+  G.ents.forEach((e,o)=>{if(!e?.item||e.item.t==='deco')return;for(const i of lists.get(e.key)||[]){const x=i%DX-P,z=Math.floor(i/DX)%DZ-P,y=Math.floor(i/(DX*DZ))-YB;if(l.some(r=>x>=r.X-1&&x<=r.X+r.S&&z>=r.Z-1&&z<=r.Z+r.S&&y>=r.Y-1&&y<=r.Y+r.H+1)){near.add(o);break}}});
+  for(const o of near)keep.add(o);return keep;
+}
 function pickUp(q){const l=houseOf(q),m=['x','y','z'].map(k=>Math.min(...l.map(r=>r[k])));clip={s:SIZES.findIndex(z=>z.S===q.S),cells:l.map(r=>[r.x-m[0],r.y-m[1],r.z-m[2],r.c])};measure();plop(true);strip();ui();notice(`Picked up ${l.length===1?'one room':l.length+' rooms'}. Click the ground to place a copy, R turns it.`)}
 function measure(){clip.w=1+Math.max(...clip.cells.map(c=>c[0]));clip.h=1+Math.max(...clip.cells.map(c=>c[1]));clip.d=1+Math.max(...clip.cells.map(c=>c[2]))}
 function turnClip(){if(!clip)return;clip.cells=clip.cells.map(([x,y,z,c])=>[clip.d-1-z,y,x,c]);measure();plop(true);notice('Turned the copy.')}
@@ -779,7 +821,7 @@ async function give(name,data){ // hosted pages may only hand over zip files
 }
 const told=(p,ok)=>p.then(()=>notice(ok)).catch(e=>notice(e.code==='declined'?'Save cancelled.':e.message||'Could not save.'));
 $('photo').onclick=()=>{const g=grid.visible;grid.visible=false;showBox(null);R.render(scene,cam);const u=cv.toDataURL('image/png');grid.visible=g;dirty=true;told(give(fname()+'.png',bytes(u)),'Picture saved.')};
-$('savelist').onclick=()=>{const c=crop(G,$('o-ground').checked);if(!c)return;const rows=tally(c).map(([n,k])=>`${nice(n)},${k},${Math.floor(k/64)},${k%64}`);
+$('savelist').onclick=()=>{const c=crop(G,$('o-ground').checked,only);if(!c)return;const rows=tally(c).map(([n,k])=>`${nice(n)},${k},${Math.floor(k/64)},${k%64}`);
   give(fname()+'_blocks.csv',new TextEncoder().encode('Block,Count,Full stacks,Left over\r\n'+rows.join('\r\n')+'\r\n')).then(()=>$('msg').textContent='Block list saved.').catch(e=>$('msg').textContent=e.code==='declined'?'Save cancelled.':e.message||'Could not save.')};
 
 /* ---------- 14. A random town ---------- */
@@ -840,7 +882,7 @@ function startWalk(){
   for(let r=0;!best&&r<90;r++)for(let a=0;a<6.28;a+=.4){const x=Math.floor(tx+Math.cos(a)*r)+.5,z=Math.floor(tz+Math.sin(a)*r)+.5;if(!onMap(x|0,z|0)||G.wet(x|0,z|0))continue;const y=G.standAt(x|0,z|0);if(!bump(x,y,z)){best={x,y,z,yaw:view.t};break}}
   if(!best){notice('There is nowhere to stand.');return}
   walker={...best,pitch:0,vy:0,on:true,t:0};held.clear();showBox(null);tell(null);grid.visible=false;deep=G.finds.has('Secret tunnel');if(cutY<1e9){$('cut').value=50;$('cut').oninput({target:$('cut')})}else if(deep)rebuild(true);
-  document.body.classList.add('walking');$('walkpad').hidden=false;$('walkpad').focus();cam.near=.05;cam.far=700;cam.fov=innerWidth<innerHeight?85:70;cam.updateProjectionMatrix();dirty=true;
+  document.body.classList.add('walking');$('walkpad').hidden=false;$('walkpad').focus();cam.near=.05;cam.far=1600;cam.fov=innerWidth<innerHeight?85:70;cam.updateProjectionMatrix();dirty=true;
 }
 function stopWalk(){
   if(!walker)return;view.x=walker.x-HALF;view.z=walker.z-HALF;view.y=Math.max(4,walker.y+3);view.d=Math.min(view.d,120);walker=null;held.clear();document.exitPointerLock?.();
@@ -862,6 +904,7 @@ function walkFrame(t){
   w.eye=w.eye===undefined||Math.abs(w.eye-w.y)>1.5?w.y:w.eye+(w.y-w.eye)*Math.min(1,dt*14);
   cam.position.set(w.x-HALF,w.eye+1.6,w.z-HALF);cam.rotation.set(w.pitch,w.yaw,0,'YXZ');dirty=true;
 }
+addEventListener('keydown',e=>{if(e.key==='Escape'&&choosing){e.preventDefault();choosing=false;only=null;notice(HINT[tool]||'');setTimeout(openExport)}});
 const ARROW={arrowup:'w',arrowdown:'s',arrowleft:'a',arrowright:'d'};
 addEventListener('keydown',e=>{if(!walker)return;const k=e.key.toLowerCase();if(k==='escape'){e.preventDefault();stopWalk()}else if(!e.ctrlKey&&!e.metaKey){e.preventDefault();held.add(ARROW[k]||k)}e.stopImmediatePropagation()},true);
 addEventListener('keyup',e=>{const k=e.key.toLowerCase();held.delete(ARROW[k]||k)},true);addEventListener('blur',()=>held.clear());
@@ -873,7 +916,7 @@ addEventListener('keyup',e=>{const k=e.key.toLowerCase();held.delete(ARROW[k]||k
  $('walkexit').onclick=stopWalk;$('walk').onclick=startWalk;}
 function start(d){
   readFound();  let s=d&&Array.isArray(d.cells)?d:null;if(!s)try{s=JSON.parse(localStorage.getItem('gablewick')||localStorage.getItem('hamlet'))}catch{}
-  const t=document.documentElement.dataset.theme;night=t?t==='dark':app?false:matchMedia('(prefers-color-scheme:dark)').matches;
+  const t=document.documentElement.dataset.theme;hour=(t?t==='dark':app?false:matchMedia('(prefers-color-scheme:dark)').matches)?22:12;
   const fresh=!restore(s);if(fresh){setVersion(0);regen();sample()}
   fit();refresh();$('load').hidden=true;requestAnimationFrame(frame);if(fresh&&!window.__quiet)openSetup(true);
 }

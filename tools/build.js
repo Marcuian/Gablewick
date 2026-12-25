@@ -6,5 +6,5 @@ const c=n=>read('core',n),a=n=>read('app',n);
 const items=['stairs-bridges-decks','angled-tracks','linked-decks-canopies','themed-buildings','joins-and-surprises','more-surprises','links-and-secrets','furniture','nordic-steampunk-landmarks'].map(c).join('');
 const core=c('blocks')+c('versions-and-themes')+put(c('generator'),'//@@ITEMS',items)+c('bridge-profile')+c('track-lines')+c('export');
 let app='{\n'+a('textures-and-shapes')+a('scene')+a('editing-and-ui');
-app=put(app,'//@@TARGETS',a('targets'));app=put(app,'//@@DECOR',a('decor-targets'));app=put(app,'//@@EXTRAS',a('walk-copy-random'));
+app=put(app,'//@@TARGETS',a('targets'));app=put(app,'//@@DECOR',a('decor-targets'));app=put(app,'//@@SKY',a('sky-and-motion'));app=put(app,'//@@EXTRAS',a('walk-copy-random'));
 for(const[name,text]of[['core.js',core],['app.js',app]]){new vm.Script(text,{filename:name});fs.writeFileSync(path.join(root,'ui',name),text);console.log('ui/'+name,Math.round(text.length/1024)+' KB')}

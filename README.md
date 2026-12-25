@@ -9,6 +9,7 @@ Every click adds a room, and the walls, roofs, doors and furniture sort themselv
 | | |
 |---|---|
 | ![A Japanese town](docs/japanese.png) | ![A cyberpunk town at night](docs/cyberpunk.png) |
+| ![A seaside town at sunset](docs/sunset.png) | ![Walking through a street](docs/street.png) |
 | ![A Nordic village](docs/nordic.png) | ![A steampunk town](docs/steampunk.png) |
 | ![Inside a furnished building](docs/inside.png) | ![A desert town](docs/desert.png) |
 
@@ -20,7 +21,9 @@ Every click adds a room, and the walls, roofs, doors and furniture sort themselv
 - **Tools** for terrain, water, stairs, bridges at any angle, decks, canopies, paths and decorations
 - **56 discoveries**: designs that appear only when you build in certain shapes, such as a town gate between two towers
 - **Furnished rooms**, with a cutaway to look inside and a mode for walking around on foot
+- **Any time of day**, from sunrise to a starry night, with chimney smoke and moving water
 - **Copy** whole buildings, or start from a **random town**
+- **Export** the whole town or just one building
 - **Minecraft 1.12.2 to 26.4.1**: only blocks from the version you pick are used
 - A **block list** counted in stacks, for building by hand
 
