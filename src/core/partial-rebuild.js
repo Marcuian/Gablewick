@@ -2,14 +2,14 @@
 function shiftTown(t,d){
   const to={},lats=newTown().lats;for(const l in t.lats){const L=t.lats[l],std=/^s\d$/.test(l),n=std?'t'+L.s:/^t\d$/.test(l)?l:`g${L.s}_${L.ox+d}_${L.oy}_${L.oz+d}`;to[l]=n;lats[n]={s:L.s,ox:L.ox+d,oy:L.oy,oz:L.oz+d}}
   const key=k=>{const i=k.indexOf(':');return(to[k.slice(0,i)]||k.slice(0,i))+k.slice(i)},at=m=>new Map([...m].map(([k,v])=>{const i=k.indexOf(',');return[(+k.slice(0,i)+d)+','+(+k.slice(i+1)+d),v]}));
-  t.lats=lats;t.cells=new Map([...t.cells].map(([k,v])=>[key(k),v]));for(const m of['paths','lines','height','rock','sea','lights'])t[m]=at(t[m]);
+  t.lats=lats;for(const m of['cells','jobs','age'])t[m]=new Map([...t[m]].map(([k,v])=>[key(k),v]));for(const m of['paths','lines','height','rock','sea','lights'])t[m]=at(t[m]);
   t.items=t.items.map(i=>{i=JSON.parse(JSON.stringify(i).replace(/"([a-z][a-z0-9_-]*):(?=-?\d)/gi,(m,l)=>'"'+(to[l]||l)+':'));for(const o of[i,i.src])if(o)for(const k of['x','z','x0','z0','x1','z1'])if(Number.isFinite(o[k]))o[k]+=d;if(i.pts)i.pts=i.pts.map(p=>[p[0]+d,p[1]+d]);return i});
   for(const l of['t0','t1','t2'])if(lats[l]&&![...t.cells.keys()].some(k=>k.startsWith(l+':')))delete lats[l];return t;
 }
 /* ---------- Building only what changed ----------
    A city has thousands of rooms, so an edit rebuilds a rectangle round itself and leaves the rest alone.
    SEEN remembers the town as it was last built; diffTown() lists what is different now.            */
-const SEEN={cells:new Map(),paths:new Map(),lines:new Map(),height:new Map(),rock:new Map(),sea:new Map(),lights:new Map(),items:new Map(),opt:''};
+const SEEN={cells:new Map(),paths:new Map(),lines:new Map(),height:new Map(),rock:new Map(),sea:new Map(),lights:new Map(),jobs:new Map(),age:new Map(),items:new Map(),opt:''};
 const grow=(b,x0,z0,x1,z1)=>{if(x0<b[0])b[0]=x0;if(z0<b[1])b[1]=z0;if(x1>b[2])b[2]=x1;if(z1>b[3])b[3]=z1;return b}, noBox=()=>[1e9,1e9,-1e9,-1e9], hits=(a,b,m=0)=>a[0]<=b[2]+m&&a[2]>=b[0]-m&&a[1]<=b[3]+m&&a[3]>=b[1]-m, inBox=(a,b)=>a[0]>=b[0]&&a[1]>=b[1]&&a[2]<=b[2]&&a[3]<=b[3];
 const roomBox=(town,k)=>{const[l,x,y,z]=parseKey(k),L=town.lats[l];if(!L)return null;const b=boxOf(L,x,y,z);return[b.X,b.Z,b.X+b.S-1,b.Z+b.S-1]};
 function itemBox(it,town){ // a generous outline of anything the player placed
@@ -24,18 +24,21 @@ function diffMap(old,now,cb){ // brings old up to date and reports every key tha
   let same=0;for(const[k,v]of now){const o=old.get(k);if(o===v)same++;else{if(o!==undefined)same++;old.set(k,v);cb(k,v,o)}}
   if(old.size!==now.size)for(const[k,o]of old)if(!now.has(k)){old.delete(k);cb(k,undefined,o)}
 }
-function remember(town){for(const m of['cells','paths','lines','height','rock','sea','lights'])SEEN[m]=new Map(town[m]);SEEN.items=new Map(town.items.map(i=>[i.id,{s:JSON.stringify(i),i}]))}
+function remember(town){for(const m of['cells','paths','lines','height','rock','sea','lights','jobs','age'])SEEN[m]=new Map(town[m]);SEEN.items=new Map(town.items.map(i=>[i.id,{s:JSON.stringify(i),i}]))}
 let lastRun={part:false};
 function update(town,opt,G){ // builds as little as it can, and says which squares of land changed
   const os=JSON.stringify(opt),whole=()=>{remember(town);SEEN.opt=os;const g=generate(town,opt);lastRun={part:false};g.dirty=null;return g};
   if(!G||G.world!==town.world||SEEN.opt!==os||!SEEN.cells.size&&!SEEN.items.size&&!SEEN.paths.size&&!SEEN.height.size||G.ents.length>60000)return whole();
   const E=noBox(),soft=noBox(),gone=[],cells=[],many=()=>{const w=E[2]-E[0],h=E[3]-E[1];return w>0&&w*h>WS*WS*.3},num=k=>{const i=k.indexOf(',');return[+k.slice(0,i),+k.slice(i+1)]};
   diffMap(SEEN.cells,town.cells,(k,v)=>{const b=roomBox(town,k)||(q=>q&&[q.X,q.Z,q.X+q.S-1,q.Z+q.S-1])(G.byKey.get(k));if(v===undefined)gone.push(k);if(b){grow(E,...b);cells.push(k)}});
+  for(const m of['jobs','age'])diffMap(SEEN[m],town[m],k=>{const b=roomBox(town,k);if(b&&town.cells.has(k)){grow(E,...b);cells.push(k)}});
   diffMap(SEEN.height,town.height,(k,v)=>{const[x,z]=num(k);G.HT[x+WS*z]=v||0;grow(E,x-2,z-2,x+2,z+2)});
   diffMap(SEEN.rock,town.rock,k=>{const[x,z]=num(k);grow(E,x-2,z-2,x+2,z+2)});
   diffMap(SEEN.sea,town.sea,k=>{const[x,z]=num(k);grow(E,x-1,z-1,x+1,z+1)});diffMap(SEEN.lights,town.lights,k=>{const[x,z]=num(k);grow(soft,x-1,z-1,x+1,z+1)});
   diffMap(SEEN.paths,town.paths,(k,v,o)=>{const[x,z]=num(k);G.WET[x+WS*z]=v===4?1:0;grow(v===4||o===4||v===18||o===18?E:soft,x-4,z-4,x+4,z+4)});
   diffMap(SEEN.lines,town.lines,k=>{const[x,z]=num(k);grow(soft,x-1,z-1,x+1,z+1)});
+  // a wall looks a good way along itself for roads, water and slopes
+  for(const w of town.items)if(w.t==='wall'){const b=itemBox(w,town);for(const e of[E,soft])if(e[2]>=e[0]&&!e.wide&&hits(b,e)){e.wide=true;grow(e,e[0]-24,e[1]-24,e[2]+24,e[3]+24)}}
   const left=new Set(SEEN.items.keys()),newer=[],where=new Set(cells);
   for(const i of town.items){const s=JSON.stringify(i),o=SEEN.items.get(i.id);left.delete(i.id);if(!o||o.s!==s){if(o)grow(E,...itemBox(o.i,town));grow(E,...itemBox(i,town));SEEN.items.set(i.id,{s,i:JSON.parse(s)});newer.push(i.id)}}
   for(const id of left){grow(E,...itemBox(SEEN.items.get(id).i,town));SEEN.items.delete(id);newer.push(id);const o=G.ids.get('i'+id);if(o!==undefined){G.ents[o]={key:'none'};G.ids.delete('i'+id)}}
@@ -69,4 +72,4 @@ function update(town,opt,G){ // builds as little as it can, and says which squar
   G.dirty=dirty;G.got=got;G.dead=[...dead];return G;
 }
 // which kinds of block need a second look once everything stands: 1 tidying, 2 joining up with their neighbours
-const CAREL=[],CARE=id=>CAREL[id]??(CAREL[id]=(b=>(['door','plant','lantern','ladder','pot','button'].includes(b.kind)||['sugar_cane','bell','lily_pad'].includes(b.name)?1:0)|(['stairs','fence','pane','wall'].includes(b.kind)?2:0))(REG[id]));
+const CAREL=[],CARE=id=>CAREL[id]??(CAREL[id]=(b=>(['door','plant','lantern','ladder','pot','button','sign','vine'].includes(b.kind)||['sugar_cane','bell','lily_pad','moss_carpet'].includes(b.name)?1:0)|(['stairs','fence','pane','wall'].includes(b.kind)?2:0))(REG[id]));

@@ -8,9 +8,10 @@
    town.sea    "x,z" -> level+100*lo: deep water from lo (or the ground) up to level, over whatever stands there
    town.world  the player's own land, read from a schematic: heights, water and top blocks as they were (see export-land)
    town.lights "x,z" -> lanterns against mobs, such as "3h 0p": height, then h hanging, s standing, p on a post
+   town.jobs   room -> trade, such as 'bakery'           town.age  room -> 1 old, 2 overgrown, 3 in ruins
    town.items  stairs, bridges and decorations, in block coordinates                              */
 const WS=480, TOP=96, YB=5, HMAX=72; // YB: layers kept below the meadow, for lakes and piles
-const newTown=()=>({lats:{s0:{s:0,ox:0,oy:0,oz:0},s1:{s:1,ox:0,oy:0,oz:0},s2:{s:2,ox:0,oy:0,oz:0}},cells:new Map(),paths:new Map(),lines:new Map(),height:new Map(),rock:new Map(),sea:new Map(),lights:new Map(),items:[],world:null,season:'',selflit:false});
+const newTown=()=>({lats:{s0:{s:0,ox:0,oy:0,oz:0},s1:{s:1,ox:0,oy:0,oz:0},s2:{s:2,ox:0,oy:0,oz:0}},cells:new Map(),paths:new Map(),lines:new Map(),height:new Map(),rock:new Map(),sea:new Map(),lights:new Map(),jobs:new Map(),age:new Map(),items:[],world:null,season:'',selflit:false});
 const DX=WS+2*P, DZ=DX, DY=YB+TOP+32, VOL=DX*DY*DZ;
 const ix=(x,y,z)=>x+P+DX*(z+P+DZ*(y+YB)), inb=(x,y,z)=>x>=-P&&z>=-P&&x<DX-P&&z<DZ-P&&y>=-YB&&y<DY-YB;
 const LEAF=n=>B((n||'oak')+'_leaves',{persistent:'true'});
@@ -63,7 +64,7 @@ function generate(town,opt,prev,area){ // area: only this rectangle is built aga
   for(const[k,c]of town.cells){
     const old=byKey.get(k);if(part&&old&&!inZone(old,0))continue;
     const[l,x,y,z]=old?[old.l,old.x,old.y,old.z]:parseKey(k),L=town.lats[l]; if(!L)continue; const b=boxOf(L,x,y,z);
-    const q={key:k,l,x,y,z,c,m:STYLES[c],...b,M:b.S>>1,o:0,g:false,cell:true}; q.o=idOf(k,q);byKey.set(k,q);rooms.push(q);
+    const q={key:k,l,x,y,z,c,m:STYLES[c],...b,M:b.S>>1,o:0,g:false,cell:true,job:town.jobs.get(k)||''}; q.o=idOf(k,q);byKey.set(k,q);rooms.push(q);
     if(!part||b.X+b.S>rx0&&b.X<=rx1&&b.Z+b.S>rz0&&b.Z<=rz1)for(let j=0;j<q.H;j++)for(let k2=0;k2<q.S;k2++)for(let i=0;i<q.S;i++)if(inR(q.X+i,q.Z+k2)&&inb(q.X+i,q.Y+j,q.Z+k2)){const n=ix(q.X+i,q.Y+j,q.Z+k2);occ[n]=q.o;if(own[n]===NONE){touched.push(n);own[n]=q.o}}
   }
   if(part){ // whole storeys, so that a long terrace agrees on its doors
@@ -436,7 +437,7 @@ function generate(town,opt,prev,area){ // area: only this rectangle is built aga
   const canopyOwner=new Map(), roofs=canopyLayout();
   for(const it of items){
     if(it.t==='deck')continue; const o=idOf('i'+it.id,{key:'i'+it.id,item:it});skin(it.th);
-    if(it.k==='rails')buildRails(it,o);else if(it.k==='skilift')buildLift(it,o);else if(it.pts)buildTrack(it,o);else if(it.t==='canopy'){canopyOwner.set(it,o);roofs.joint.has(it)?buildJoined(it,o):buildCanopy(it,o);seating(it,o)}else if(it.t==='stairs')buildStairs(it,o);else if(it.t==='bridge')buildBridge(it,o);else buildDeco(it,o);
+    if(it.t==='wall')buildWall(it,o);else if(it.k==='rails')buildRails(it,o);else if(it.k==='skilift')buildLift(it,o);else if(it.pts)buildTrack(it,o);else if(it.t==='canopy'){canopyOwner.set(it,o);roofs.joint.has(it)?buildJoined(it,o):buildCanopy(it,o);seating(it,o)}else if(it.t==='stairs')buildStairs(it,o);else if(it.t==='bridge')buildBridge(it,o);else buildDeco(it,o);
   }
   strings(); skin(0);
   // where stairs or a bridge arrive at a flat roof, its parapet opens
@@ -528,10 +529,12 @@ function generate(town,opt,prev,area){ // area: only this rectangle is built aga
     for(const{X,Z}of boxes)for(let i=1;i<S-1;i++)for(let j=1;j<S-1;j++){const r=rnd(X+i,3,Z+j);if(r<.3&&REG[get(X+i,Y-1,Z+j)].name==='grass_block')add(X+i,Y,Z+j,r<.05?LEAF():B(PLANTS[Math.floor(r*997)%6]),GR)}
   }
   if(opt.furn!==false)interiors();
+  if(town.jobs.size)shopFronts();
   // deep water, poured in last
   if(town.sea.size)for(const[k,v]of near(town.sea,0)){const[x,z]=num(k),L=v%100,lo=Math.floor(v/100),h=ht(x,z);if(!inWorld(x,z))continue;for(let y=Math.max(lo,h);y<L;y++)if(!get(x,y,z)&&!cellAt(x,y,z))set(x,y,z,B('water'),GR);if(!lo&&!cellAt(x,h-1,z)&&!town.paths.has(k)){const r=rnd(x>>2,2,z>>2,62);const n=REG[get(x,h-1,z)].name;if(n==='air'||n==='grass_block')set(x,h-1,z,B(r<.5?'sand':r<.72?'gravel':r<.85?'clay':'andesite'),GR)}}
   // coral dies when no water touches it, so the hearts of big clumps are plain stone
   if(town.sea.size){const damp=v=>v&&(REG[v].kind==='water'||REG[v].kind==='kelp');for(const[k,v]of near(town.sea,0)){const[x,z]=num(k),h=ht(x,z);if(!inWorld(x,z))continue;for(let y=h;y<v%100+7;y++){const c=get(x,y,z);if(!c||!REG[c].name.endsWith('_coral_block'))continue;if(!damp(get(x,y+1,z))&&!damp(get(x,y-1,z))&&!DV.some(([a,b])=>damp(get(x+a,y,z+b))))set(x,y,z,B('stone'),cellAt(x,y,z))}}}
+  ageing();
   seasons();
   // tidy up: nothing in front of a door, no flower without soil, no lantern or button without a hold
   for(let n=0,l=touched.length;n<l;n++){const i=touched[n],b=vox[i]&&REG[vox[i]];if(!b||b.kind!=='carpet'&&b.kind!=='rail')continue;const x=i%DX-P,z=Math.floor(i/DX)%DZ-P,y=Math.floor(i/(DX*DZ))-YB,u=get(x,y-1,z);
@@ -540,7 +543,9 @@ function generate(town,opt,prev,area){ // area: only this rectangle is built aga
   for(const pass of[0,1])for(const i of care){
     const b=REG[vox[i]], x=i%DX-P,z=Math.floor(i/DX)%DZ-P,y=Math.floor(i/(DX*DZ))-YB;
     if(!pass){if(b.kind==='door'){const[dx,dz]=DV[opp(DIRN.indexOf(b.p.facing))];if(get(x+dx,y,z+dz)&&!cellAt(x+dx,y,z+dz))vox[ix(x+dx,y,z+dz)]=0}continue}
-    if(b.kind==='plant'&&REG[get(x,y-1,z)].name!=='grass_block')vox[i]=0;
+    if(b.kind==='sign'||b.kind==='vine'){const d=b.kind==='sign'?opp(DIRN.indexOf(b.p.facing)):DIRN.findIndex(k=>b.p[k]),[dx,dz]=DV[d];if(!isOp(get(x+dx,y,z+dz)))vox[i]=0}
+    else if((b.name==='moss_carpet')&&!cube(get(x,y-1,z)))vox[i]=0;
+    else if(b.kind==='plant'&&REG[get(x,y-1,z)].name!=='grass_block')vox[i]=0;
     else if(b.kind==='lantern'&&!get(x,y+(b.p.hanging==='true'?1:-1),z)&&y>ht(x,z))vox[i]=0;
     else if(b.name==='sugar_cane'&&!['sand','grass_block','dirt','sugar_cane'].includes(REG[get(x,y-1,z)].name))vox[i]=0;
     else if(b.name==='bell'&&!get(x,y+1,z))vox[i]=0;

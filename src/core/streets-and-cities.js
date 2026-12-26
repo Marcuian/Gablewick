@@ -22,7 +22,7 @@ function city(town,{R=Math.random,add,solid=()=>false,mine=false}){
   const things=[]; // [x,z,r] of what was put down, so that nothing stands on top of anything else
   const thing=(th,k,x,z,s=0,r=0,rad=2)=>{x=Math.round(x);z=Math.round(z);if(!on(x-rad,z-rad)||!on(x+rad,z+rad))return false;for(const[a,b,c]of things)if(Math.max(Math.abs(a-x),Math.abs(b-z))<=c+rad)return false;
     const y=land(x,z);for(let i=-rad;i<=rad;i++)for(let j=-rad;j<=rad;j++)if(solid(x+i,z+j)||taken.has((x+i)+','+(z+j))||wet(x+i,z+j)||Math.abs(land(x+i,z+j)-y)>1||rad>0&&isRoad(at(x+i,z+j)))return false;things.push([x,z,rad]);add({t:'deco',k,g:1,x,y:0,z,s,r,th});return true};
-  const taken=new Set(); // columns under new buildings
+  let trades=0;const taken=new Set(); // columns under new buildings
   function street(x0,z0,x1,z1,w,th,lamps=true){ // a straight street with pavements; where it meets another the lines stop and crossings appear
     const ax=Math.abs(x1-x0)>=Math.abs(z1-z0),a0=Math.min(ax?x0:z0,ax?x1:z1),a1=Math.max(ax?x0:z0,ax?x1:z1),c=ax?z0:x0,pw=WALKW[Math.min(2,w-1)],T=th*100,W=w+pw,Q=(a,u)=>ax?[a,c+u]:[c+u,a];
     const old=new Map();for(let a=a0-W;a<=a1+W;a++)for(let u=-W;u<=W;u++){const[x,z]=Q(a,u),t=at(x,z);if(t)old.set(a+','+u,t%100===4?4:t%100)}
@@ -45,6 +45,8 @@ function city(town,{R=Math.random,add,solid=()=>false,mine=false}){
     for(const[x,z,f,c]of cells){let y=0,ok=true;const bx=X+x*S,bz=Z+z*S;for(let i=0;i<S&&ok;i++)for(let k=0;k<S;k++){const a=bx+i,b=bz+k;if(!on(a,b)||wet(a,b)||solid(a,b)||taken.has(a+','+b)||isRoad(at(a,b))){ok=false;break}y=Math.max(y,land(a,b))}if(ok)by.set(x+','+z,[x,z,f,c,y])}
     if(!by.size)return 0;const Y=Math.max(...[...by.values()].map(q=>q[4])),id=l+Y+'_'+Z;town.lats[id]={s,ox:X,oy:Y,oz:Z};
     for(const[x,z,f,c]of by.values()){for(let y=0;y<f&&Y+(y+1)*H<=TOP-8;y++){town.cells.set(`${id}:${x},${y},${z}`,c);n++}for(let i=0;i<S;i++)for(let k=0;k<S;k++){const q=(X+x*S+i)+','+(Z+z*S+k);taken.add(q);if(P2.has(q))P2.delete(q)}}
+    // some of the houses are shops: a different trade each time, until all have had a turn
+    if(s){const done=new Set(),l2=[...by.values()].filter(q=>!STYLES[q[3]].castle);for(const q of l2){if(done.has(q))continue;const g=[q];done.add(q);for(const a of g)for(const b of l2)if(!done.has(b)&&b[3]===q[3]&&Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1])===1){done.add(b);g.push(b)}if(rnd(X+q[0],s,Z+q[1],645)>.45||Math.max(...g.map(a=>a[2]))>5)continue;const j=JOBKEYS[(trades++*5)%JOBKEYS.length];for(const[x,z,f]of g)for(let y=0;y<f;y++){const k=`${id}:${x},${y},${z}`;if(town.cells.has(k))town.jobs.set(k,j)}}}
     return n;
   }
   const fill=(b,v)=>{for(let x=b[0];x<=b[2];x++)for(let z=b[1];z<=b[3];z++)if(on(x,z)&&!wet(x,z)&&!solid(x,z)&&!taken.has(x+','+z)&&!isRoad(at(x,z))&&at(x,z)%100!==12)put(x,z,v)};

@@ -2,6 +2,13 @@
 
 The app shows the top list when it offers an update.
 
+## 2.7.0
+
+- Shops: click a house to make it a tavern, bakery, smithy, library or one of eight more. Each gets its own furniture, work for a villager and a sign with a name
+- Town walls in every theme: round the houses, square, round or straight. They climb hills, cross rivers and open a gate where a path goes through
+- New, Old, Wild and Ruin under the dial set the age of the next piece. Paint gives an age to what already stands
+- New places open some shops by themselves, and New map can put a wall round a town
+
 ## 2.6.0
 
 - Seasons: press Summer to turn the whole town to autumn, winter or spring. Coloured trees, snow on the roofs, ice along the banks and blossom are all exported

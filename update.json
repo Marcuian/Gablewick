@@ -1,24 +1,25 @@
 {
- "version": "2.6.0",
+ "version": "2.7.0",
  "shell": 45,
  "notes": [
-  "Seasons: press Summer to turn the whole town to autumn, winter or spring. Coloured trees, snow on the roofs, ice along the banks and blossom are all exported",
-  "Working redstone: a drawbridge and a secret library with real levers, a lift of rising bubbles, and lamp posts that switch on at night",
-  "11 new secrets: seven that appear where two themes meet, and four hidden rooms with a story"
+  "Shops: click a house to make it a tavern, bakery, smithy, library or one of eight more. Each gets its own furniture, work for a villager and a sign with a name",
+  "Town walls in every theme: round the houses, square, round or straight. They climb hills, cross rivers and open a gate where a path goes through",
+  "New, Old, Wild and Ruin under the dial set the age of the next piece. Paint gives an age to what already stands",
+  "New places open some shops by themselves, and New map can put a wall round a town"
  ],
  "files": {
   "icon.png": "6ea6003e07f9d553e139c561e95424cbad984bbc500707c67e0bad20dfa7c0f9",
   "main.js": "e0cdb81174758d8c58bab9eef82aff1f19a282e52b7fc9068e1b699adc3ecedd",
   "preload.js": "96a1c86c36d963a193c561f2e8822b1632ef01a84fc46e46586608549e765593",
   "ui/LICENSE-three.txt": "852e0e8699169bf9f6fdc6bda3e682d078dcbc738b5d33e74df594721bff271d",
-  "ui/app.js": "1efd3804dd4344be0e13644e729353d49e19765ed2bb689a9fcba506f2edbcc1",
-  "ui/core.js": "5db1608678c71f9582f0350d0ed4a24ee7e944acbf0f2a2d070aeaf63116f9c7",
+  "ui/app.js": "60240c5e9d50259fd627858480c0aaff17a6fae9722323ac5207df3efb2b0ce6",
+  "ui/core.js": "304db9a8cd5026f9a67ba197b11a65a2ae0dc6b505a72ed6e91d8cd9a24ae36d",
   "ui/fonts/LICENSE-alegreya-sans.txt": "88e1533e966154efb4a5279bbbc919d94e85d2a0d864849ecd6e1506b74a38c2",
   "ui/fonts/LICENSE-grenze-gotisch.txt": "9cf7c9ed6ffce550b62663cf49e61869d288ccd218d4ff472a7b721c61c9456a",
   "ui/fonts/alegreya-sans-latin-500-normal.woff2": "55b61d22cc7afd0bca94d17a84f0e92963b8f5216dbfbde56b2f6cf530c9b2dd",
   "ui/fonts/alegreya-sans-latin-700-normal.woff2": "5acd19a588614d23e52b741a21dd8555178ab4932c3195c6d8fb4b296f84acae",
   "ui/fonts/grenze-gotisch-latin-600-normal.woff2": "e817800b464d038e053a047f8be94e3193a4523d97ca2fa8bb305d7a8fdb4d31",
-  "ui/index.html": "e729e0817e6991c9479c6ab74ee8d19fe4c59cac4655980cd2ddf7490d1baeab",
+  "ui/index.html": "c80f19f6982541e6360e6e680693013132bab362e5a44f0e5302a1bac3b3cfe0",
   "ui/three.min.js": "170c6789f43217c96b3170f4b42fafe135de7f7cd48497a4218f9757ee1d49fa",
   "updater.js": "1cae74172c7e87e64b734491fb4868fb7864b394d9e506cd8f28a46fad266ac9"
  }

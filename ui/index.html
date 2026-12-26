@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Gablewick</title>
-<meta name="claude:search" content="A click-to-build maker of towns, cities, villages, castles and farms for Minecraft with medieval, modern, Japanese, desert, seaside, cyberpunk, Nordic, steampunk, dwarven and elven themes, in the manner of Townscaper. It plans whole places, fills dragged-out areas and lays streets, up to 480 by 480 blocks. Rooms of three scales mix freely, and there are tools for outside stairs, bridges, paths, streams, hedges and decorations such as trees, wells and market stalls. Players can make their own block styles and build on terrain read from a schematic of their world. It has four seasons, working redstone drawbridges, hidden doors and lifts, and 76 discoveries. A survival mode swaps rare blocks for cheap ones, lights up dark spots against monsters, counts homes for villagers and gives a layer-by-layer build plan with shopping lists. Everything exports as .schem, .litematic and .schematic files for WorldEdit and Litematica.">
+<meta name="claude:search" content="A click-to-build maker of towns, cities, villages, castles and farms for Minecraft with medieval, modern, Japanese, desert, seaside, cyberpunk, Nordic, steampunk, dwarven and elven themes, in the manner of Townscaper. It plans whole places, fills dragged-out areas and lays streets, up to 480 by 480 blocks. Rooms of three scales mix freely, and there are tools for outside stairs, bridges, paths, streams, hedges and decorations such as trees, wells and market stalls. Players can make their own block styles and build on terrain read from a schematic of their world. Houses can become shops with signs, town walls follow the land with gates and towers, and pieces can look old, overgrown or ruined. It has four seasons, working redstone drawbridges, hidden doors and lifts, and 79 discoveries. A survival mode swaps rare blocks for cheap ones, lights up dark spots against monsters, counts homes for villagers and gives a layer-by-layer build plan with shopping lists. Everything exports as .schem, .litematic and .schematic files for WorldEdit and Litematica.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 @font-face{font-family:"Grenze Gotisch";font-weight:600;src:url(fonts/grenze-gotisch-latin-600-normal.woff2)}
@@ -53,6 +53,7 @@ aside{position:fixed;right:14px;top:14px;width:176px;display:grid;gap:10px}
 #dial g[aria-checked=true] circle{fill:var(--tile)}
 #knob{transition:transform .25s cubic-bezier(.3,1.6,.6,1);transform-origin:80px 78px;cursor:pointer}
 #dims{text-align:center;font-size:14px;color:var(--dim);margin:2px 0 0}
+#ages{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin-top:6px}#ages button{min-height:30px;padding:0;font-size:14px;background:var(--oak2);border-radius:7px}#ages button:hover{background:#5b3b27}#ages button[aria-checked=true]{background:var(--tile);color:#fff;font-weight:700}@media(pointer:coarse){#ages button{min-height:38px}}
 #cutbox label{display:flex;justify-content:space-between;font-size:15px}
 input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--tile)}
 #dock{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);display:grid;gap:7px;justify-items:center;width:max-content;max-width:calc(100vw - 16px);background:var(--oak);border-radius:16px;padding:8px 10px}
@@ -84,20 +85,22 @@ input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--tile)}
 #extras button{flex:1 1 40%;padding:0 4px}#extras button.wide{flex-basis:100%}
 @media(min-width:661px) and (max-width:1700px){#dock{left:12px;transform:none;max-width:calc(100vw - 214px)}#dock .tools{flex-wrap:wrap;justify-content:center}#dock .tools button{padding:0 8px}.gap{width:0}}
 @media(max-width:660px){#dock{padding:7px;bottom:8px}#dock .tools{flex-wrap:wrap;justify-content:center}#dock .tools button{padding:0 9px}.gap{display:none}#themes{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;max-width:100%}#themes button{flex:none;min-height:40px}#verbox{display:none}aside.open #verbox{display:block}aside.open .card:not(#verbox){display:none}#strip{gap:3px;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;max-width:100%}#strip button{flex:none}#strip .sw{width:40px}
-aside{width:132px;right:8px;top:8px;gap:6px}.card{padding:8px}#more{display:block}aside:not(.open) #extras{display:none}header{left:12px}header p{font-size:14px}}
+#ages{gap:2px}#ages button{font-size:12px}aside{width:132px;right:8px;top:8px;gap:6px}.card{padding:8px}#more{display:block}aside:not(.open) #extras{display:none}header{left:12px}header p{font-size:14px}}
 aside.open{z-index:3;max-height:calc(100vh - 16px);overflow-y:auto}
-@media(max-height:790px){#more{display:block}aside:not(.open) #extras{display:none}aside.open .card{display:none}}
+@media(min-width:661px) and (max-height:860px){aside{gap:6px}aside .card{padding:7px 12px}#extras button{min-height:38px}}
+@media(max-height:785px){#more{display:block}aside:not(.open) #extras{display:none}aside.open .card{display:none}}
 </style>
 <aside>
   <button class="primary" id="openExport">Export</button>
   <div class="card">
-    <svg id="dial" viewBox="0 0 160 124" role="radiogroup" aria-label="Size of the next piece">
+    <svg id="dial" viewBox="0 2 160 119" role="radiogroup" aria-label="Size of the next piece">
       <g role="radio" data-s="0" tabindex="0"><rect x="0" y="66" width="44" height="50" fill="transparent"/><circle cx="33" cy="97" r="4" fill="#7a553b"/><text x="4" y="118">Small</text></g>
       <g role="radio" data-s="1" tabindex="0"><rect x="40" y="0" width="80" height="32" fill="transparent"/><circle cx="80" cy="25" r="4" fill="#7a553b"/><text x="80" y="14" text-anchor="middle">Medium</text></g>
       <g role="radio" data-s="2" tabindex="0"><rect x="116" y="66" width="44" height="50" fill="transparent"/><circle cx="127" cy="97" r="4" fill="#7a553b"/><text x="156" y="118" text-anchor="end">Large</text></g>
       <g id="knob"><circle cx="80" cy="78" r="38" fill="#7a553b"/><circle cx="80" cy="76" r="34" fill="#a87950"/><circle cx="80" cy="76" r="22" fill="#946642"/><path d="M80 45v22" stroke="#fff" stroke-width="6" stroke-linecap="round"/></g>
     </svg>
     <p id="dims"></p>
+    <div id="ages" role="radiogroup" aria-label="Age of the next piece"></div>
   </div>
   <div class="card" id="verbox"><label for="ver">Minecraft version</label><select id="ver"></select></div>
   <div class="card" id="cutbox"><label for="cut"><span>Cutaway</span><span id="cutv">Off</span></label><input type="range" id="cut" min="3" max="50" value="50"><label for="hour"><span>Time of day</span><span id="hourv">12:00</span></label><input type="range" id="hour" min="0" max="24" step="0.5" value="12"></div>
@@ -113,7 +116,7 @@ aside.open{z-index:3;max-height:calc(100vh - 16px);overflow-y:auto}
   <div id="themes" role="radiogroup" aria-label="Theme of the next piece"></div>
   <div id="strip" role="radiogroup" aria-label="Options for this tool"></div>
   <div class="tools" role="group" aria-label="Tools">
-    <button data-tool="terrain">Terrain</button><button data-tool="build">Build</button><button data-tool="landmark">Landmarks</button><button data-tool="district">Area</button><button data-tool="street">Street</button><button data-tool="stairs">Stairs</button><button data-tool="bridge">Bridge</button><button data-tool="deck">Deck</button><button data-tool="canopy">Canopy</button><button data-tool="path">Path</button><button data-tool="decor">Decorate</button><button data-tool="paint">Paint</button><button data-tool="copy">Copy</button><button data-tool="erase">Erase</button>
+    <button data-tool="terrain">Terrain</button><button data-tool="build">Build</button><button data-tool="landmark">Landmarks</button><button data-tool="shop">Shops</button><button data-tool="district">Area</button><button data-tool="street">Street</button><button data-tool="wall">Wall</button><button data-tool="stairs">Stairs</button><button data-tool="bridge">Bridge</button><button data-tool="deck">Deck</button><button data-tool="canopy">Canopy</button><button data-tool="path">Path</button><button data-tool="decor">Decorate</button><button data-tool="paint">Paint</button><button data-tool="copy">Copy</button><button data-tool="erase">Erase</button>
     <span class="gap"></span><button id="undo">Undo</button><button id="redo">Redo</button>
   </div>
 </div>
@@ -163,6 +166,7 @@ details p{margin:4px 0 10px;font-size:15px}code{background:var(--oak2);padding:1
   <p class="help2" id="cw">Water</p>
   <div id="cwater" class="chips" role="radiogroup" aria-labelledby="cw"><button type="button" role="radio" aria-checked="false" data-v="none">None</button><button type="button" role="radio" aria-checked="true" data-v="river">River</button><button type="button" role="radio" aria-checked="false" data-v="coast">Coast</button><button type="button" role="radio" aria-checked="false" data-v="island">Island</button></div>
   <label class="tick"><input type="checkbox" id="cmix"> Mix the themes, one for each district</label>
+  <label class="tick"><input type="checkbox" id="cwall"> A town wall round it</label>
   <label class="tick" id="cminebox"><input type="checkbox" id="cmine"> Build in my own styles, where the theme has any</label>
   <div class="row"><button class="primary" id="scity">Build</button></div>
   <div class="row"><button class="primary alt" id="sempty">Empty map</button><button class="primary alt" id="srandom">Random town</button><button class="primary alt" id="sexample">Example</button></div>

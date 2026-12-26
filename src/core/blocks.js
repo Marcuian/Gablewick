@@ -5,6 +5,7 @@ const REG=[{key:'minecraft:air',name:'air',p:{},kind:'air'}], KEYS={'minecraft:a
 const PLANTS=['fern','poppy','dandelion','azure_bluet','allium','oxeye_daisy'];
 function kindOf(n){
   if(n==='light')return'air'; if(n==='farmland')return n; if(n==='wheat'||n==='carrots'||n==='potatoes')return'crop';
+  if(n.endsWith('_sign'))return'sign';if(n==='vine'||n==='cobweb'||n==='anvil')return n;if(n==='brewing_stand')return'stand';if(n==='moss_carpet')return'carpet';
   if(n.endsWith('_bed'))return'bed'; if(n==='chest'||n==='cauldron')return n;
   if(n.endsWith('_stairs'))return'stairs'; if(n.endsWith('_slab'))return'slab'; if(n.endsWith('trapdoor'))return'trapdoor';
   if(n.endsWith('_button'))return'button'; if(n.endsWith('_door'))return'door'; if(n.endsWith('_fence'))return'fence'; if(n.endsWith('_wall'))return'wall';
@@ -39,6 +40,11 @@ function legacy(id){ // Minecraft 1.12 numeric id and data value
     case'lantern':return p.hanging==='true'?[89,0]:[50,5];
     case'pot':return[140,0];
     case'wire':return[55,+p.power];
+    case'sign':return[68,[2,5,3,4][f]];
+    case'vine':return[106,(p.south?1:0)+(p.west?2:0)+(p.north?4:0)+(p.east?8:0)];
+    case'cobweb':return[30,0];
+    case'anvil':return[145,f&1];
+    case'stand':return[117,0];
     case'lever':return[69,(p.face==='floor'?(f&1?6:5):[4,1,3,2][f])+(p.powered==='true'?8:0)];
     case'piston':return[n==='piston_head'?34:29,({down:0,up:1,north:2,south:3,west:4,east:5}[p.facing])+(n==='piston_head'||p.extended==='true'?8:0)];
     case'detector':return[p.inverted==='true'?178:151,0];

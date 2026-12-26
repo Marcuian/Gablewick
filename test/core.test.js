@@ -3,7 +3,7 @@ const test=require('node:test'),assert=require('node:assert'),fs=require('fs'),p
 const src=fs.readFileSync(path.join(__dirname,'..','ui','core.js'),'utf8');
 const sandbox={console,TextEncoder,TextDecoder,Blob,Response,CompressionStream,DecompressionStream,Uint8Array,DataView,atob,btoa};
 vm.createContext(sandbox);
-vm.runInContext(src+'\n;globalThis.T={generate,newTown,STYLES,VERSIONS,REG,THEMES,crop,toSchem,toLitematic,toSchematic,legacy,inVersion,city,PLACES,lightUp,lightMap,homeGround,darkSpots,census,hollowOut,shopping,inHand,addOwn,ownDef,ownCode,readCode,partsOf,canCopy,OWNLIST,readSchematic,landOf,landMaps,landSave,landOpen,cropLand,update,shiftTown,get BUF(){return BUF}}',sandbox);
+vm.runInContext(src+'\n;globalThis.T={JOBS,JOBKEYS,WORK,signOf,wallLine,WS,WALLH,generate,newTown,STYLES,VERSIONS,REG,THEMES,crop,toSchem,toLitematic,toSchematic,legacy,inVersion,city,PLACES,lightUp,lightMap,homeGround,darkSpots,census,hollowOut,shopping,inHand,addOwn,ownDef,ownCode,readCode,partsOf,canCopy,OWNLIST,readSchematic,landOf,landMaps,landSave,landOpen,cropLand,update,shiftTown,get BUF(){return BUF}}',sandbox);
 const T=sandbox.T, opt={inside:true,furn:true,dv:T.VERSIONS[0].dv};
 const town=cells=>{const t=T.newTown();for(const[x,z,floors,style]of cells)for(let y=0;y<floors;y++)t.cells.set(`s1:${x},${y},${z}`,style);return t};
 const styleOf=t=>T.STYLES.findIndex(s=>s&&s.t===t);
@@ -163,4 +163,37 @@ test('two worlds that meet bring out their secrets',()=>{
   on('Gate under the castle',[[20,0,20,8.5],[20,1,20,8.5],[21,0,20,8]]);on('World tree',[[20,0,20,8],[20,1,20,9]]);on('Hot spring',[[20,0,20,2],[20,0,22,6]]);on('Spice market',[[20,0,20,0],[22,0,20,3]]);on('Time gate',[[20,0,20,7],[21,0,20,5]]);on('Observatory',[[20,0,20,3],[20,1,20,1]]);on('Elven bridge',[[20,0,20,9],[24,0,20,9]],t=>W(150,130,165,160,t));
   const plus=[];for(const y of[0,1])for(const[x,z]of[[20,20],[21,20],[19,20],[20,21],[20,19]])plus.push([x,y,z,8.5]);
   for(const[name,cells,extra]of[['Smuggler’s cellar',[[20,0,20,4]],t=>W(150,130,165,160,t)],['Alchemist’s cellar',[[20,0,20,0],[21,0,20,9]]],['Tomb of the lost king',plus],['Robot workshop',[[20,0,20,5],[21,0,20,1]]]]){const g=on(name,cells,extra),LY=g.DX*g.DZ;let hatch=0;for(const l of g.tc)for(const i of l){const b=T.REG[g.vox[i]];if(b.kind!=='trapdoor'||Math.floor(i/LY)!==5)continue;let n=0;while(T.REG[g.vox[i-(n+1)*LY]].name==='ladder')n++;if(n===4)hatch++}assert.equal(hatch,1,name+' has no way in')}
+});
+
+// ---- shops, walls and ruins
+const ring=[[200,200],[262,200],[262,262],[200,262]];
+const walled=(th,s,more={})=>{const t=T.newTown();for(let x=190;x<275;x++)for(let z=229;z<234;z++)t.paths.set(x+','+z,2);t.items.push({t:'wall',s,th,pts:ring,c:1,x:200,z:200,id:1,...more});return t};
+const reach=(g,from)=>{ // where somebody on foot can get to, ladders included
+  const LY=g.DX*g.DZ,go=v=>!v||['door','ladder','carpet','plant','button','sign','vine','rail'].includes(T.REG[v].kind),lad=i=>T.REG[g.vox[i]].kind==='ladder',firm=i=>!!g.vox[i]&&!go(g.vox[i]),flat=i=>{const y=Math.floor(i/LY)-5;return y===0&&!g.vox[i-LY]},ok=i=>go(g.vox[i])&&go(g.vox[i+LY])&&(firm(i-LY)||lad(i)||lad(i-LY)||flat(i)),seen=new Set([from]),q=[from];
+  for(let n=0;n<q.length&&n<4e5;n++){const i=q[n];for(const d of[1,-1,g.DX,-g.DX])for(const u of[1,0,-1,-2,-3]){const j=i+d+u*LY;if(u===1&&!go(g.vox[i+2*LY]))continue;if(ok(j)&&!seen.has(j)){seen.add(j);q.push(j)}if(!go(g.vox[j])&&u<1)break}for(const u of[LY,-LY])if((lad(i)||lad(i+u))&&ok(i+u)&&!seen.has(i+u)){seen.add(i+u);q.push(i+u)}}return seen};
+test('a town wall has a gate where the road goes, and a way up',()=>{
+  for(let th=0;th<10;th++)for(const s of[0,1,2]){const g=T.generate(walled(th,s),opt),LY=g.DX*g.DZ,at=(x,y,z)=>x+3+g.DX*(z+3+g.DZ*(y+5)),seen=reach(g,at(192,0,231)),n=T.THEMES[th]+' '+s;
+    assert.ok(seen.has(at(230,0,231)),n+': the gate is shut');let on=0,all=0;for(const c of T.wallLine(walled(th,s).items[0]).cols.values())if(c.D<.5){all++;for(const y of[0,1])if(seen.has(at(c.x,T.WALLH[s]+y,c.z))){on++;break}}
+    assert.ok(on>all*.6,`${n}: only ${on} of ${all} of the walk can be reached`);assert.ok(g.finds.has('Gate in the wall'))}
+  const shut=walled(0,1);shut.paths.clear();assert.ok(!T.generate(shut,opt).finds.has('Gate in the wall'));shut.items[0].gate=20;assert.ok(T.generate(shut,opt).finds.has('Gate in the wall'));
+});
+const shopRow=(s,c,age=0)=>{const t=T.newTown();T.JOBKEYS.forEach((j,n)=>{for(const[a,y]of[[0,0],[0,1],[1,0]]){const k=`s${s}:${2+(n%6)*4+a},${y},${2+4*(n/6|0)}`;t.cells.set(k,c);t.jobs.set(k,j);if(age)t.age.set(k,age)}});return t};
+const shopOf=e=>'s:'+(Math.floor((e.x-2)/4))+','+Math.floor((e.z-2)/4), jobAt=n=>'s:'+(n%6)+','+(n/6|0);
+test('every shop has a sign, and work for its villager',()=>{
+  T.STYLES.forEach((q,c)=>{if(!q||q.castle)return;for(const s of c%3?[1]:[0,1,2]){const g=T.generate(shopRow(s,c),opt),signs=new Set(),work=new Set();for(const i of g.touched){const b=T.REG[g.vox[i]],e=g.ents[g.own[i]];if(!e?.cell||e.y)continue;if(b.kind==='sign')signs.add(shopOf(e));if(T.WORK[b.name])work.add(shopOf(e)+T.WORK[b.name])}
+    T.JOBKEYS.forEach((j,n)=>{assert.ok(signs.has(jobAt(n)),`${q.name} ${s}: no sign at the ${j}`);assert.ok(work.has(jobAt(n)+T.JOBS[j].who),`${q.name} ${s}: no work at the ${j}`)})}});
+  for(const j of T.JOBKEYS)for(const n of T.JOBS[j].signs)for(const l of n.split('|'))assert.ok(l.length<16&&n.split('|').length<4,'too long for a sign: '+l);
+});
+test('the words on the signs are written in every format',async()=>{
+  const g=T.generate(shopRow(1,1),opt),c=T.crop(g,true);assert.ok(c.signs.length>=12);for(const s of c.signs)assert.equal(T.REG[c.data[s.x+c.w*(s.z+c.l*s.y)]].kind,'sign');
+  for(const f of[T.toSchem(c,'x'),T.toLitematic(c,'x'),T.toSchematic(c)]){const raw=zlib.gunzipSync(await f).toString('latin1');assert.ok(raw.includes('minecraft:sign'));for(const s of c.signs)assert.ok(raw.includes(s.t[0]))}
+});
+test('ruins stand on their own: nothing hangs in the air',()=>{
+  for(const[k,th]of[['village',0],['town',5],['town',2],['town',7]]){const t=place(k,th);for(const q of t.cells.keys())t.age.set(q,3);t.items=t.items.filter(i=>!['mushroom','glowtree'].includes(i.k));for(const i of t.items)i.age=3;
+    const g=T.generate(t,opt),LY=g.DX*g.DZ,S=new Set(),q=[];for(const l of g.tc)for(const i of l)if(g.vox[i])S.add(i);const n=S.size;for(const i of S){const k2=i%LY;if(Math.floor(i/LY)-5<=g.ht(k2%g.DX-3,Math.floor(k2/g.DX)-3)){S.delete(i);q.push(i)}}
+    for(let a=0;a<q.length;a++)for(const d of[1,-1,g.DX,-g.DX,LY,-LY])if(S.delete(q[a]+d))q.push(q[a]+d);for(const i of[...S])if(g.ents[g.own[i]]?.ground)S.delete(i);assert.ok(S.size<4,`${k} ${th}: ${S.size} of ${n} blocks float: ${[...S].slice(0,6).map(i=>T.REG[g.vox[i]].name+' '+(g.ents[g.own[i]]?.item?.k||g.ents[g.own[i]]?.key))}`)}
+});
+test('old towns and walls use blocks that every version knows, and that can be had',()=>{
+  for(const v of T.VERSIONS)for(const cheap of[false,true]){const ids=new Set();for(const th of[0,2,5,7,8,9]){const t=walled(th,1,{age:1+th%3});for(const[n,c]of[...T.STYLES.keys()].filter(c=>T.STYLES[c]?.t===th).entries())for(const y of[0,1]){const k=`s1:${30+n%3*2},${y},${30+(n/3|0)*2}`;t.cells.set(k,c);t.age.set(k,1+n%3);t.jobs.set(k,T.JOBKEYS[(n+th)%12])}const g=T.generate(t,{...opt,dv:v.dv,cheap});for(const l of g.tc)for(const i of l)if(g.vox[i])ids.add(g.vox[i])}
+    for(const i of ids){const n=T.REG[i].name;assert.equal(T.inVersion(i,v.dv),i,n+' is too new for '+v.n);const l=T.legacy(i);assert.ok(l&&l[0]>=0&&l[1]>=0&&l[1]<16,'no 1.12 id for '+n)}}
 });

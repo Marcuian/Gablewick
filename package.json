@@ -1,7 +1,7 @@
 {
   "name": "gablewick",
   "productName": "Gablewick",
-  "version": "2.6.0",
+  "version": "2.7.0",
   "description": "Build towns, villages, cities, castles and farms for Minecraft and export them as schematics",
   "main": "main.js",
   "private": true,

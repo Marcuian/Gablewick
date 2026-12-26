@@ -104,7 +104,7 @@ function blocksOf(k,box){ // every block of one thing
 }
 function entBox(k){let b=entCache.get(k);if(b!==undefined)return b;const l=blocksOf(k);if(!l.length)b=null;else{const lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(const i of l)[i%DX-P,Math.floor(i/(DX*DZ))-YB,Math.floor(i/DX)%DZ-P].forEach((v,n)=>{lo[n]=Math.min(lo[n],v);hi[n]=Math.max(hi[n],v+1)});b=[...lo,hi[0]-lo[0],hi[1]-lo[1],hi[2]-lo[2]]}entCache.set(k,b);return b}
 function rebuild(all){
-  regen();if(all)for(let c=0;c<CN*CN;c++)if(G.tc[c].length||groups[c])dirtySq.add(c);
+  tidyKeys();regen();if(all)for(let c=0;c<CN*CN;c++)if(G.tc[c].length||groups[c])dirtySq.add(c);
   if(!G.dirty)lastFinds=new Set(all||quiet?G.finds:[...G.finds].filter(f=>lastFinds.has(f)));
   const got=all||quiet?[]:[...G.got].filter(f=>!lastFinds.has(f));for(const f of G.got)lastFinds.add(f);justFound=got.length>0;
   if(got.length){const fresh=got.filter(f=>ALLDISC.includes(f)&&!found.has(f));for(const f of fresh)found.add(f);if(fresh.length)try{localStorage.setItem('gablewick-found',JSON.stringify([...found]))}catch{}

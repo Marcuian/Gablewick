@@ -26,7 +26,9 @@
       if(vault){hoard.add(house.get(q));finds.add('Treasure hoard')}
       const upper=!q.g, castle=!!m.castle, seed=Math.floor(rnd(X,Y,Z,180)*12);
       const jobs=vault?['gold','gold','chest','gold']:seat.has(q)?['rack','chest','rack','chest']:hall&&q.g?['table',rnd(X,Y,Z,191)<.3?'hearth':'table','table',rnd(X,Y,Z,192)<.4?'shelf':'table']:(t===7||t===8)&&!castle&&q.g&&rnd(X,Y,Z,193)<.7?['machine','bed','work','table']:castle?(q.g?['store','bed','rack','work']:['bed','chest','shelf','table']):!upper?(q.up===0||rnd(X,3,Z,181)<.75?(q.up===0?['bed','work','kitchen','table']:['bed','work','table','kitchen']):['work','counter','bed','store']):t===7&&rnd(X,Y,Z,193)<.6?(q.g?['machine','bed','work','kitchen']:['machine','desk','bed','shelf']):(t===1||t===5)&&q.y>1&&rnd(X,Y,Z,182)<.55?['desk','desk','shelf','sofa']:q.y>2&&rnd(X,Y,Z,183)<.4?['shelf','store','desk','chest']:['bed','shelf','bath','desk'];
-      let slept=false,worked=false;const trade=()=>{const l=[f=>B('composter',{level:'0'}),f=>B('blast_furnace',{facing:DIRN[f],lit:'false'}),f=>B('smoker',{facing:DIRN[f],lit:'false'}),()=>B('cartography_table'),()=>B('fletching_table'),()=>B('smithing_table'),f=>B('loom',{facing:DIRN[f]}),f=>B('lectern',{facing:DIRN[f],has_book:'false',powered:'false'}),f=>B('stonecutter',{facing:DIRN[f]}),f=>B('grindstone',{face:'floor',facing:DIRN[f]})];return l[Math.floor(rnd(X,5,Z,194)*l.length)%l.length]};
+      const trade0=JOBS[q.job],lowest=!byKey.has(q.l+':'+q.x+','+(q.y-1)+','+q.z);if(trade0&&!vault&&!seat.has(q)){const l=(q.g||lowest)?trade0.down:trade0.up;for(let n=0;n<4;n++)jobs[n]=l[(n+(S<7&&!lowest?seed:0))%4]}
+      let slept=false,worked=false;const WB={tavern:f=>B('smoker',{facing:DIRN[f],lit:'false'}),bakery:()=>B('composter',{level:'0'}),smithy:f=>B('blast_furnace',{facing:DIRN[f],lit:'false'}),library:f=>B('lectern',{facing:DIRN[f],has_book:'false',powered:'false'}),shop:()=>KEG,butcher:f=>B('smoker',{facing:DIRN[f],lit:'false'}),tailor:f=>B('loom',{facing:DIRN[f]}),bowyer:()=>B('fletching_table'),mapmaker:()=>B('cartography_table'),mason:f=>B('stonecutter',{facing:DIRN[f]}),healer:()=>B('brewing_stand',{has_bottle_0:'false',has_bottle_1:'false',has_bottle_2:'false'})};WB.school=WB.library;
+      const trade=()=>{if(trade0)return WB[q.job];const l=[f=>B('composter',{level:'0'}),f=>B('blast_furnace',{facing:DIRN[f],lit:'false'}),f=>B('smoker',{facing:DIRN[f],lit:'false'}),()=>B('cartography_table'),()=>B('fletching_table'),()=>B('smithing_table'),f=>B('loom',{facing:DIRN[f]}),f=>B('lectern',{facing:DIRN[f],has_book:'false',powered:'false'}),f=>B('stonecutter',{facing:DIRN[f]}),f=>B('grindstone',{face:'floor',facing:DIRN[f]})];return l[Math.floor(rnd(X,5,Z,194)*l.length)%l.length]};
       const order=[0,1,2,3];if(seed&1)order.reverse();let j=0,n=M-1;
       for(const cn of order){
         const hiX=cn===1||cn===2,hiZ=cn>1,dx=hiX?1:3,dz=hiZ?2:0,wx=nb(q,dx)!==c,wz=nb(q,dz)!==c;
@@ -42,7 +44,26 @@
         }
         if(job==='bed')slept=true;
         if(job==='work'){const w=trade();if(put(0,0,1,w(front)))worked=true;if(n>1){box(1,0);if(n>2)ch(0,1,back);else pot(1,0,2)}}
-        if(job==='kitchen'){put(0,0,1,B('furnace',{facing:DIRN[front],lit:'false'}));put(1,0,1,n>1?B('crafting_table'):B(pal.stone));put(2,0,1,B('cauldron'));if(n>1)put(0,1,1,t===1||t===5?B('smooth_quartz'):B('barrel',{facing:'up',open:'false'}));pot(0,1,2)}
+        const shopwork=(u,v)=>{if(put(u,v,1,WB[q.job](front)))worked=true},wool=n=>B(['red','blue','yellow','green','white','orange'][Math.floor(rnd(X+n,Y,Z+cn,195)*6)]+'_wool');
+        if(job==='oven'){put(0,0,1,B('furnace',{facing:DIRN[front],lit:'false'}));put(0,0,2,B(pal.stone));for(let r=3;r<H-1;r++)put(0,0,r,B(pal.stone));if(n>1){shopwork(1,0);put(0,1,1,B(pal.stone))}if(n>2)box(2,0)}
+        else if(job==='sacks'){put(0,0,1,B('hay_block',{axis:'y'}));if(n>1){put(1,0,1,B('hay_block',{axis:'y'}));put(0,0,2,B('hay_block',{axis:'x'}));put(0,1,1,B('crafting_table'))}}
+        else if(job==='forge'){shopwork(0,0);for(let r=2;r<H-1;r++)put(0,0,r,B(pal.stone));if(n>1){put(1,0,1,B('cauldron'));put(0,1,1,B(pal.stone))}}
+        else if(job==='anvil'){put(0,0,1,B('smithing_table'));if(n>1){put(1,1,1,B('anvil',{facing:DIRN[side]}));box(0,1)}}
+        else if(job==='grind'){put(0,0,1,B('grindstone',{face:'floor',facing:DIRN[front]}));if(n>1)put(1,0,1,B('chest',{facing:DIRN[front],type:'single'}))}
+        else if(job==='read'){shopwork(n>1?1:0,n>1?1:0);if(n>1){put(0,0,1,B('bookshelf'));put(0,0,2,B('bookshelf'));put(1,0,1,B('bookshelf'))}}
+        else if(job==='bench'){for(let u=0;u<n;u++){if(n>1)ch(u,0,front);sl(u,n>1?1:0)}}
+        else if(job==='goods'){if(q.job==='shop'&&!worked&&(q.g||lowest)&&rnd(X,cn,Z,196)<.6)shopwork(0,0);else put(0,0,1,wool(0));pot(0,0,2);if(n>1){put(1,0,1,B('bookshelf'));put(0,1,1,wool(1));put(1,0,2,wool(2))}}
+        else if(job==='smoke'){shopwork(0,0);if(n>1){put(1,0,1,B('cauldron'));put(0,1,1,B('campfire',{facing:DIRN[front],lit:'true',signal_fire:'false'}))}}
+        else if(job==='loom'){shopwork(0,0);if(n>1){put(1,0,1,wool(0));ch(0,1,back)}}
+        else if(job==='cloth'){put(0,0,1,wool(1));if(n>1){put(1,0,1,wool(2));put(0,0,2,wool(3));put(0,1,1,B(scheme(pal.rug,1)+'_carpet'))}if(n>2)put(2,0,1,wool(4))}
+        else if(job==='bows'){shopwork(0,0);if(n>1){box(1,0);put(1,0,2,B('iron_bars'))}}
+        else if(job==='target'){put(0,0,1,B('hay_block',{axis:'y'}));put(0,0,2,B('red_wool'));if(n>2)put(0,2,1,B(pal.fence))}
+        else if(job==='maps'){shopwork(0,0);if(n>1){sl(1,0);pot(1,0,2);ch(0,1,back)}}
+        else if(job==='saw'){shopwork(0,0);if(n>1){put(1,0,1,B('stone_bricks'));put(0,1,1,B('polished_andesite'))}}
+        else if(job==='stones'){const l=['stone_bricks','bricks','polished_andesite','smooth_sandstone','polished_diorite','deepslate_tiles'];for(const[u,v,r]of n>1?[[0,0,1],[1,0,1],[0,1,1],[0,0,2]]:[[0,0,1],[0,0,2]])put(u,v,r,B(l[Math.floor(rnd(X+u,r,Z+v*3+cn,197)*l.length)]))}
+        else if(job==='brew'){sl(0,0);if(n>1){shopwork(1,0);put(0,1,1,B('cauldron'))}pot(0,0,2)}
+        else if(job==='herbs'){box(0,0);pot(0,0,2);if(n>1){put(1,0,1,B('grass_block'));put(1,0,2,B(PLANTS[2+(cn%4)]));put(0,1,1,B('grass_block'));put(0,1,2,B('fern'))}}
+        else if(job==='kitchen'){put(0,0,1,B('furnace',{facing:DIRN[front],lit:'false'}));put(1,0,1,n>1?B('crafting_table'):B(pal.stone));put(2,0,1,B('cauldron'));if(n>1)put(0,1,1,t===1||t===5?B('smooth_quartz'):B('barrel',{facing:'up',open:'false'}));pot(0,1,2)}
         else if(job==='hearth'&&t!==1&&t!==5&&t!==3){put(0,0,1,B('campfire',{facing:DIRN[front],lit:'true',signal_fire:'false'}));for(let r=3;r<H-1;r++)put(0,0,r,B(pal.stone));if(put(1,0,1,B(pal.stone)))for(let r=2;r<H-1;r++)put(1,0,r,B(pal.stone));if(n>1)ch(0,2,front)}
         else if(job==='hearth'||job==='sofa'){for(let u=0;u<Math.max(1,n);u++)ch(u,0,back);if(n>1&&t===1){put(0,2,1,B('black_concrete'));}else if(n>1)sl(1,2);if(n===2&&t!==1)pot(0,1,1)}
         else if(job==='table'){if(n===1)table(0,0);else{const e=n>2?1:0;table(e,e);ch(e+1,e,opp(side));ch(e,e+1,front);if(e){ch(0,1,side);ch(1,0,back)}}}
@@ -59,8 +80,9 @@
       }
       if(q.g&&!vault&&!(hall&&!castle)&&!seat.has(q)){ // a villager needs a bed and a place to work on the ground floor
         const wall=(i,k)=>+(i===1||i===S-2)+(k===1||k===S-2),l=[];for(let i=1;i<S-1;i++)for(let k=1;k<S-1;k++)if(free(i,k)&&wall(i,k))l.push([i,k]);l.sort((a,b)=>wall(...b)-wall(...a));
-        if(!slept)for(const[i,k]of l){const d=DV.findIndex(([a,b])=>free(i+a,k+b)&&wall(i+a,k+b));if(d<0)continue;const b=scheme(pal.bed,1)+'_bed',f=DIRN[opp(d)];set(X+i,Y+1,Z+k,B(b,{facing:f,part:'head'}),o);set(X+i+DV[d][0],Y+1,Z+k+DV[d][1],B(b,{facing:f,part:'foot'}),o);break}
-        if(!worked)for(const[i,k]of l)if(free(i,k)){set(X+i,Y+1,Z+k,trade()(i===1?1:i===S-2?3:k===1?2:0),o);break}
+        if(!slept&&!(trade0&&q.up===c))for(const[i,k]of l){const d=DV.findIndex(([a,b])=>free(i+a,k+b)&&wall(i+a,k+b));if(d<0)continue;const b=scheme(pal.bed,1)+'_bed',f=DIRN[opp(d)];set(X+i,Y+1,Z+k,B(b,{facing:f,part:'head'}),o);set(X+i+DV[d][0],Y+1,Z+k+DV[d][1],B(b,{facing:f,part:'foot'}),o);break}
+        if(!worked)for(const[i,k]of l)if(free(i,k)){set(X+i,Y+1,Z+k,trade()(i===1?1:i===S-2?3:k===1?2:0),o);worked=true;break}
+        if(!worked&&trade0)for(let n=0;n<S*S&&!worked;n++){const i=n%S,k=(n/S)|0;if(!inner(i,k)||keep.has(i+','+k)||kindAt(X+i,Y+1,Z+k)!=='cube')continue;set(X+i,Y+1,Z+k,trade()(i<M?1:3),o);worked=true} // no corner left: it takes the place of something else
       }
       if(seat.has(q)){ // a throne in the middle of the great keep
         finds.add('Throne room');
