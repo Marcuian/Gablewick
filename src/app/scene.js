@@ -33,7 +33,7 @@ const face=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshBasicMateri
 
 const trail=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:'#fff',depthTest:false}));trail.visible=false;trail.renderOrder=9;scene.add(trail);
 let theme=0,ver=0,town=newTown(),size=1,paint=1,tool='build',G=null,undo=[],redo=[],night=false,hour=12,only=null,choosing=false,sound=true,cutY=1e9,turn=0,nid=1,age=0;
-let variant={shop:'tavern',wall:3,street:0,district:'town',terrain:0,stairs:0,bridge:0,path:1,deck:0,canopy:0,decor:'tree',landmark:'chapel'};
+let variant={block:'add',shop:'tavern',wall:3,street:0,district:'town',terrain:0,stairs:0,bridge:0,path:1,deck:0,canopy:0,decor:'tree',landmark:'chapel'};
 let walker=null,deep=false,clip=null,quiet=false,lastFinds=new Set(),justFound=false;const found=new Set();
 let pops=null,dirty=true,span=70;
 let view={t:.72,p:.5,d:200,x:-10,y:9,z:-6}; // turn, pitch, distance, target
@@ -71,8 +71,8 @@ function pick(e){
   const p=O.map((v,i)=>Math.floor(v+D[i]*t0)),st=D.map(v=>v>0?1:-1),dt=D.map(v=>Math.abs(1/v)),tm=D.map((v,i)=>((v>0?p[i]+1:p[i])-O[i])/v);let t=t0,ax=1;
   for(let n=0;n<2400&&t<=t1;n++){
     const h=O.map((v,i)=>v+D[i]*t);
-    if(p[1]<0){const x=Math.floor(h[0]),z=Math.floor(h[2]);return x<0||z<0||x>=WS||z>=WS?null:{ground:true,h,x,z}}
-    if(p[1]<cutY&&REG[G.get(...p)].kind!=='air'){const ent=G.ents[G.own[G.ix(...p)]];if(!(ent.cell&&ent.Y>=cutY)){if(!ent.cell&&!ent.item)return p[0]<0||p[2]<0||p[0]>=WS||p[2]>=WS?null:{ground:true,h,x:p[0],z:p[2],ax,over:p[1]>=2+G.ht(p[0],p[2])};return{ent,h,p:[...p],ax,sgn:-st[ax]}}}
+    if(p[1]<0){const x=Math.floor(h[0]),z=Math.floor(h[2]);return x<0||z<0||x>=WS||z>=WS?null:{ground:true,h,x,z,b:[x,-1,z],ax:1,sgn:1}}
+    if(p[1]<cutY&&REG[G.get(...p)].kind!=='air'){const ent=G.ents[G.own[G.ix(...p)]];if(!(ent.cell&&ent.Y>=cutY)){if(!ent.cell&&!ent.item)return p[0]<0||p[2]<0||p[0]>=WS||p[2]>=WS?null:{ground:true,h,x:p[0],z:p[2],ax,b:[...p],sgn:-st[ax],over:p[1]>=2+G.ht(p[0],p[2])};return{ent,h,p:[...p],ax,sgn:-st[ax]}}}
     const i=tm[0]<tm[1]?(tm[0]<tm[2]?0:2):tm[1]<tm[2]?1:2;p[i]+=st[i];t=tm[i];tm[i]+=dt[i];ax=i;
   }
   return null;

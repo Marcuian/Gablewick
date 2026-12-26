@@ -11,7 +11,7 @@ function openShop(q){
 function settleRooms(keys){for(const k of keys){if(age)town.age.set(k,age);else town.age.delete(k);if(!town.jobs.has(k)){const[l,x,y,z]=parseKey(k),c=town.cells.get(k);for(const[a,b,d]of[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]){const n=l+':'+(x+a)+','+(y+b)+','+(z+d);if(town.jobs.has(n)&&town.cells.get(n)===c){town.jobs.set(k,town.jobs.get(n));break}}}}}
 function ageNew(cells,id0){if(!age)return;for(const k of town.cells.keys())if(!cells.has(k))town.age.set(k,age);for(const i of town.items)if(i.id>=id0&&!GREENKINDS.has(i.k))i.age=age}
 const GREENKINDS=new Set(['tree','pine','palm','cactus','bamboo','glowtree','mushroom','rails','boat','rocks','garden']);
-const tidyKeys=()=>{for(const m of[town.jobs,town.age])for(const k of m.keys())if(!town.cells.has(k))m.delete(k)};
+const tidyKeys=()=>{for(const m of[town.jobs,town.age,town.rooms])for(const k of m.keys())if(!town.cells.has(k))m.delete(k)};
 function setAge(a){age=a;document.querySelectorAll('#ages button').forEach((b,i)=>b.setAttribute('aria-checked',i===a));store()}
 $('ages').innerHTML=AGES.map((n,i)=>`<button role="radio" aria-checked="${i===age}" data-v="${i}">${n}</button>`).join('');
 $('ages').onclick=e=>{const b=e.target.closest('button');if(!b)return;setAge(+b.dataset.v);notice(['The next piece is new.','The next piece is old: worn stone and patched roofs. Paint gives it to a house that is there.','The next piece is overgrown, with moss and vines. Paint gives it to a house that is there.','The next piece is a ruin. Paint turns a house that is there into one.'][age])};

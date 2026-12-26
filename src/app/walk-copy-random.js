@@ -27,9 +27,9 @@ function oneBuilding(q){ // the rooms, and the stairs, bridges, decks and canopi
   G.ents.forEach((e,o)=>{if(!e?.item||e.item.t==='deco')return;const eb=itemBox(e.item,town);if(!l.some(r=>hits(eb,[r.X,r.Z,r.X+r.S,r.Z+r.S],2)))return;for(const i of blocksOf(e.key)){const x=i%DX-P,z=Math.floor(i/DX)%DZ-P,y=Math.floor(i/(DX*DZ))-YB;if(l.some(r=>x>=r.X-1&&x<=r.X+r.S&&z>=r.Z-1&&z<=r.Z+r.S&&y>=r.Y-1&&y<=r.Y+r.H+1)){near.add(o);break}}});
   for(const o of near)keep.add(o);return keep;
 }
-function pickUp(q){const l=houseOf(q),m=['x','y','z'].map(k=>Math.min(...l.map(r=>r[k])));clip={s:SIZES.findIndex(z=>z.S===q.S),cells:l.map(r=>[r.x-m[0],r.y-m[1],r.z-m[2],r.c,town.jobs.get(r.key)||'',town.age.get(r.key)||0]),items:hangers(l,m)};measure();plop(true);strip();ui();notice(`Picked up ${l.length===1?'one room':l.length+' rooms'}. Click the ground to place a copy, R turns it.`)}
+function pickUp(q){const l=houseOf(q),m=['x','y','z'].map(k=>Math.min(...l.map(r=>r[k])));clip={s:SIZES.findIndex(z=>z.S===q.S),cells:l.map(r=>[r.x-m[0],r.y-m[1],r.z-m[2],r.c,town.jobs.get(r.key)||'',town.age.get(r.key)||0,town.rooms.get(r.key)||'']),items:hangers(l,m),edits:handSetOn(l)};measure();{const o=oneBuilding(q),c=crop(G,false,o);clip.view=c&&{w:c.w,h:c.h,l:c.l,data:c.data}}plop(true);strip();ui();notice(`Picked up ${l.length===1?'one room':l.length+' rooms'}. Click the ground to place a copy, R turns it.`)}
 function measure(){clip.w=1+Math.max(...clip.cells.map(c=>c[0]));clip.h=1+Math.max(...clip.cells.map(c=>c[1]));clip.d=1+Math.max(...clip.cells.map(c=>c[2]))}
-function turnClip(){if(!clip)return;clip.items=turnHangers(clip.items||[],clip.d,SIZES[clip.s].S);clip.cells=clip.cells.map(([x,y,z,...c])=>[clip.d-1-z,y,x,...c]);measure();plop(true);notice('Turned the copy.')}
+function turnClip(){if(!clip)return;clip=turned(clip);measure();plop(true);notice('Turned the copy.')}
 function copyTarget(h){
   const {S,H}=SIZES[clip.s],X=Math.round((h.h[0]-clip.w*S/2)/S)*S,Z=Math.round((h.h[2]-clip.d*S/2)/S)*S,hs=[];let w=0;
   for(let a=0;a<clip.w*S;a++)for(let b=0;b<clip.d*S;b++){hs.push(G.ht(X+a,Z+b));w+=G.wet(X+a,Z+b)}hs.sort((a,b)=>a-b);
@@ -37,8 +37,14 @@ function copyTarget(h){
 }
 function stamp(h){
   const t=copyTarget(h);if(!t.ok){notice('No room there.');return}
-  mark();const g=gridFor(clip.s,t.X,t.Y,t.Z);if(g.lat)town.lats[g.l]=g.lat;const ks=clip.cells.map(([x,y,z,c,j,a])=>{const k=g.l+':'+(g.x+x)+','+(g.y+y)+','+(g.z+z);town.cells.set(k,c);if(j)town.jobs.set(k,j);if(a)town.age.set(k,a);return k});hang(clip.items,g,t);rebuild();pop(...ks);plop(true);
+  mark();const ks=setDown(clip,t);rebuild();pop(...ks);plop(true);
 }
+function setDown(c,t){ // puts a copied building into the town
+  const g=gridFor(c.s,t.X,t.Y,t.Z);if(g.lat)town.lats[g.l]=g.lat;const ks=c.cells.map(([x,y,z,s,j,a,r])=>{const k=g.l+':'+(g.x+x)+','+(g.y+y)+','+(g.z+z);town.cells.set(k,s);for(const[m,v]of[['jobs',j],['age',a],['rooms',r]])if(v)town[m].set(k,v);else town[m].delete(k);return k});
+  hang(c.items,g,t);for(const[x,y,z,k]of c.edits||[]){const p=(t.X+x)+','+(t.Y+y)+','+(t.Z+z);if(goodSpot(p)&&town.edits.size<EDITMAX)town.edits.set(p,k)}return ks;
+}
+function handSetOn(l){ // blocks set by hand on these rooms
+  if(!town.edits.size)return[];const own=new Set(l.map(r=>r.o)),lo=k=>Math.min(...l.map(r=>r[k])),X=lo('X'),Y=lo('Y'),Z=lo('Z'),out=[];for(const[k,v]of town.edits){const[x,y,z]=k.split(',').map(Number);if(own.has(G.own[G.ix(x,y,z)])&&out.length<800)out.push([x-X,y-Y,z-Z,v])}return out}
 function copyAct(h){if(clip)stamp(h);else if(h.ent?.cell)pickUp(h.ent);else notice('Click a building first.')}
 function copyBox(h){
   if(clip){const t=copyTarget(h);return[t.box,t.ok?'#ffffff':'#ff6a4d']}

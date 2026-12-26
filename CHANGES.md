@@ -2,6 +2,14 @@
 
 The app shows the top list when it offers an update.
 
+## 2.9.0
+
+- Blocks: place, swap or take away one block at a time, with more than 300 to choose from. It stays that way when you build nearby
+- Rooms: click a house to look into a room from above, choose what it is for and move the furniture yourself. An enchanting room gets its bookshelves in the right places for level 30
+- Datapack: a new export that builds the town in your world by itself, without mods. Start, pause and stop it from the chat
+- Library: keep your own buildings with a picture and a name, place them in any town, and let new maps use them
+- Copies and building codes now keep the furniture and the blocks you set by hand
+
 ## 2.8.0
 
 - Two new themes: Nether, with dark pointed halls and soul fire, and End, with pale purple towers. Each has its own walls, roads, decorations, landmarks and surprises

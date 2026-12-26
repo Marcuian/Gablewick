@@ -24,14 +24,18 @@ ipcMain.handle('chooseFolder',async()=>{
   const r=await dialog.showOpenDialog(win,{title:'Export schematics to',properties:['openDirectory','createDirectory']}); if(r.canceled)return null;
   const p=r.filePaths[0],c=cfg();c.folders=[p,...(c.folders||[]).filter(x=>x!==p)].slice(0,8);c.last=p;save(c);return p;
 });
-ipcMain.handle('exportTo',(e,to,files)=>{
+// the worlds of an installation, the one played last first
+const worldsOf=p=>dirs(path.join(p,'saves')).filter(d=>fs.existsSync(path.join(d,'level.dat'))).map(d=>({id:path.basename(d),name:path.basename(d),at:fs.statSync(path.join(d,'level.dat')).mtimeMs})).sort((a,b)=>b.at-a.at);
+ipcMain.handle('worlds',(e,to)=>{const t=installations().find(x=>x.path===to);try{return t?worldsOf(t.path):[]}catch{return[]}});
+ipcMain.handle('exportTo',(e,to,files,world)=>{
   const t=[...installations(),...chosen()].find(x=>x.path===to); if(!t)return{error:'That folder is no longer there. Choose another one.'};
   try{
     const used=new Set();
     for(const f of files){
-      const name=path.basename(String(f.name)); if(!/\.(schem|schematic|litematic)$/.test(name))continue;
+      const name=path.basename(String(f.name)); const pack=/_datapack\.zip$/.test(name);if(!pack&&!/\.(schem|schematic|litematic)$/.test(name))continue;
       // Litematica reads <game>/schematics, WorldEdit reads <game>/config/worldedit/schematics
-      const dir=!t.mc?t.path:name.endsWith('.litematic')?path.join(t.path,'schematics'):path.join(t.path,'config','worldedit','schematics');
+      const w=pack&&t.mc&&world&&worldsOf(t.path).find(x=>x.id===world);
+      const dir=!t.mc?t.path:pack?w?path.join(t.path,'saves',w.id,'datapacks'):path.join(t.path,'datapacks to install'):name.endsWith('.litematic')?path.join(t.path,'schematics'):path.join(t.path,'config','worldedit','schematics');
       fs.mkdirSync(dir,{recursive:true});fs.writeFileSync(path.join(dir,name),Buffer.from(f.data));used.add(dir);
     }
     const c=cfg();c.last=to;save(c);return{folders:[...used]};

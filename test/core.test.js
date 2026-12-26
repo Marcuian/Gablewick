@@ -3,7 +3,7 @@ const test=require('node:test'),assert=require('node:assert'),fs=require('fs'),p
 const src=fs.readFileSync(path.join(__dirname,'..','ui','core.js'),'utf8');
 const sandbox={console,TextEncoder,TextDecoder,Blob,Response,CompressionStream,DecompressionStream,Uint8Array,DataView,atob,btoa};
 vm.createContext(sandbox);
-vm.runInContext(src+'\n;globalThis.T={JOBS,JOBKEYS,WORK,signOf,wallLine,WS,WALLH,generate,newTown,STYLES,VERSIONS,REG,THEMES,crop,toSchem,toLitematic,toSchematic,legacy,inVersion,city,PLACES,lightUp,lightMap,homeGround,darkSpots,census,hollowOut,shopping,inHand,addOwn,ownDef,ownCode,readCode,partsOf,canCopy,OWNLIST,readSchematic,landOf,landMaps,landSave,landOpen,cropLand,update,shiftTown,get BUF(){return BUF}}',sandbox);
+vm.runInContext(src+'\n;globalThis.T={SHELVES,SHELF,ROOMKINDS,newKey,goodKey,goodRoom,turnKey,turnRoom,roomPieces,roomText,magicOf,packFiles,packAir,update,kindOf,JOBS,JOBKEYS,WORK,signOf,wallLine,WS,WALLH,generate,newTown,STYLES,VERSIONS,REG,THEMES,crop,toSchem,toLitematic,toSchematic,legacy,B,inVersion,city,PLACES,lightUp,lightMap,homeGround,darkSpots,census,hollowOut,shopping,inHand,addOwn,ownDef,ownCode,readCode,partsOf,canCopy,OWNLIST,readSchematic,landOf,landMaps,landSave,landOpen,cropLand,update,shiftTown,get BUF(){return BUF}}',sandbox);
 const T=sandbox.T, opt={inside:true,furn:true,dv:T.VERSIONS[0].dv};
 const town=cells=>{const t=T.newTown();for(const[x,z,floors,style]of cells)for(let y=0;y<floors;y++)t.cells.set(`s1:${x},${y},${z}`,style);return t};
 const styleOf=t=>T.STYLES.findIndex(s=>s&&s.t===t);
@@ -224,4 +224,31 @@ test('every field has water within reach, and lava stays where it is',()=>{
 
 test('a roof under a building of another size is drawn in every style',()=>{
   T.STYLES.forEach((q,c)=>{if(!q)return;const t=T.newTown();for(const y of[0,1])t.cells.set('s2:10,'+y+',10',c);t.lats.up={s:0,ox:92,oy:12,oz:92};t.cells.set('up:0,0,0',c);const g=T.generate(t,opt);assert.ok(g.byKey.get('s2:10,1,10').flat||q.dome,q.name)});
+});
+test('every block on the shelves exists in every version, and can be read back',()=>{
+  for(const n of T.SHELF){for(const o of[{},{d:1,top:true,axis:'x'},{d:3,wall:true}]){const k=T.newKey(n,o);assert.ok(T.goodKey(k),k);let q=k;for(let i=0;i<4;i++)q=T.turnKey(q);assert.equal(q.split(/[[,\]]/).sort().join(),k.split(/[[,\]]/).sort().join())}
+    const id=T.B(n,Object.fromEntries((T.newKey(n).match(/\w+=\w+/g)||[]).map(e=>e.split('='))));for(const v of T.VERSIONS){const l=T.legacy(T.inVersion(id,v.dv));if(v.dv<2000)assert.ok(l&&l[0]>=0&&l[1]>=0&&l[1]<16,n+' has no 1.12 id')}}
+  for(const k of['command_block','stone[facing=north]','spruce_stairs','spruce_stairs[facing=side,half=top]','chest[facing=north,type=single]{Items:[]}',7,null])assert.ok(!T.goodKey(k),String(k));
+});
+test('a block set by hand stays when the town round it changes',()=>{
+  const t=town([[10,10,2,1],[14,10,1,1]]),at=(g,k)=>T.REG[g.get(...k.split(',').map(Number))].name;t.edits.set('73,2,70','gold_block');t.edits.set('72,2,69','iron_block');t.edits.set('90,0,90','spruce_fence');t.edits.set('74,6,70','air');
+  let g=T.update(t,opt,null);const all=()=>{assert.equal(at(g,'73,2,70'),'gold_block');assert.equal(at(g,'72,2,69'),'iron_block');assert.equal(at(g,'90,0,90'),'spruce_fence');assert.equal(at(g,'74,6,70'),'air')};all();
+  t.cells.set('s1:11,0,10',1);g=T.update(t,opt,g);all();t.cells.set('s1:10,0,11',9);g=T.update(t,opt,g);all();t.edits.delete('73,2,70');g=T.update(t,opt,g);assert.notEqual(at(g,'73,2,70'),'gold_block');
+  const one=T.crop(g,false,new Set([g.byKey.get('s1:10,0,10').o]));assert.ok([...one.data].some(v=>T.REG[v].name==='iron_block'),'a block on a wall belongs to the house');
+});
+test('rooms can be given a purpose, and furnished by hand',()=>{
+  for(const st of T.THEMES.keys())for(const k of Object.keys(T.ROOMKINDS)){const c=styleOf(st),t=town([[10,10,2,c],[12,10,1,c]]);for(const q of t.cells.keys())t.rooms.set(q,k);const g=T.generate(t,opt);
+    for(const q of g.byKey.values()){if(k==='empty')assert.equal(q.furn.length,0);else if(k!=='enchanting')assert.ok(q.furn.length>0,T.THEMES[st]+' '+k+' is bare');
+      const p=T.roomPieces(q),text=T.roomText(k,p);assert.ok(T.goodRoom(text),text);t.rooms.set(q.key,text)}
+    const before=new Map([...g.byKey.values()].map(q=>[q.key,JSON.stringify(T.roomPieces(q).map(e=>JSON.stringify(e)).sort())]));const h=T.generate(t,opt);for(const q of h.byKey.values())assert.equal(JSON.stringify(T.roomPieces(q).map(e=>JSON.stringify(e)).sort()),before.get(q.key),T.THEMES[st]+' '+k+' changed when it was read back')}
+  const t=town([[10,10,1,1]]);t.rooms.set('s1:10,0,10','enchanting');const q=T.generate(t,opt).byKey.get('s1:10,0,10');assert.ok(T.magicOf(T.roomPieces(q))>=15,'level 30 in a medium house');
+  let r=T.roomText('bedroom',[[1,2,[[0,0,1,'red_bed[facing=north,part=head]'],[0,1,1,'red_bed[facing=north,part=foot]']]]]),w=r;for(let i=0;i<4;i++)w=T.turnRoom(w,7);assert.equal(w,r);
+  for(const s of['','kitchen|x','cellar','|[[1,1,[]]]','|[[1,1,[[0,0,1,"tnt"]]]]','|[[99,1,[[0,0,1,"chest"]]]]'])assert.ok(!T.goodRoom(s),s);
+});
+test('a datapack builds the town exactly, square by square, and stops',()=>{
+  const t=makeCity([0],3);t.jobs.set([...t.cells.keys()][0],'bakery');t.edits.set('100,40,100','gold_block');
+  for(const v of T.VERSIONS.filter(v=>v.dv>2000)){const g=T.generate(t,{...opt,dv:v.dv}),c=T.crop(g,true),p=T.packFiles(c,g,"Tom's Töwn",v.dv);assert.equal(p.slug,'tom_s_town');
+    const meta=JSON.parse(p.files.get('pack.mcmeta')).pack;assert.ok(v.dv>=4554?meta.min_format&&meta.pack_format===undefined:meta.pack_format>0);const dir=`data/tom_s_town/${v.dv>=3953?'function':'functions'}/`;assert.ok(p.files.has(dir+'load.mcfunction')&&p.files.has(`data/minecraft/tags/${v.dv>=3953?'function':'functions'}/load.json`));
+    const world=new Map();for(let i=1;i<=p.steps;i++)for(const l of p.files.get(dir+'step/'+i+'.mcfunction').split('\n')){const m=/^(setblock|fill) (.*)$/.exec(l);if(!m)continue;const a=m[2].split(' '),n=m[1]==='fill'?2:1,num=a.slice(0,n*3).map(q=>+(q.slice(1)||0)),b=a.slice(n*3).join(' ').replace(/ strict$/,'').replace(/\{.*$/,''),e=n===2?num.slice(3):num;assert.equal(/ strict$/.test(l),v.dv>=4325);assert.ok((e[0]-num[0]+1)*(e[1]-num[1]+1)*(e[2]-num[2]+1)<=32768);for(let x=num[0];x<=e[0];x++)for(let y=num[1];y<=e[1];y++)for(let z=num[2];z<=e[2];z++)world.set(x+','+y+','+z,b)}
+    let n=0;for(let i=0;i<c.data.length;i++){if(!c.data[i])continue;n++;const k=(i%c.w+2)+','+(Math.floor(i/(c.w*c.l))+c.dy)+','+(Math.floor(i/c.w)%c.l+2);if(world.get(k)!==T.REG[c.data[i]].key.slice(10))assert.fail(v.n+' '+k+' '+world.get(k)+' '+T.REG[c.data[i]].key);world.delete(k)}assert.ok(n>1000);for(const b of world.values())assert.equal(b,'air')}
 });

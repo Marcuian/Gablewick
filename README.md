@@ -15,6 +15,7 @@ Place a single room and the walls, roofs, doors and furniture sort themselves ou
 | ![A ski village with a chair lift](docs/ski-village.png) | ![A vineyard](docs/vineyard.png) |
 | ![A village railway station](docs/railway.png) | ![A town on land from a Minecraft world](docs/own-land.png) |
 | ![Making a style](docs/own-style.png) | ![A caravan stop](docs/caravan.png) |
+| ![Planning a room](docs/room-planner.png) | ![A library of your own buildings](docs/library.png) |
 | ![A Nether village](docs/nether.png) | ![An End town](docs/end.png) |
 | ![A farm with pens and machines](docs/working-farm.png) | ![An egg coop and a cane farm](docs/farm-machines.png) |
 | ![A town wall round a village](docs/town-wall.png) | ![A street of shops](docs/shops.png) |
@@ -57,6 +58,10 @@ Place a single room and the walls, roofs, doors and furniture sort themselves ou
 - **90 discoveries**: designs that appear only when you build in certain shapes, such as a town gate between two towers. Some need two themes side by side, and some are hidden rooms with a story
 - **Nether and End themes**, made only of blocks you can collect and place in survival
 - **Farms that work**: an automatic sugar cane farm, an egg coop, a furnace house and animal pens
+- **One block at a time**: place, swap or take away any block by hand. It stays when the town round it changes
+- **A room planner**: look into a room from above, choose its purpose from eleven, and move, turn, add or remove the furniture
+- **It builds itself**: export a datapack, and the town goes up in your own world, square by square, without mods
+- **A library** of your own buildings, with pictures, that new maps can use too
 - **Buildings as a code**: copy a house as one short line of text and paste it into another town
 - **Life in the streets**: villagers, animals, boats and mine carts move about while you build (they are not exported)
 - **Shops**: twelve trades with their own furniture, a villager's work block and a named sign that is exported with its text
@@ -101,12 +106,13 @@ The packaged app updates itself. When it starts it looks for a newer version her
 | `F` | Walk around |
 | `Ctrl+Z`, `Ctrl+Y` | Undo, redo |
 
-Tools: `T` terrain, `B` build, `L` landmarks, `I` area, `U` street, `S` stairs, `G` bridge, `K` deck, `O` canopy, `P` path, `D` decorate, `C` paint, `V` copy, `E` erase.
+Tools: `T` terrain, `B` build, `L` landmarks, `I` area, `U` street, `S` stairs, `G` bridge, `K` deck, `O` canopy, `P` path, `D` decorate, `C` paint, `V` copy, `X` blocks, `M` rooms, `J` shops, `W` wall, `E` erase.
 
 ## Load a build in Minecraft
 
 - **WorldEdit:** put the file in `config/worldedit/schematics` (mod) or `plugins/WorldEdit/schematics` (server), then type `//schem load my_town` and `//paste -a`.
 - **Litematica:** put the file in `.minecraft/schematics`, press M and choose Load Schematics.
+- **Datapack:** needs no mods. Copy your world first, because the town replaces what stands in its place. Put the zip file, as it is, into `saves/your world/datapacks` (the desktop app does this for you), open the world with cheats allowed, stand where the town should begin and press **Start** in the chat. You can pause it, stop it, or make it faster and slower.
 
 A large city is several hundred thousand blocks. Save your world first, and with WorldEdit on a server raise the block limit with `//limit`, or place it with Litematica.
 
@@ -124,12 +130,12 @@ Trees and buildings that already stand on the land are not shown.
 
 | Folder | What is in it |
 |---|---|
-| `src/core` | The generator, the city planner, block versions and schematic writers. No screen needed. |
+| `src/core` | The generator, the city planner, block versions, schematic writers and the datapack. No screen needed. |
 | `src/app` | Drawing, tools, interface and walking |
 | `ui` | The finished page. `core.js` and `app.js` are built from `src`, so edit those instead. |
 | `main.js`, `preload.js` | The desktop window and access to Minecraft folders |
 | `updater.js`, `update.json` | How the app updates itself, and the list of files it checks. `update.json` is made by the build. |
-| `test` | Checks for the generator and the three formats |
+| `test` | Checks for the generator and all the exports |
 
 `npm run build` joins the source files, and `npm test` builds and checks them.
 

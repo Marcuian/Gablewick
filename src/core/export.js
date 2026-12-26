@@ -57,6 +57,7 @@ function cropLand(g){ // on the player's own land only what changed is written, 
     let v=seen.get(k);if(v===undefined){const x=k%DX-P,z=Math.floor(k/DX)-P,n=landIx(W,x,z);if(n<0)v=-99;else{const h=g.ht(x,z),p=(town.paths.get(x+','+z)||0),t=p%100;v=h===W.h[n]&&p===W.k[n]&&!town.rock.has(x+','+z)&&!town.sea.has(x+','+z)?999:Math.min(h,W.h[n])-(t===4||t===18?5:1)}seen.set(k,v)}return v};
   for(const l of g.tc)for(const i of l){if(!vox[i])continue;if(g.ents[own[i]].ground&&Math.floor(i/LY)-YB<from(i%LY))continue;K.push(i);grow3(i)}
   for(let z=0;z<W.l;z++)for(let x=0;x<W.w;x++){const h0=W.h[x+W.w*z],h=g.ht(x+W.x,z+W.z);let i=x+W.x+P+DX*(z+W.z+P)+YB*LY;for(let y=0;y<h0;y++,i+=LY)if(!vox[i]&&(own[i]!==NONE||y>=h)){D.push(i);grow3(i)}}
+  if(town.edits)for(const[k,v]of town.edits)if(v==='air'){const[x,y,z]=k.split(',').map(Number),i=ix(x,y,z);if(y<0&&landIx(W,x,z)>=0&&!vox[i]){D.push(i);grow3(i)}}
   if(!K.length&&!D.length)return null;const w=b[0]-a[0]+1,h=b[1]-a[1]+1,l=b[2]-a[2]+1,data=new Uint16Array(w*h*l),at=i=>i%DX-a[0]+w*(Math.floor(i/DX)%DZ-a[2]+l*(Math.floor(i/LY)-a[1]));for(const i of K)data[at(i)]=vox[i];
   return withSigns({w,h,l,data,count:K.length,dy:a[1]-YB,x:a[0],y:a[1],z:a[2],digs:D.map(at),min:W.at&&[W.at[0]+a[0]-P-W.x,W.at[1]+a[1]-YB,W.at[2]+a[2]-P-W.z],org:W.org},g);
 }
@@ -82,12 +83,12 @@ function toSchematic(c){
   const b=new Uint8Array(c.data.length),d=new Uint8Array(c.data.length),L=[];c.data.forEach((v,i)=>{const q=L[v]||(L[v]=legacy(v));b[i]=q[0];d[i]=q[1]});
   return gz('Schematic',{Width:Sh(c.w),Height:Sh(c.h),Length:Sh(c.l),Materials:Str('Alpha'),Blocks:BA(b),Data:BA(d),Entities:Li([]),TileEntities:Li((c.signs||[]).map(s=>Co({id:Str('minecraft:sign'),x:In(s.x),y:In(s.y),z:In(s.z),...signData(s.t,true)}))),WEOffsetX:In(off[0]),WEOffsetY:In(off[1]),WEOffsetZ:In(off[2]),WEOriginX:In(at0[0]),WEOriginY:In(at0[1]),WEOriginZ:In(at0[2])});
 }
-function zip(files){ // stored entries: the schematics are already compressed
+function zip(files){ // schematics are compressed already; small: the same data made smaller
   const T=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^n>>>1:n>>>1;return n>>>0}),crc=a=>{let c=-1;for(const x of a)c=T[(c^x)&255]^c>>>8;return~c>>>0};
   const parts=[],cen=[];let off=0,cl=0;
   for(const f of files){
-    const n=new TextEncoder().encode(f.name),c=crc(f.data),mk=(sig,len,o)=>{const h=new Uint8Array(len+n.length),v=new DataView(h.buffer);v.setUint32(0,sig,true);let p=4;if(o>=0){v.setUint16(p,20,true);p+=2}v.setUint16(p,20,true);v.setUint16(p+2,2048,true);v.setUint16(p+8,33,true);v.setUint32(p+10,c,true);v.setUint32(p+14,f.data.length,true);v.setUint32(p+18,f.data.length,true);v.setUint16(p+22,n.length,true);if(o>=0)v.setUint32(42,o,true);h.set(n,len);return h};
-    const h=mk(0x04034b50,30,-1),e=mk(0x02014b50,46,off);parts.push(h,f.data);cen.push(e);cl+=e.length;off+=h.length+f.data.length;
+    const n=new TextEncoder().encode(f.name),c=crc(f.data),body=f.small||f.data,mk=(sig,len,o)=>{const h=new Uint8Array(len+n.length),v=new DataView(h.buffer);v.setUint32(0,sig,true);let p=4;if(o>=0){v.setUint16(p,20,true);p+=2}v.setUint16(p,20,true);v.setUint16(p+2,2048,true);v.setUint16(p+4,f.small?8:0,true);v.setUint16(p+8,33,true);v.setUint32(p+10,c,true);v.setUint32(p+14,body.length,true);v.setUint32(p+18,f.data.length,true);v.setUint16(p+22,n.length,true);if(o>=0)v.setUint32(42,o,true);h.set(n,len);return h};
+    const h=mk(0x04034b50,30,-1),e=mk(0x02014b50,46,off);parts.push(h,body);cen.push(e);cl+=e.length;off+=h.length+body.length;
   }
   const e=new Uint8Array(22),v=new DataView(e.buffer);v.setUint32(0,0x06054b50,true);v.setUint16(8,files.length,true);v.setUint16(10,files.length,true);v.setUint32(12,cl,true);v.setUint32(16,off,true);
   return new Blob([...parts,...cen,e]);
