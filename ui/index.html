@@ -74,7 +74,7 @@ input[type=range]{width:100%;height:28px;margin:0;accent-color:var(--tile)}
 #strip .pick{padding:0 11px;background:#5b3b27}
 #strip .pick:hover{background:#704a32}
 #strip .pick[aria-checked=true]{background:var(--tile);color:#fff;font-weight:700}
-#strip .cut{flex-basis:100%;height:0}#strip.many .pick{min-height:36px;padding:0 9px;font-size:15px}#strip.many .sw{height:38px;grid-template-rows:13px 1fr}#strip .turn{background:none;box-shadow:inset 0 0 0 2px #7a553b}
+#strip .pick[aria-pressed=true]{background:#fbeedb;color:#2c1b12;font-weight:700}#strip .cut{flex-basis:100%;height:0}#strip.many .pick{min-height:36px;padding:0 9px;font-size:15px}#strip.many .sw{height:38px;grid-template-rows:13px 1fr}#strip .turn{background:none;box-shadow:inset 0 0 0 2px #7a553b}
 .gap{width:8px}
 .tools{display:flex;gap:4px}
 .tools button{padding:0 11px;background:var(--oak2)}
@@ -116,7 +116,7 @@ aside.open{z-index:3;max-height:calc(100vh - 16px);overflow-y:auto}
   <div id="themes" role="radiogroup" aria-label="Theme of the next piece"></div>
   <div id="strip" role="radiogroup" aria-label="Options for this tool"></div>
   <div class="tools" role="group" aria-label="Tools">
-    <button data-tool="terrain">Terrain</button><button data-tool="build">Build</button><button data-tool="landmark">Landmarks</button><button data-tool="shop">Shops</button><button data-tool="room">Rooms</button><button data-tool="block">Blocks</button><button data-tool="district">Area</button><button data-tool="street">Street</button><button data-tool="wall">Wall</button><button data-tool="stairs">Stairs</button><button data-tool="bridge">Bridge</button><button data-tool="deck">Deck</button><button data-tool="canopy">Canopy</button><button data-tool="path">Path</button><button data-tool="decor">Decorate</button><button data-tool="paint">Paint</button><button data-tool="copy">Copy</button><button data-tool="erase">Erase</button>
+    <button data-tool="terrain">Terrain</button><button data-tool="nature">Nature</button><button data-tool="build">Build</button><button data-tool="shape">Shape</button><button data-tool="landmark">Landmarks</button><button data-tool="shop">Shops</button><button data-tool="room">Rooms</button><button data-tool="block">Blocks</button><button data-tool="redstone">Redstone</button><button data-tool="district">Area</button><button data-tool="street">Street</button><button data-tool="wall">Wall</button><button data-tool="stairs">Stairs</button><button data-tool="bridge">Bridge</button><button data-tool="deck">Deck</button><button data-tool="canopy">Canopy</button><button data-tool="path">Path</button><button data-tool="decor">Decorate</button><button data-tool="paint">Paint</button><button data-tool="copy">Copy</button><button data-tool="erase">Erase</button>
     <span class="gap"></span><button id="undo">Undo</button><button id="redo">Redo</button>
   </div>
 </div>
@@ -171,6 +171,8 @@ details p{margin:4px 0 10px;font-size:15px}code{background:var(--oak2);padding:1
   <p class="help" id="csay"></p>
   <p class="help2" id="cw">Water</p>
   <div id="cwater" class="chips" role="radiogroup" aria-labelledby="cw"><button type="button" role="radio" aria-checked="false" data-v="none">None</button><button type="button" role="radio" aria-checked="true" data-v="river">River</button><button type="button" role="radio" aria-checked="false" data-v="coast">Coast</button><button type="button" role="radio" aria-checked="false" data-v="island">Island</button></div>
+  <p class="help2" id="cn">Land round it</p>
+  <div id="cland" class="chips" role="radiogroup" aria-labelledby="cn"></div>
   <label class="tick"><input type="checkbox" id="cmix"> Mix the themes, one for each district</label>
   <label class="tick"><input type="checkbox" id="cwall"> A town wall round it</label>
   <label class="tick" id="cminebox"><input type="checkbox" id="cmine"> Build in my own styles, where the theme has any</label>
@@ -196,7 +198,6 @@ details p{margin:4px 0 10px;font-size:15px}code{background:var(--oak2);padding:1
   <p id="v-dark" role="status"></p><p class="help" id="v-rule"></p>
   <div class="row"><button class="primary alt" id="v-light">Light it up</button><button class="line" id="v-show">Show them</button></div>
   <button class="line" id="v-unlight" hidden>Take the lanterns away</button>
-  <label class="f"><input type="checkbox" id="v-lamps"><b>Lamps that switch on at night</b><small>Lantern posts become redstone lamps with a daylight sensor on top</small></label>
   <h3>Villagers</h3>
   <p id="v-pop"></p><p class="help" id="v-jobs"></p><p class="help" id="v-tip"></p>
   <h3>Building it</h3>
@@ -245,6 +246,11 @@ details p{margin:4px 0 10px;font-size:15px}code{background:var(--oak2);padding:1
   <p class="help" id="libempty">Nothing here yet. Click a building with the Copy tool, then come back and save it. It can go into any town, and into new maps.</p>
   <div id="libgrid"></div><p id="libmsg" role="status"></p>
   <div class="row"><button class="line" id="libout">Save the library to a file</button><button id="libclose">Close</button></div>
+</dialog>
+<dialog id="signdlg" aria-labelledby="signt">
+  <h2 id="signt">Street sign</h2><p class="help">Up to 15 letters on each line. The sign is exported with its text.</p>
+  <label for="sign0">First line</label><input type="text" id="sign0" maxlength="15"><label for="sign1">Second line</label><input type="text" id="sign1" maxlength="15"><label for="sign2">Third line</label><input type="text" id="sign2" maxlength="15">
+  <div class="row"><button class="primary" id="signok">Save</button><button id="signno">Cancel</button></div>
 </dialog>
 <dialog id="updlg" aria-labelledby="uptitle">
   <h2 id="uptitle">Updates</h2>

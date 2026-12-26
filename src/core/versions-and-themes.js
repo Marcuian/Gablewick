@@ -18,7 +18,7 @@ since(3463,`cherry_planks>birch_planks cherry_log>birch_log cherry_leaves>pink_w
 family(3463,'cherry','birch',WOODS);family(3463,'bamboo','birch',WOODS);
 since(4189,`pale_oak_planks>birch_planks pale_oak_log>birch_log`);family(4189,'pale_oak','birch',WOODS);
 since(4554,`copper_bars>iron_bars copper_lantern>lantern`);
-const KEEP={stairs:['facing','half','shape'],slab:['type'],trapdoor:['facing','half','open'],door:['facing','half','hinge','open'],log:['axis'],rod:['facing'],lantern:['hanging'],campfire:['facing','lit','signal_fire'],gate:['facing','open','in_wall','powered'],hopper:['facing','enabled'],rail:['shape','powered'],sign:['facing'],vine:['north','east','south','west'],anvil:['facing']};
+const KEEP={stairs:['facing','half','shape'],slab:['type'],trapdoor:['facing','half','open'],door:['facing','half','hinge','open'],log:['axis'],rod:['facing'],lantern:['hanging'],campfire:['facing','lit','signal_fire'],gate:['facing','open','in_wall','powered'],hopper:['facing','enabled'],rail:['shape','powered'],sign:['facing'],vine:['north','east','south','west'],anvil:['facing'],relay:['facing','delay','locked','powered','mode'],torch:['facing','lit']};
 const propKind=n=>/_log$|(crimson|warped)_stem$|_froglight$|^quartz_pillar$|^purpur_pillar$|basalt$|^bone_block$/.test(n)&&n!=='smooth_basalt'?'log':kindOf(n);
 // the block itself if the chosen version has it, otherwise the closest older one
 function inVersion(id,dv){

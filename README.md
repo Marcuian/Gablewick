@@ -15,6 +15,8 @@ Place a single room and the walls, roofs, doors and furniture sort themselves ou
 | ![A ski village with a chair lift](docs/ski-village.png) | ![A vineyard](docs/vineyard.png) |
 | ![A village railway station](docs/railway.png) | ![A town on land from a Minecraft world](docs/own-land.png) |
 | ![Making a style](docs/own-style.png) | ![A caravan stop](docs/caravan.png) |
+| ![Natural land round a village](docs/nature.png) | ![A street through a hill](docs/tunnel.png) |
+| ![Round towers and hipped roofs](docs/shapes.png) | ![Machines that work](docs/machines.png) |
 | ![Planning a room](docs/room-planner.png) | ![A library of your own buildings](docs/library.png) |
 | ![A Nether village](docs/nether.png) | ![An End town](docs/end.png) |
 | ![A farm with pens and machines](docs/working-farm.png) | ![An egg coop and a cane farm](docs/farm-machines.png) |
@@ -57,7 +59,10 @@ Place a single room and the walls, roofs, doors and furniture sort themselves ou
 - **Tools** for terrain, water, stairs, bridges at any angle, decks, canopies, paths and decorations
 - **90 discoveries**: designs that appear only when you build in certain shapes, such as a town gate between two towers. Some need two themes side by side, and some are hidden rooms with a story
 - **Nether and End themes**, made only of blocks you can collect and place in survival
-- **Farms that work**: an automatic sugar cane farm, an egg coop, a furnace house and animal pens
+- **Farms and machines that work**: a sugar cane farm, a wheat farm, an egg coop, a furnace house and an item sorter
+- **Natural land**: paint forest, meadow, desert, snow, swamp, beach, jungle, savanna or stony hills. It keeps clear of houses and streets
+- **Shapes**: round towers, hipped roofs, roof terraces, balconies, bay windows and chimneys, wherever you want them
+- **Streets that fit the land**: gentle slopes, tunnels through hills, roundabouts, crossings and named street signs
 - **One block at a time**: place, swap or take away any block by hand. It stays when the town round it changes
 - **A room planner**: look into a room from above, choose its purpose from eleven, and move, turn, add or remove the furniture
 - **It builds itself**: export a datapack, and the town goes up in your own world, square by square, without mods
@@ -68,7 +73,7 @@ Place a single room and the walls, roofs, doors and furniture sort themselves ou
 - **Town walls** in twelve themes, with towers you can climb, gates where paths pass and arches over water
 - **Old, overgrown or ruined**: weather any house, wall or bridge, piece by piece
 - **Four seasons** for the whole town, with coloured trees, snow or blossom, exported with it
-- **Working redstone**: a drawbridge and a secret library with real levers, water lifts, and lamp posts that switch on at night
+- **Redstone on its own tab**: a drawbridge, a secret library and hidden stairs with real levers, a tower that lifts minecarts, water lifts, and lamp posts that switch on at night
 - **Furnished rooms**, with a cutaway to look inside houses and mountains and a mode for walking around on foot
 - **Any time of day**, from sunrise to a starry night, with chimney smoke and moving water
 - **Copy** whole buildings, or start from a **random town** or a small example
@@ -106,7 +111,7 @@ The packaged app updates itself. When it starts it looks for a newer version her
 | `F` | Walk around |
 | `Ctrl+Z`, `Ctrl+Y` | Undo, redo |
 
-Tools: `T` terrain, `B` build, `L` landmarks, `I` area, `U` street, `S` stairs, `G` bridge, `K` deck, `O` canopy, `P` path, `D` decorate, `C` paint, `V` copy, `X` blocks, `M` rooms, `J` shops, `W` wall, `E` erase.
+Tools: `T` terrain, `B` build, `L` landmarks, `I` area, `U` street, `S` stairs, `G` bridge, `K` deck, `O` canopy, `P` path, `D` decorate, `C` paint, `V` copy, `X` blocks, `N` nature, `A` shape, `Q` redstone, `M` rooms, `J` shops, `W` wall, `E` erase.
 
 ## Load a build in Minecraft
 

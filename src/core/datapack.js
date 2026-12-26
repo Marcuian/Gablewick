@@ -3,7 +3,7 @@
    everything that stands by itself, then water, then what hangs on something, and last what moves.              */
 const PACKS=[[5141,[129,0],9999],[4671,[94,1],9999],[4189,[61,0],70],[3700,[26,0],44],[3465,[15,0],44],[3337,[12,0],14],[2975,[9,0],14],[2586,[6,0],14]]; // data version, its number for packs, and the last one that still reads them
 const PACKSQ=48, PACKSTEP=240, AIRID=65535;
-const packTurn=b=>{const k=b.kind,n=b.name;if(k==='water'||k==='lava')return 2;if(['door','bed','ladder','button','lever','lantern','carpet','plant','rail','sign','vine','wire','bell','lily_pad','sugar_cane','crop','kelp','cactus','bamboo'].includes(k))return 3;if(k==='piston'||n==='observer')return 4;return 1};
+const packTurn=b=>{const k=b.kind,n=b.name;if(k==='water'||k==='lava')return 2;if(['door','bed','ladder','button','lever','lantern','carpet','plant','rail','sign','vine','wire','bell','lily_pad','sugar_cane','crop','kelp','cactus','bamboo','relay','torch'].includes(k))return 3;if(k==='piston'||n==='observer')return 4;return 1};
 const packName=s=>{const n=String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9_]+/g,'_').replace(/^_+|_+$/g,'').slice(0,24).replace(/_+$/,'');return n&&n!=='minecraft'?n:'my_town'};
 // air that has to be cleared: inside the houses, and wherever the player's own land was dug away
 function packAir(c,g){

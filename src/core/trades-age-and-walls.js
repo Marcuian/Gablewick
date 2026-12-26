@@ -16,7 +16,7 @@ const JOBS={
 const JOBKEYS=Object.keys(JOBS), SIGNWOOD=['spruce','birch','dark_oak','acacia','birch','dark_oak','spruce','dark_oak','dark_oak','birch','dark_oak','birch'];
 const GATEWOOD=['spruce','birch','mangrove','acacia','birch','dark_oak','spruce','dark_oak','dark_oak','birch','crimson','birch'];
 // one name for one house: q is any of its rooms
-const signOf=q=>{const j=JOBS[q&&q.job];if(!j)return null;return j.signs[Math.floor(rnd(q.l.length*7+q.x,3,q.z,640)*j.signs.length)%j.signs.length].split('|')};
+const signOf=q=>{if(q&&q.item)return goodSign(q.item.text)?q.item.text:null;const j=JOBS[q&&q.job];if(!j)return null;return j.signs[Math.floor(rnd(q.l.length*7+q.x,3,q.z,640)*j.signs.length)%j.signs.length].split('|')};
 
 /* ---------- How things grow old ----------
    0 new, 1 old, 2 overgrown, 3 in ruins. For each block: [what it turns into when it wears, what it turns into under moss] */

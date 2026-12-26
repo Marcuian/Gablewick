@@ -4,10 +4,11 @@
     const seen=new Uint8Array(WS*WS),R=5,ring=(x0,z0,x1,z1)=>{x0=Math.max(0,rx0,x0);z0=Math.max(0,rz0,z0);x1=Math.min(WS-1,rx1,x1);z1=Math.min(WS-1,rz1,z1);for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++){const i=x+WS*z;if(!seen[i]){seen[i]=1;cb(x,z)}}};
     for(const q of rooms)ring(q.X-R,q.Z-R,q.X+q.S-1+R,q.Z+q.S-1+R);for(const it of items){if(it.k==='boat'||it.t!=='deco'||it.pts)continue;const r=(REACH[it.k]?.[it.s]||2)+3;ring(it.x-r,it.z-r,it.x+r,it.z+r)}
     for(const[k]of near(town.paths,2)){const[x,z]=num(k);ring(x-2,z-2,x+2,z+2)}
+    if(town.wild.size||town.land)for(let z=Math.max(0,rz0);z<=Math.min(WS-1,rz1);z++)for(let x=Math.max(0,rx0);x<=Math.min(WS-1,rx1);x++)if(!seen[x+WS*z]&&wildOf(town,x,z))ring(x,z,x,z);
     if(town.height.size)for(let z=Math.max(0,rz0);z<=Math.min(WS-1,rz1);z++)for(let x=Math.max(0,rx0);x<=Math.min(WS-1,rx1);x++)if(HT[x+WS*z]&&!seen[x+WS*z])ring(x,z,x,z);
   }
   function seasons(){
-    const Q=town.season;if(!Q)return;const treeOf=i=>{const e=ents[own[i]]?.item;return e&&e.t==='deco'&&TREEISH.has(e.k)?e:null},AIR=0;
+    const Q=town.season;if(!Q)return;const treeOf=i=>{const w=wildTrees.get(i);if(w&&own[i]===1+CHUNKS[i%LAYER])return w;const e=ents[own[i]]?.item;return e&&e.t==='deco'&&TREEISH.has(e.k)?e:null},AIR=0;
     if(Q==='spring'||Q==='autumn'){
       const HUE=[['orange_wool','yellow_wool'],['yellow_wool','orange_wool'],['red_wool','orange_wool'],['orange_wool','brown_wool'],['yellow_wool','lime_wool']],BLOOM=LEAF('cherry'),L=touched.length;
       for(let n=0;n<L;n++){const i=touched[n],v=vox[i];if(!v||!REG[v].name.endsWith('_leaves')||EVERGREEN.test(REG[v].name))continue;const e=treeOf(i);if(!e)continue;const x=i%DX-P,z=Math.floor(i/DX)%DZ-P,y=Math.floor(i/LAYER)-YB;if(!inR(x,z))continue;const w=rnd(e.x,7,e.z,500);

@@ -57,7 +57,8 @@ const TILES=[],TI={};
   {const a=hex('#63676b');tile('iron_bars',(x,y)=>n(sh(a,x%6===2?.7:1),.1))}
   {const w=hex('#a5814c'),k=['#8e2f2a','#2f5a8e','#3f7a3a','#c79a3a','#6a3f7a','#7a5a36'].map(hex);tile('bookshelf',(x,y)=>y%8<2||y===15?n(w,.08):y%8===7&&x%3===0?sh(w,.5):n(sh(k[(x*7+(y>>3)*5)%6],x%3===2?.7:1),.08));
    const c=hex('#8a5e34');tile('crafting_table',(x,y)=>n(x<1||y<1||x>14||y>14?sh(c,.6):x===8||y===8?sh(c,.72):sh(c,1.12),.08));
-   tile('jukebox',(x,y)=>n(x<1||y<1||x>14||y>14?hex('#4a2f1f'):y>6&&y<9&&x>3&&x<12?hex('#1c120c'):hex('#7a4f34'),.1));{const ob=hex('#120d1c'),rd=hex('#a8231f'),di=hex('#5decf5');tile('enchanting_table',(x,y)=>(x<2||x>13)&&(y<2||y>13)?di:x<1||y<1||x>14||y>14?ob:Math.abs(x-7.5)+Math.abs(y-7.5)<4?hex('#d9cdb4'):n(rd,.1));tile('enchanting_side',(x,y)=>(x<2||x>13)&&y>3&&y<7?di:y>3&&y<7?n(rd,.1):n(ob,.3))}
+   {const s=hex('#7c7c7c');tile('furnace_plain',(x,y)=>n(sh(s,x<1||y<1||x>14||y>14?.75:1),.1));tile('dispenser',(x,y)=>Math.hypot(x-7.5,y-8)<3.2?n(hex('#2a2320'),.2):n(sh(s,x<1||y<1||x>14||y>14?.75:Math.hypot(x-7.5,y-8)<4.6?.6:1),.1))}
+  tile('jukebox',(x,y)=>n(x<1||y<1||x>14||y>14?hex('#4a2f1f'):y>6&&y<9&&x>3&&x<12?hex('#1c120c'):hex('#7a4f34'),.1));{const ob=hex('#120d1c'),rd=hex('#a8231f'),di=hex('#5decf5');tile('enchanting_table',(x,y)=>(x<2||x>13)&&(y<2||y>13)?di:x<1||y<1||x>14||y>14?ob:Math.abs(x-7.5)+Math.abs(y-7.5)<4?hex('#d9cdb4'):n(rd,.1));tile('enchanting_side',(x,y)=>(x<2||x>13)&&y>3&&y<7?di:y>3&&y<7?n(rd,.1):n(ob,.3))}
    const s=hex('#7c7c7c');tile('furnace',(x,y)=>x>3&&x<12&&y>8&&y<14?n(hex('#2a2320'),.2):y===5&&x>2&&x<13?sh(s,.55):n(sh(s,x<1||y<1||x>14||y>14?.75:1),.1))}
   {const a=hex('#83745f'),b=hex('#d9cdb4');tile('daylight_detector',(x,y)=>x%5===0||y%5===0?a:n(hex('#3c5570'),.1))}
   {const c=hex('#cfcfcf');tile('iron_trapdoor',(x,y)=>x<2||y<2||x>13||y>13||y%4===1?c:sh(c,.6))}
@@ -75,7 +76,7 @@ const PARTS=/_(stairs|slab|fence|fence_gate|wall)$/, WHOLE=b=>TI[b+'_planks']!==
 const tileMemo={};
 const tileFor=(b,ax)=>{ // ax 0:x 1:y 2:z face normal axis
   const n=b.name,k=n+ax+(b.p.axis||'')+(b.p.snowy||'');if(tileMemo[k]!==undefined)return tileMemo[k]; let t=n;
-  if(b.kind==='sign')t=n.replace('_wall_sign','_planks');else if(b.kind==='anvil')t='iron';else if(b.kind==='stand')t='cobblestone';else if(n==='moss_carpet')t='moss_block';else if(PARTS.test(n))t=WHOLE(n.replace(PARTS,''));else if(n==='iron_bars')t='iron_bars';else if(n.endsWith('_carpet'))t=n.replace('_carpet','_wool');else if(n.endsWith('_glass_pane'))t=n.replace('_pane','');else if(n==='end_rod')t='rod';else if(n==='copper_lantern')t='lantern';
+  if(b.kind==='relay')t='smooth_stone';else if(b.kind==='torch')t='redstone_wire';else if(n==='dispenser'&&(ax===1||(ax===0)!==(b.p.facing==='east'||b.p.facing==='west')))t='furnace_plain';else if(b.kind==='sign')t=n.replace('_wall_sign','_planks');else if(b.kind==='anvil')t='iron';else if(b.kind==='stand')t='cobblestone';else if(n==='moss_carpet')t='moss_block';else if(PARTS.test(n))t=WHOLE(n.replace(PARTS,''));else if(n==='iron_bars')t='iron_bars';else if(n.endsWith('_carpet'))t=n.replace('_carpet','_wool');else if(n.endsWith('_glass_pane'))t=n.replace('_pane','');else if(n==='end_rod')t='rod';else if(n==='copper_lantern')t='lantern';
   else if((n==='blast_furnace'||n==='smoker')&&(ax===1||(ax===0)!==(b.p.facing==='east'||b.p.facing==='west')))t=n+'_side';else if(n==='jack_o_lantern'&&ax!==2)t='pumpkin_side';else if(n==='bubble_column')t='water';else if(n==='enchanting_table'&&ax!==1)t='enchanting_side';else if(n==='pumpkin')t='pumpkin_side';else if(n==='grass_block'&&ax!==1)t=b.p.snowy==='true'?'grass_snow':'grass_side';else if(n==='barrel'&&ax===1)t='barrel_top';else if(b.kind==='button')t='dark_oak_planks';
   else if(b.p.axis&&{x:0,y:1,z:2}[b.p.axis]===ax&&TI[n+'_end']!==undefined)t=n+'_end';
   if(TI[t]===undefined)(window.__miss=window.__miss||new Set()).add(t);
@@ -93,6 +94,8 @@ function boxes(id){
     case'pumpkin':case'cube':o=[[0,0,0,16,16,16]];break;
     case'bell':o=[[5,4,5,11,11,11,TI.gold_block],[4,2,4,12,4,12,TI.gold_block],[7,11,7,9,16,9,TI.dark_oak_planks]];break;
     case'bed':{const c=TI[b.name.replace('_bed','_wool')],hd=p.part==='head';o=[[0,3,0,16,9,16,c]];if(hd){const q=side(f,6).slice();q[1]=9;q[4]=10;for(const i of[0,2])if(q[i]===0&&q[i+3]===16){q[i]=2;q[i+3]=14}o.push([...q,TI.white_wool])}const e=side(hd?f:opp(f),3).slice();e[1]=0;e[4]=3;o.push([...e,TI.oak_planks]);break}
+    case'relay':{const s=(a,b)=>{const m={north:[a,b],south:[15-a,15-b],west:[b,15-a],east:[15-b,a]}[p.facing];o.push([m[0]-1,2,m[1]-1,m[0]+1.5,7,m[1]+1.5,TI.redstone_wire])};o=[[0,0,0,16,2,16]];if(b.name==='repeater'){s(7.5,12);s(7.5,6)}else{s(4,4);s(11,4);s(7.5,12)}break}
+    case'torch':{const a=DV[opp(f)];o=[[7+a[0]*5,3,7+a[1]*5,9+a[0]*5,12,9+a[1]*5,TI.oak_planks],[6.5+a[0]*5,11,6.5+a[1]*5,9.5+a[0]*5,14,9.5+a[1]*5,TI.redstone_wire]];break}
     case'altar':o=[[0,0,0,16,12,16]];break;
     case'chest':o=[[1,0,1,15,10,15],[1,10,1,15,14,15,b.name==='chest'?TI.crafting_table:TI.obsidian],[7,7,0,9,11,16,TI.iron]];break;
     case'cauldron':o=[[0,3,0,16,16,2],[0,3,14,16,16,16],[0,3,2,2,16,14],[14,3,2,16,16,14],[2,3,2,14,12,14,TI.water],[0,0,0,3,3,3],[13,0,0,16,3,3],[0,0,13,3,3,16],[13,0,13,16,3,16]];break;

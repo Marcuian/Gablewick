@@ -7,7 +7,7 @@
   function planFlights(){
     for(const g of [...groups].sort((a,b)=>a[0].Y-b[0].Y)){
       const c=g[0].c;let best=null;if(g[0].S<7)continue;
-      for(const q of g){if(q.up!==c)continue;const low=arrivals.get(q.key),used=low?new Set([...low.hole,low.exit,...low.rail,low.top].map(String)):null;
+      for(const q of g){if(q.up!==c||q.f.round||byKey.get(q.l+':'+q.x+','+(q.y+1)+','+q.z)?.f.round)continue;const low=arrivals.get(q.key),used=low?new Set([...low.hole,low.exit,...low.rail,low.top].map(String)):null;
         for(let cn=0;cn<4;cn++)for(const flip of[false,true]){const f=flight(q,cn,flip);if(nb(q,f.wall)===c||nb(q,f.wall,1)===c)continue;
           if(used&&[...f.steps.map(s=>[s[0],s[1]]),f.entry].some(p=>used.has(p+'')))continue;
           let ok=true;for(const[i,k,h]of f.steps.slice(0,q.H-2)){const x=q.X+i+DV[f.wall][0],z=q.Z+k+DV[f.wall][1];if(h<3&&['door','air','stairs'].includes(kindAt(x,q.Y+1,z)))ok=false}{const[x,z]=at(q,f.wall,q.M,0);if(['door','air','stairs'].includes(kindAt(x,q.Y+q.H+1,z)))ok=false}if(!ok)continue;

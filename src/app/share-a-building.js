@@ -15,7 +15,7 @@ function hang(l,g,t){ // puts them on a copy that has just been placed
 const B64=u=>btoa(String.fromCharCode(...u)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),UN64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
 const squeeze=async(u,S)=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(S)).arrayBuffer());
 async function clipCode(){ // "Gablewick building; " and then the rooms, trades, ages and own styles, packed small
-  const own=[],num=c=>{if(!STYLES[c].mine)return c;let i=own.findIndex(o=>o[0]===c);if(i<0)i=own.push([c,STYLES[c].mine])-1;return-1-i},cells=clip.cells.map(([x,y,z,c,j,a,r])=>[x,y,z,num(c),j?JOBKEYS.indexOf(j)+1:0,a||0,r||0].reduceRight((l,v)=>l.length||v?[v,...l]:l,[]));
+  const own=[],num=c=>{if(!STYLES[c].mine)return c;let i=own.findIndex(o=>o[0]===c);if(i<0)i=own.push([c,STYLES[c].mine])-1;return-1-i},cells=clip.cells.map(([x,y,z,c,j,a,r,f])=>[x,y,z,num(c),j?JOBKEYS.indexOf(j)+1:0,a||0,r||0,f||0].reduceRight((l,v)=>l.length||v?[v,...l]:l,[]));
   return'GW1.'+B64(await squeeze(new TextEncoder().encode(JSON.stringify([clip.s,cells,own.map(o=>o[1]),clip.items||[],...(clip.edits?.length?[clip.edits]:[])])),new CompressionStream('deflate-raw')));
 }
 async function readClip(text){ // checks every part, because the text can come from anywhere
@@ -23,7 +23,7 @@ async function readClip(text){ // checks every part, because the text can come f
   const bad={message:'Part of this code is missing. Copy all of it and try again.'};let j;try{const raw=await squeeze(UN64(m[1]),new DecompressionStream('deflate-raw'));if(raw.length>4e5)throw 0;j=JSON.parse(new TextDecoder().decode(raw))}catch{throw bad}
   const int=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b;if(!Array.isArray(j)||!int(j[0],0,2)||!Array.isArray(j[1])||!j[1].length||j[1].length>900)throw bad;
   const own=(Array.isArray(j[2])?j[2].slice(0,20):[]).map(d=>addOwn(d)),cells=[],seen=new Set();if(own.some(Boolean))keepOwn();
-  for(const c of j[1]){if(!Array.isArray(c))throw bad;const[x=0,y=0,z=0,k=0,t=0,a=0,r=0]=c;if(![x,y,z].every(v=>int(v,0,60))||!int(k,-20,9999)||!int(t,0,JOBKEYS.length)||!int(a,0,3))throw bad;const st=k<0?own[-1-k]||1:STYLES[k]&&k<OWN0?k:1,key=x+','+y+','+z;if(seen.has(key))continue;seen.add(key);cells.push([x,y,z,st,t?JOBKEYS[t-1]:'',a,r&&goodRoom(r)?r:''])}
+  for(const c of j[1]){if(!Array.isArray(c))throw bad;const[x=0,y=0,z=0,k=0,t=0,a=0,r=0,f=0]=c;if(![x,y,z].every(v=>int(v,0,60))||!int(k,-20,9999)||!int(t,0,JOBKEYS.length)||!int(a,0,3))throw bad;const st=k<0?own[-1-k]||1:STYLES[k]&&k<OWN0?k:1,key=x+','+y+','+z;if(seen.has(key))continue;seen.add(key);cells.push([x,y,z,st,t?JOBKEYS[t-1]:'',a,r&&goodRoom(r)?r:'',f&&goodForm(f)?f:''])}
   const known=new Set(ALLDECOR.map(d=>d[0])),items=(Array.isArray(j[3])?j[3].slice(0,60):[]).filter(i=>i&&int(i.s,0,2)&&int(i.h,0,THEMES.length-1)&&int(i.a??0,0,3)&&(i.t==='c'?Array.isArray(i.c)&&seen.has(i.c.join())&&int(i.d,0,3)&&int(i.v,0,6):i.t==='d'&&known.has(i.k)&&Array.isArray(i.p)&&i.p.length===3&&i.p.every(v=>int(v,-3,600))&&int(i.r,0,3)&&int(i.w,-1,3)));
   const edits=(Array.isArray(j[4])?j[4].slice(0,800):[]).filter(e=>Array.isArray(e)&&int(e[0],-20,600)&&int(e[1],-20,100)&&int(e[2],-20,600)&&goodKey(e[3]));
   return{s:j[0],cells,items,edits};

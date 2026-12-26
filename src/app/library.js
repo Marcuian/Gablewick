@@ -18,7 +18,7 @@ function roughView(c){ // for a building that came as a code: its rooms as plain
   const {S,H}=SIZES[c.s],w=c.w*S,h=c.h*H+1,l=c.d*S,data=new Uint16Array(w*h*l),has=new Set(c.cells.map(e=>e.slice(0,3).join()));for(const[x,y,z,s]of c.cells){const wall=keyId(newKey(STYLES[s].wall)),win=keyId('glass_pane'),r=roofPart(STYLES[s]),roof=keyId(newKey(blockOfPart(...r))),top=!has.has([x,y+1,z].join());
     for(let a=0;a<S;a++)for(let b=0;b<S;b++)for(let e=0;e<H+(top?1:0);e++)data[x*S+a+w*(z*S+b+l*(y*H+e))]=e===H?roof:e>1&&e<H-1&&((a&1)^(b&1))&&a!==b?keyId('light_blue_stained_glass'):wall}return{w,h,l,data};
 }
-const turned=c=>{const S=SIZES[c.s].S,n={...c,items:turnHangers(c.items||[],c.d,S),edits:(c.edits||[]).map(([x,y,z,k])=>[c.d*S-1-z,y,x,turnKey(k)]),cells:c.cells.map(([x,y,z,s,j,a,r])=>[c.d-1-z,y,x,s,j,a,r?turnRoom(r,S):''])};n.w=c.d;n.d=c.w;return n};
+const turned=c=>{const S=SIZES[c.s].S,n={...c,items:turnHangers(c.items||[],c.d,S),edits:(c.edits||[]).map(([x,y,z,k])=>[c.d*S-1-z,y,x,turnKey(k)]),cells:c.cells.map(([x,y,z,s,j,a,r,f])=>[c.d-1-z,y,x,s,j,a,r?turnRoom(r,S):'',f?turnForm(f):''])};n.w=c.d;n.d=c.w;return n};
 const measured=c=>{const m=i=>1+Math.max(...c.cells.map(e=>e[i]));c.w=m(0);c.h=m(1);c.d=m(2);return c};
 function drawLibrary(){
   $('libsave').hidden=!clip;if(clip&&!$('libname').value)$('libname').value=STYLES[clip.cells[0][3]].name+' house';$('libempty').hidden=!!library.length;$('libout').hidden=!library.length;
@@ -45,6 +45,6 @@ function useLibrary(){
     if(l.some(k=>tied.includes('"'+k)))continue;const b=l.map(k=>roomBox(town,k)),lat=town.lats[parseKey(k)[0]],Y=lat.oy+Math.min(...l.map(k=>parseKey(k)[2]))*SIZES[lat.s].H,box=[Math.min(...b.map(e=>e[0])),Math.min(...b.map(e=>e[1])),Math.max(...b.map(e=>e[2]))+1,Math.max(...b.map(e=>e[3]))+1];houses.push({l,box,Y,w:box[2]-box[0],d:box[3]-box[1],full:l.length*SIZES[lat.s].S**2})}
   houses.sort(()=>Math.random()-.5);const goal=Math.max(1,Math.ceil(houses.length*.35));let used=0;const forms=libClips.map(c=>{const o=[c];for(let i=0;i<3;i++)o.push(turned(o[i]));return o}),count=forms.map(()=>0);
   for(const h of houses){if(used>=goal)break;const fit=forms.map((o,i)=>({i,o:o.filter(c=>{const S=SIZES[c.s].S;return c.w*S<=h.w&&c.d*S<=h.d&&h.Y+c.h*SIZES[c.s].H<TOP-8})})).filter(e=>e.o.length).sort((a,b)=>count[a.i]-count[b.i]||SIZES[b.o[0].s].S*b.o[0].cells.length-SIZES[a.o[0].s].S*a.o[0].cells.length)[0];if(!fit)continue;
-    for(const k of h.l){town.cells.delete(k);town.jobs.delete(k);town.age.delete(k)}const c=fit.o[Math.floor(Math.random()*fit.o.length)],S=SIZES[c.s].S;setDown(c,{X:h.box[0]+(h.w-c.w*S>>1),Y:h.Y,Z:h.box[1]+(h.d-c.d*S>>1)});count[fit.i]++;used++}
+    for(const k of h.l){town.cells.delete(k);town.jobs.delete(k);town.age.delete(k);town.forms.delete(k)}const c=fit.o[Math.floor(Math.random()*fit.o.length)],S=SIZES[c.s].S;setDown(c,{X:h.box[0]+(h.w-c.w*S>>1),Y:h.Y,Z:h.box[1]+(h.d-c.d*S>>1)});count[fit.i]++;used++}
   return used;
 }

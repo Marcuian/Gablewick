@@ -10,7 +10,7 @@ function kindOf(n){
   if(n.endsWith('_stairs'))return'stairs'; if(n.endsWith('_slab'))return'slab'; if(n.endsWith('trapdoor'))return'trapdoor';
   if(n.endsWith('_button'))return'button'; if(n.endsWith('_door'))return'door'; if(n.endsWith('_fence'))return'fence'; if(n.endsWith('_wall'))return'wall';
   if(n.endsWith('glass_pane')||n.endsWith('_bars'))return'pane'; if(n.endsWith('_rod'))return'rod'; if(n.endsWith('_carpet'))return'carpet'; if(n==='daylight_detector')return'detector'; if(n==='cactus'||n==='bamboo')return n; if(n==='copper_lantern')return'lantern'; if(n==='rail'||n==='lava')return n;if(n==='powered_rail')return'rail';if(n==='kelp'||n==='kelp_plant')return'kelp';if(n==='ladder'||n==='lantern'||n==='water'||n==='campfire'||n==='lily_pad'||n==='bell'||n==='sugar_cane')return n;
-  if(n==='snow'||n==='leaf_litter')return'carpet';if(n==='redstone_wire')return'wire';if(n==='lever')return n;if(n==='sticky_piston'||n==='piston_head')return'piston';if(n==='bubble_column')return'water';if(n==='carved_pumpkin'||n==='jack_o_lantern')return n[0]==='j'?'cube':'pumpkin'; if(['composter','lectern','grindstone','stonecutter'].includes(n))return n; if(n==='flower_pot'||n.startsWith('potted_'))return'pot'; if(PLANTS.includes(n))return'plant'; if(n==='enchanting_table')return'altar';if(n==='ender_chest')return'chest';return'cube';
+  if(n==='snow'||n==='leaf_litter')return'carpet';if(n==='redstone_wire')return'wire';if(n==='lever')return n;if(n==='sticky_piston'||n==='piston_head')return'piston';if(n==='bubble_column')return'water';if(n==='carved_pumpkin'||n==='jack_o_lantern')return n[0]==='j'?'cube':'pumpkin'; if(['composter','lectern','grindstone','stonecutter'].includes(n))return n; if(n==='flower_pot'||n.startsWith('potted_'))return'pot'; if(PLANTS.includes(n))return'plant'; if(n==='enchanting_table')return'altar';if(n==='repeater'||n==='comparator')return'relay';if(n==='redstone_wall_torch')return'torch';if(n==='ender_chest')return'chest';return'cube';
 }
 const PLAIN=new Map();
 function B(name,p={}){
@@ -34,13 +34,13 @@ function legacy(id){ // Minecraft 1.12 numeric id and data value
     case'slab':{const s=SLABS[pre('slab')];return[s[0],s[1]+(p.type==='top'?8:0)]}
     case'trapdoor':return[n[0]==='i'?167:96,[0,3,1,2][f]+(p.open==='true'?4:0)+(p.half==='top'?8:0)];
     case'door':return[DOORID[pre('door')],p.half==='upper'?8+(p.hinge==='right'?1:0):[3,0,1,2][f]];
-    case'button':return[143,[4,1,3,2][f]];
+    case'button':return[n[0]==='s'&&n[1]==='t'?77:143,[4,1,3,2][f]];
     case'ladder':return[65,[2,5,3,4][f]];
     case'rod':return[198,{down:0,up:1,north:2,south:3,west:4,east:5}[p.facing]];
     case'lantern':return p.hanging==='true'?[89,0]:[50,5];
     case'pot':return[140,0];
     case'gate':return[{oak:107,spruce:183,birch:184,jungle:185,dark_oak:186,acacia:187}[pre('fence_gate')],[2,3,0,1][f]+(p.open==='true'?4:0)];
-    case'hopper':return[154,{down:0,north:2,south:3,west:4,east:5}[p.facing]];
+    case'hopper':return[154,{down:0,north:2,south:3,west:4,east:5}[p.facing]+(p.enabled==='false'?8:0)];
     case'wire':return[55,+p.power];
     case'sign':return[68,[2,5,3,4][f]];
     case'vine':return[106,(p.south?1:0)+(p.west?2:0)+(p.north?4:0)+(p.east?8:0)];
@@ -51,7 +51,7 @@ function legacy(id){ // Minecraft 1.12 numeric id and data value
     case'piston':return[n==='piston_head'?34:n==='piston'?33:29,({down:0,up:1,north:2,south:3,west:4,east:5}[p.facing])+(n==='piston_head'||p.extended==='true'?8:0)];
     case'detector':return[p.inverted==='true'?178:151,0];
     case'bed':return[26,[2,3,0,1][f]+(p.part==='head'?8:0)];
-    case'altar':return[116,0];case'chest':return[n==='ender_chest'?130:54,[2,5,3,4][f]];
+    case'altar':return[116,0];case'relay':return[n==='repeater'?93:149,[2,3,0,1][f]];case'torch':return[76,[4,1,3,2][f]];case'chest':return[n==='ender_chest'?130:54,[2,5,3,4][f]];
     case'pumpkin':return[86,[2,3,0,1][f]];
     case'fence':return[FENCEID[pre('fence')],0];
     case'wall':return[139,n[0]==='m'?1:0];
@@ -59,7 +59,7 @@ function legacy(id){ // Minecraft 1.12 numeric id and data value
   if(n.endsWith('_log')){const l=LOGID[n.replace('stripped_','').slice(0,-4)];return[l[0],l[1]+{y:0,x:4,z:8}[p.axis]]}
   if(n==='observer')return[218,{down:0,up:1,north:2,south:3,west:4,east:5}[p.facing]];if(n==='purpur_pillar')return[202,{y:0,x:4,z:8}[p.axis]];if(n==='water')return[9,+p.level||0];
   if(n==='jack_o_lantern')return[91,[2,3,0,1][f]];if(n==='rail'||n==='powered_rail')return[n==='rail'?66:27,(n==='rail'?0:8)+{ascending_east:2,ascending_west:3,ascending_north:4,ascending_south:5,north_south:0,east_west:1,south_east:6,south_west:7,north_west:8,north_east:9}[p.shape]];if(n==='bone_block')return[216,{y:0,x:4,z:8}[p.axis]];
-  if(n==='furnace')return[61,[2,5,3,4][f]];
+  if(n==='dispenser')return[23,{down:0,up:1,north:2,south:3,west:4,east:5}[p.facing]];if(n==='furnace')return[61,[2,5,3,4][f]];
   if(n==='quartz_pillar')return[155,{y:2,x:3,z:4}[p.axis]];
   for(const k in DYED)if(n.endsWith('_'+k)){const h=HUES.indexOf(pre(k));if(h>=0)return[DYED[k],h]}
   return CUBES[n];

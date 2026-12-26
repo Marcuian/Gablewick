@@ -3,7 +3,7 @@ const test=require('node:test'),assert=require('node:assert'),fs=require('fs'),p
 const src=fs.readFileSync(path.join(__dirname,'..','ui','core.js'),'utf8');
 const sandbox={console,TextEncoder,TextDecoder,Blob,Response,CompressionStream,DecompressionStream,Uint8Array,DataView,atob,btoa};
 vm.createContext(sandbox);
-vm.runInContext(src+'\n;globalThis.T={SHELVES,SHELF,ROOMKINDS,newKey,goodKey,goodRoom,turnKey,turnRoom,roomPieces,roomText,magicOf,packFiles,packAir,update,kindOf,JOBS,JOBKEYS,WORK,signOf,wallLine,WS,WALLH,generate,newTown,STYLES,VERSIONS,REG,THEMES,crop,toSchem,toLitematic,toSchematic,legacy,B,inVersion,city,PLACES,lightUp,lightMap,homeGround,darkSpots,census,hollowOut,shopping,inHand,addOwn,ownDef,ownCode,readCode,partsOf,canCopy,OWNLIST,readSchematic,landOf,landMaps,landSave,landOpen,cropLand,update,shiftTown,get BUF(){return BUF}}',sandbox);
+vm.runInContext(src+'\n;globalThis.T={WILDS,formOf,goodForm,turnForm,gradeRoad,roundabout,zebra,wildOf,streetName,goodSign,isRoad,DIRN,DV,SHELVES,SHELF,ROOMKINDS,newKey,goodKey,goodRoom,turnKey,turnRoom,roomPieces,roomText,magicOf,packFiles,packAir,update,kindOf,JOBS,JOBKEYS,WORK,signOf,wallLine,WS,WALLH,generate,newTown,STYLES,VERSIONS,REG,THEMES,crop,toSchem,toLitematic,toSchematic,legacy,B,inVersion,city,PLACES,lightUp,lightMap,homeGround,darkSpots,census,hollowOut,shopping,inHand,addOwn,ownDef,ownCode,readCode,partsOf,canCopy,OWNLIST,readSchematic,landOf,landMaps,landSave,landOpen,cropLand,update,shiftTown,get BUF(){return BUF}}',sandbox);
 const T=sandbox.T, opt={inside:true,furn:true,dv:T.VERSIONS[0].dv};
 const town=cells=>{const t=T.newTown();for(const[x,z,floors,style]of cells)for(let y=0;y<floors;y++)t.cells.set(`s1:${x},${y},${z}`,style);return t};
 const styleOf=t=>T.STYLES.findIndex(s=>s&&s.t===t);
@@ -251,4 +251,66 @@ test('a datapack builds the town exactly, square by square, and stops',()=>{
     const meta=JSON.parse(p.files.get('pack.mcmeta')).pack;assert.ok(v.dv>=4554?meta.min_format&&meta.pack_format===undefined:meta.pack_format>0);const dir=`data/tom_s_town/${v.dv>=3953?'function':'functions'}/`;assert.ok(p.files.has(dir+'load.mcfunction')&&p.files.has(`data/minecraft/tags/${v.dv>=3953?'function':'functions'}/load.json`));
     const world=new Map();for(let i=1;i<=p.steps;i++)for(const l of p.files.get(dir+'step/'+i+'.mcfunction').split('\n')){const m=/^(setblock|fill) (.*)$/.exec(l);if(!m)continue;const a=m[2].split(' '),n=m[1]==='fill'?2:1,num=a.slice(0,n*3).map(q=>+(q.slice(1)||0)),b=a.slice(n*3).join(' ').replace(/ strict$/,'').replace(/\{.*$/,''),e=n===2?num.slice(3):num;assert.equal(/ strict$/.test(l),v.dv>=4325);assert.ok((e[0]-num[0]+1)*(e[1]-num[1]+1)*(e[2]-num[2]+1)<=32768);for(let x=num[0];x<=e[0];x++)for(let y=num[1];y<=e[1];y++)for(let z=num[2];z<=e[2];z++)world.set(x+','+y+','+z,b)}
     let n=0;for(let i=0;i<c.data.length;i++){if(!c.data[i])continue;n++;const k=(i%c.w+2)+','+(Math.floor(i/(c.w*c.l))+c.dy)+','+(Math.floor(i/c.w)%c.l+2);if(world.get(k)!==T.REG[c.data[i]].key.slice(10))assert.fail(v.n+' '+k+' '+world.get(k)+' '+T.REG[c.data[i]].key);world.delete(k)}assert.ok(n>1000);for(const b of world.values())assert.equal(b,'air')}
+});
+// a small model of redstone: what is powered, with the switches and full hoppers given
+function redstone(g,{reads=()=>0,lever=null}={}){
+  const K=(x,y,z)=>x+','+y+','+z,at=new Map();for(const i of g.touched){if(!g.vox[i])continue;const b=T.REG[g.vox[i]];at.set(K(i%g.DX-3,Math.floor(i/(g.DX*g.DZ))-5,Math.floor(i/g.DX)%g.DZ-3),b)}
+  const D6=[[0,1,0],[0,-1,0],...T.DV.map(([a,b])=>[a,0,b])],P=k=>k.split(',').map(Number),solid=k=>{const b=at.get(k);return!!b&&b.kind==='cube'&&!/glass|leaves|redstone_block/.test(b.name)},dirOf=b=>T.DV[T.DIRN.indexOf(b.p.facing)],list=n=>[...at].filter(([,b])=>b.name===n);
+  let dust=new Map(),strong=new Map(),weak=new Set(),out=new Map(),torch=new Map(list('redstone_wall_torch').map(([k])=>[k,true])),rep=new Map(list('repeater').map(([k])=>[k,0]));
+  const levers=list('lever').map(([k,b])=>[k,lever===null?b.p.powered==='true':lever,b]);
+  const settle=()=>{strong=new Map();out=new Map();const give=(k,v)=>{if(solid(k))strong.set(k,Math.max(strong.get(k)||0,v))};
+    for(const[k,on,b]of levers)if(on){const[x,y,z]=P(k);if(b.p.face==='floor')give(K(x,y-1,z),15);else{const[a,c]=dirOf(b);give(K(x-a,y,z-c),15)}}
+    for(const[k,on]of torch)if(on){const[x,y,z]=P(k);give(K(x,y+1,z),15)}
+    for(const n of['repeater','comparator'])for(const[k,b]of list(n)){const[x,y,z]=P(k),[a,c]=dirOf(b),v=n==='repeater'?(rep.get(k)?15:0):reads(K(x+a,y,z+c));if(v){const t=K(x-a,y,z-c);out.set(t,Math.max(out.get(t)||0,v));give(t,v)}}
+    dust=new Map(list('redstone_wire').map(([k])=>[k,0]));const src=k=>{const[x,y,z]=P(k);let v=out.get(k)||0;for(const[a,b,c]of D6){const n=K(x+a,y+b,z+c);v=Math.max(v,strong.get(n)||0);if(torch.get(n))v=15;if(levers.some(l=>l[0]===n&&l[1]))v=15}return v};
+    const q=[];for(const k of dust.keys()){const v=src(k);if(v){dust.set(k,v);q.push(k)}}
+    while(q.length){const k=q.shift(),v=dust.get(k),[x,y,z]=P(k);if(v<2)continue;for(const[a,c]of T.DV)for(const n of[K(x+a,y,z+c),!solid(K(x+a,y,z+c))&&K(x+a,y-1,z+c),!solid(K(x,y+1,z))&&K(x+a,y+1,z+c)])if(n&&dust.has(n)&&dust.get(n)<v-1){dust.set(n,v-1);q.push(n)}}
+    weak=new Set();for(const[k,v]of dust)if(v){const[x,y,z]=P(k),b=at.get(k);if(solid(K(x,y-1,z)))weak.add(K(x,y-1,z));T.DV.forEach(([a,c],d)=>{if(b.p[T.DIRN[d]]!=='none'&&solid(K(x+a,y,z+c)))weak.add(K(x+a,y,z+c))})}};
+  const hot=k=>strong.has(k)||weak.has(k),fed=(k,skip)=>{const[x,y,z]=P(k);if(out.get(k))return true;return D6.some(([a,b,c])=>{const n=K(x+a,y+b,z+c);if(n===skip)return false;if(hot(n)||torch.get(n)||levers.some(l=>l[0]===n&&l[1]))return true;const d=T.DV.findIndex(([p,q])=>p===-a&&q===-c);return b===0&&dust.get(n)>0&&at.get(n).p[T.DIRN[d]]!=='none'})};
+  for(let n=0;n<12;n++){settle();let same=true;for(const[k]of rep){const b=at.get(k),[x,y,z]=P(k),[a,c]=dirOf(b),r=K(x+a,y,z+c),v=hot(r)||dust.get(r)>0||!!out.get(r)?1:0;if(v!==rep.get(k)){rep.set(k,v);same=false}}
+    for(const[k]of torch){const b=at.get(k),[x,y,z]=P(k),[a,c]=dirOf(b),v=!hot(K(x-a,y,z-c));if(v!==torch.get(k)){torch.set(k,v);same=false}}if(same)break}
+  return{at,fed,list,dust,torch,K,P};
+}
+const machine=(k,s,r=0)=>{const t=T.newTown();t.items.push({t:'deco',k,g:1,x:240,y:0,z:240,s,r,th:0,id:1});return T.generate(t,opt)};
+test('the item sorter opens one hopper at a time, and only when an item has come in',()=>{
+  for(let s=0;s<3;s++)for(let r=0;r<4;r++){const g=machine('sorter',s,r);let m=redstone(g,{reads:()=>1});const locks=m.list('hopper').filter(([,b])=>b.p.enabled==='false').map(e=>e[0]);assert.equal(locks.length,[4,6,9][s]);for(const k of locks)assert.ok(m.fed(k),'a hopper is open while nothing came in');
+    const filters=locks.map(k=>{const[x,y,z]=m.P(k);return m.K(x,y+1,z)});for(const f of filters)assert.equal(m.at.get(f).name,'hopper');
+    m.list('comparator').forEach(([k,b])=>{const[x,y,z]=m.P(k),[a,c]=T.DV[T.DIRN.indexOf(b.p.facing)];assert.ok(filters.includes(m.K(x+a,y,z+c)),'a comparator reads its filter')});
+    filters.forEach((f,i)=>{const n=redstone(g,{reads:k=>k===f?2:1});locks.forEach((k,j)=>assert.equal(n.fed(k),i!==j,`size ${s}, filter ${i}, hopper ${j}`))})}
+});
+test('levers move every piston of the hidden stairs, the drawbridge and the library',()=>{
+  for(const k of['hiddenstairs','leverbridge','library'])for(let s=0;s<3;s++)for(const r of[0,1,2,3]){const g=machine(k,s,r);const on=redstone(g,{lever:true}),off=redstone(g,{lever:false}),l=on.list('sticky_piston');assert.ok(l.length>1);for(const[p,b]of l){assert.equal(b.p.extended,'true');assert.ok(on.fed(p),k+' piston at rest without power');assert.ok(!off.fed(p),k+' piston keeps its power')}
+    for(const[q,b]of on.list('redstone_wire'))assert.equal(+b.p.power,on.dust.get(q),k+' dust shows the wrong strength')}
+});
+test('hidden stairs lead down to the room once the floor is open',()=>{
+  for(let s=0;s<3;s++){const g=machine('hiddenstairs',s),m=redstone(g,{lever:false}),at=m.at,solid=(x,y,z)=>{const b=at.get(m.K(x,y,z));return!!b&&!['carpet','lever','wire','door','plant','pot'].includes(b.kind)};const lev=m.P(m.list('lever')[0][0]);
+    for(const[k,b]of m.list('sticky_piston')){const[x,y,z]=m.P(k),[a,c]=T.DV[T.DIRN.indexOf(b.p.facing)];at.set(m.K(x+a,y,z+c),at.get(m.K(x+2*a,y,z+2*c)));at.delete(m.K(x+2*a,y,z+2*c))}
+    const chest=m.P(m.list('chest')[0][0]),q=[lev],seen=new Set([lev.join()]);let ok=false;for(let n=0;n<q.length;n++){const[x,y,z]=q[n];if(Math.abs(x-chest[0])+Math.abs(z-chest[2])<2&&y===chest[1])ok=true;for(const[a,c]of T.DV)for(const d of[0,-1,1]){const X=x+a,Y=y+d,Z=z+c,k=[X,Y,Z].join();if(seen.has(k)||solid(X,Y,Z)||solid(X,Y+1,Z)||!(solid(X,Y-1,Z)||Y===0&&!at.has(m.K(X,Y-1,Z)))||d===1&&solid(x,y+2,z)||d===-1&&solid(X,Y+2,Z)||Math.abs(X-240)>14||Math.abs(Z-240)>18)continue;seen.add(k);q.push([X,Y,Z])}}assert.ok(ok,'size '+s)}
+});
+test('a cart can follow the cart tower from the ground to the landing',()=>{
+  const ends={north_south:[0,2],east_west:[1,3],south_east:[2,1],south_west:[2,3],north_west:[0,3],north_east:[0,1]};
+  for(let s=0;s<3;s++)for(let r=0;r<4;r++){const m=redstone(machine('carttower',s,r)),R=new Map([...m.list('rail'),...m.list('powered_rail')]),go=k=>{const[x,y,z]=m.P(k),b=R.get(k),up=b.p.shape.startsWith('ascending')?T.DIRN.indexOf(b.p.shape.slice(10)):-1,e=up<0?ends[b.p.shape]:[up,(up+2)&3];return e.map(d=>{const Y=y+(d===up?1:0),X=x+T.DV[d][0],Z=z+T.DV[d][1];return[m.K(X,Y,Z),m.K(X,Y-1,Z)].find(n=>R.has(n))}).filter(Boolean)};
+    const low=[...R.keys()].filter(k=>go(k).length===1).sort((a,b)=>m.P(a)[1]-m.P(b)[1]);assert.equal(low.length,2,'two open ends');const seen=new Set([low[0]]),q=[low[0]];for(const k of q)for(const n of go(k))if(!seen.has(n)&&go(n).includes(k)){seen.add(n);q.push(n)}assert.equal(seen.size,R.size,`size ${s} turn ${r}`);assert.equal(m.P(low[1])[1],[10,20,30][s]);
+    for(const[k]of m.list('powered_rail')){const[x,y,z]=m.P(k);assert.equal(m.at.get(m.K(x,y-1,z)).name,'redstone_block')}for(const k of R.keys()){const[x,y,z]=m.P(k),b=m.at.get(m.K(x,y-1,z));assert.ok(b&&b.kind==='cube','a rail without a bed')}}
+});
+test('the wheat farm washes all its wheat into the chest',()=>{
+  for(let s=0;s<3;s++)for(const r of[0,3]){const m=redstone(machine('wheatfarm',s,r)),at=m.at,dry=new Set(m.list('wheat').map(e=>e[0])),flow=new Map(),q=[];for(const[k,b]of m.list('dispenser')){const[x,y,z]=m.P(k),[a,c]=T.DV[T.DIRN.indexOf(b.p.facing)];q.push([m.K(x+a,y,z+c),8])}
+    while(q.length){const[k,v]=q.shift();if((flow.get(k)||0)>=v)continue;const b=at.get(k);if(b&&b.kind!=='crop')continue;flow.set(k,v);dry.delete(k);const[x,y,z]=m.P(k);if(v>1)for(const[a,c]of T.DV)q.push([m.K(x+a,y,z+c),v-1])}assert.equal(dry.size,0,'wheat stays dry');for(const k of flow.keys()){const[x,y,z]=m.P(k);assert.ok(Math.abs(x-240)<11&&Math.abs(z-240)<11,'water runs out')}assert.equal(flow.size,30*(s+1));
+    for(const[k]of m.list('hopper')){const[x,y,z]=m.P(k);assert.ok(flow.has(m.K(x,y+1,z)),'no water over a hopper')}
+    for(let[k,b]of m.list('hopper')){let n=0;while(b&&b.name==='hopper'&&n++<20){const[x,y,z]=m.P(k),[a,c]=T.DV[T.DIRN.indexOf(b.p.facing)];k=m.K(x+a,y,z+c);b=at.get(k)}assert.equal(b&&b.name,'chest')}
+    for(const[k]of m.list('farmland')){const[x,y,z]=m.P(k);let wet=false;for(let a=-4;a<5;a++)for(let c=-4;c<5;c++)if(at.get(m.K(x+a,y,z+c))?.name==='water')wet=true;assert.ok(wet,'dry field')}}
+});
+test('natural land keeps clear of houses and streets, in every version',()=>{
+  for(let k=1;k<T.WILDS.length;k++){const t=makeCity([0],k+2);t.land={k,x:240,z:240,r:120};const v=T.VERSIONS[k%T.VERSIONS.length],g=T.generate(t,{...opt,dv:v.dv}),bare=T.generate({...t,land:null},{...opt,dv:v.dv}).byKey.size;assert.equal(g.byKey.size,bare);
+    for(const i of g.touched){const id=g.vox[i];if(id&&v.dv<2000){const l=T.legacy(id);assert.ok(l&&l[0]>=0&&l[1]>=0&&l[1]<16,T.REG[id].name)}}for(const[p,w]of t.paths)if(T.isRoad(w)){const[x,z]=p.split(',').map(Number),h=g.ht(x,z);for(const y of[h,h+1]){const n=T.REG[g.get(x,y,z)].name;assert.ok(!(/cactus|snow$|vine/.test(n)||/_log$/.test(n)&&g.own[g.ix(x,y,z)]<900&&g.ents[g.own[g.ix(x,y,z)]].ground),T.WILDS[k]+' puts '+n+' on a street')}}}
+});
+test('shapes chosen by hand build in every style, and turn with the house',()=>{
+  for(const st of T.THEMES.keys())for(const f of['r','h','f','ax','az','b1 w2 c0','r c3','p'])for(const S of[0,1,2]){const c=styleOf(st),t=T.newTown();for(let y=0;y<3;y++){const k=`s${S}:20,${y},20`;t.cells.set(k,c);t.forms.set(k,f)}const g=T.generate(t,opt),q=g.byKey.get(`s${S}:20,2,20`);let doors=0;for(const i of g.touched)if(T.REG[g.vox[i]].kind==='door')doors++;assert.ok(doors>1,T.THEMES[st]+' '+f);
+      if(f==='r'){assert.equal(g.get(q.X,q.Y+1,q.Z),0,'the corner is still there');let lad=0;for(let y=0;y<q.Y+q.H;y++)for(let i=0;i<q.S;i++)for(let k=0;k<q.S;k++)if(T.REG[g.get(q.X+i,y,q.Z+k)].kind==='ladder')lad++;assert.ok(lad>=q.H*2-1,T.THEMES[st]+' round tower has no way up')}}
+  assert.ok(T.goodForm('r h b2 w1 c3'));for(const s of['','x','b4','r  h','c9'])assert.ok(!T.goodForm(s));let f='ax b1 w2 c0';for(let i=0;i<4;i++)f=T.turnForm(f);assert.equal(f,'ax b1 w2 c0');assert.equal(T.turnForm('ax b3 c0'),'az b0 c1');
+});
+test('a street eases over hills and tunnels through high ones',()=>{
+  const t=T.newTown();for(let x=150;x<330;x++)for(let z=180;z<300;z++){const h=Math.round(Math.max(0,34-Math.hypot(x-240,z-240)*.9));if(h)t.height.set(x+','+z,h)}const dug=T.gradeRoad(t,[170,240,310,240],2);assert.ok(dug>50);let id=1;T.city(t,{R:dice(1),add:i=>{i.id=id++;t.items.push(i)}}).street(170,240,310,240,2,0);const g=T.generate(t,opt);
+  for(let x=172;x<308;x++){assert.ok(Math.abs(g.ht(x,240)-g.ht(x+1,240))<2);for(const y of[1,2])assert.equal(T.REG[g.get(x,g.ht(x,240)+y,240)].kind,'air','the way is blocked at '+x)}
+  assert.equal(T.roundabout(t,200,200,1,0),'');assert.equal(typeof T.roundabout(t,3,3,1,0),'string');assert.ok(T.goodSign(T.streetName(5,5)));assert.ok(!T.goodSign(['a line that is far too long']));
 });

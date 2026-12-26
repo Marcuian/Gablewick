@@ -2,6 +2,14 @@
 
 The app shows the top list when it offers an update.
 
+## 3.0.0
+
+- Nature: paint forest, birch wood, flower meadow, desert, snow, swamp, beach, jungle, savanna or stony hills, with their own ground, trees and plants. New map can put natural land round a whole place
+- Shape: round towers, hipped roofs that follow an L-shaped house, roof terraces, balconies, bay windows and chimneys, put where you click
+- Streets ease over hills and tunnel through high ones. New: roundabouts, crossings and street signs with names you can change
+- Redstone has its own tab, with everything that works by itself in one place
+- New machines: an item sorter, a wheat farm for a villager, hidden stairs under a sliding floor, and a tower that carries minecarts up
+
 ## 2.9.0
 
 - Blocks: place, swap or take away one block at a time, with more than 300 to choose from. It stays that way when you build nearby
