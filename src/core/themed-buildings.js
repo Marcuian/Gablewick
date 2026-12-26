@@ -1,7 +1,7 @@
   // ---- buildings of the other themes
   function mixAt(t,x,y,z){const r=rnd(x,y,z,9);return B(t.find(m=>r<=m[0])[1])}
   function neon(c){return B(c==='white'?'sea_lantern':c+'_concrete')}
-  function beam(m,ax='y'){return/_(log|stem|pillar)$/.test(m.frame)?log(m.frame,ax):B(m.frame)}
+  function beam(m,ax='y'){return propKind(m.frame)==='log'?log(m.frame,ax):B(m.frame)}
   function doorSteps(q,d,M,sm,fill){const Y=q.Y,f=opp(d);for(let k=0;k<9;k++){const[bx,bz]=at(q,d,M,1+k);if(Y-k<standAt(bx,bz))break;for(const a of k||Y>standAt(...at(q,d,M,1))?[M-1,M,M+1]:[M]){const[cx,cz]=at(q,d,a,1+k);if(Y-k<standAt(cx,cz))continue;add(cx,Y-k,cz,stairs(sm,f),q.o);for(let by=Y-k-1;by>=standAt(cx,cz);by--)add(cx,by,cz,mixAt(fill,cx,by,cz),q.o)}}}
   function themeShell(q){
     const {m,x,y,z,l,c,X,Y,Z,S,H,o,g}=q,T=m.look,above=q.up;
@@ -12,6 +12,8 @@
       for(let r=0;r<H;r++){let id;
         if(T==='modern')id=B(m.wall);
         else if(T==='japanese')id=g&&r===0?mixAt(SB,px,Y,pz):post?beam(m):r===0||r===H-1?beam(m,ax):B(m.wall);
+        else if(T==='nether')id=g&&r===0?mixAt(m.base,px,Y,pz):post?beam(m):r===0||r===H-1?beam(m,ax):B(m.wall);
+        else if(T==='end')id=r===0||r===H-1?B(m.band):post?beam(m):B(m.wall);
         else if(T==='steam')id=r===0||r===H-1?B(m.metal):g&&r===1?B('polished_andesite'):log(m.frame);
         else if(T==='desert')id=r===H-1?B(m.band):mixAt(m.mix,px,Y+r,pz);
         else id=post&&!a&&!b&&(i+x+z)%2===0&&r>0&&r<H-1?neon(m.neon):B(r===0?m.frame:m.wall);
@@ -19,6 +21,7 @@
     }
   }
   function themeSide(q,d,e){
+    if(q.m.look==='nether'||q.m.look==='end')return outerSide(q,d,e);
     const {m,x,y,z,Y,S,H,o,g,sd}=q,{M,n,door,openAir,balcony,bury,shore,base,f,ax,deck,shop,onDeck,roofed,end}=e,T=m.look,R=(a,b,c,k)=>rnd(a+sd,b,c,k),v=R(x,y*7+d,z,1),v2=R(x,y*3+d,z,2);
     const out=(a,r,id,k=1)=>{const[bx,bz]=at(q,d,a,k);add(bx,Y+r,bz,id,o)}, top=H-2, live=openAir&&!door&&!balcony, isDoor=door||balcony;
     const along=a=>{const[x0,z0]=at(q,d,a,0),[x1,z1]=at(q,d,a<M?a-1:a+1,0);return DV.findIndex(([u,w])=>u===x1-x0&&w===z1-z0)}; // direction along the wall, away from its middle
@@ -112,6 +115,7 @@
     }
   }
   function themeTop(flats,T){ // flat roofs
+    if(['end','nether'].includes(flats[0].m.look))return outerTop(flats,T);
     const m=flats[0].m,L=m.look,S=flats[0].S,M=S>>1, mine=(x,z)=>{const o=cellAt(x,T-1,z);return o&&ents[o].c===flats[0].c&&ents[o].flat&&ents[o].Y+ents[o].H===T};
     for(const q of flats){
       const o=q.o,R=k=>rnd(q.X,T,q.Z,k),put=(i,r,k,id)=>{const x=q.X+i,z=q.Z+k;if(!cellAt(x,T+r,z)&&(r===0||kindAt(x,T+r,z)==='air'))set(x,T+r,z,id,o)}, lad=(i,k)=>kindAt(q.X+i,T,q.Z+k)==='ladder';
@@ -185,6 +189,7 @@
     for(const q of tops){const M=S>>1,e=hm.get((q.X+M)+','+(q.Z+M));if(e&&e.flat&&[0,1,2,3].every(d=>!nb(q,d))){for(const r of[1,2])set(q.X+M,T+e.t+r,q.Z+M,r===1?B('gold_block'):B('lightning_rod',{facing:'up'}),q.o)}}
   }
   function themedDeco(k,h){
+    if(FARMS.has(k))return farmPiece(k,h);
     if(FANTASY.has(k))return fantasyDeco(k,h);if(NORTH.has(k))return northDeco(k,h);
     const {p,F,AX,s,x,y,z,o,r}=h, FE=n=>B(n+'_fence'), lampBlock=h.th===5?B('pearlescent_froglight',{axis:'y'}):B('sea_lantern'), box=(a,b,c,d,e,f,id)=>{for(let i=a;i<=d;i++)for(let j=b;j<=e;j++)for(let q=c;q<=f;q++)p(i,j,q,typeof id==='function'?id(i,j,q):id)};
     switch(k){

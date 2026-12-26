@@ -10,7 +10,9 @@
       {wood:'spruce',fence:'spruce_fence',rug:['light_blue','white','gray'],bed:['light_blue','white','blue'],top:'dark_oak_slab',box:'barrel',stone:'cobblestone',plant:['potted_azure_bluet','potted_poppy']},
       {wood:'dark_oak',fence:'iron_bars',rug:['brown','orange','red'],bed:['brown','orange','red'],top:'waxed_cut_copper_slab',box:'barrel',stone:'bricks',plant:['potted_cactus','potted_dandelion']},
       {wood:'dark_oak',fence:'dark_oak_fence',rug:['red','orange','black'],bed:['red','orange','gray'],top:'polished_blackstone_brick_slab',box:'barrel',stone:'deepslate_tiles',plant:['potted_dandelion','potted_dandelion']},
-      {wood:'birch',fence:'birch_fence',rug:['cyan','lime','purple'],bed:['cyan','lime','purple'],top:'birch_slab',box:'bookshelf',stone:'smooth_quartz',plant:['potted_allium','potted_azure_bluet']}];
+      {wood:'birch',fence:'birch_fence',rug:['cyan','lime','purple'],bed:['cyan','lime','purple'],top:'birch_slab',box:'bookshelf',stone:'smooth_quartz',plant:['potted_allium','potted_azure_bluet']},
+      {wood:'crimson',fence:'nether_brick_fence',rug:['red','black','orange'],bed:['red','black','orange'],top:'nether_brick_slab',box:'barrel',stone:'nether_bricks',plant:['potted_cactus','potted_poppy']},
+      {wood:'purpur',fence:'birch_fence',rug:['magenta','purple','white'],bed:['magenta','purple','black'],top:'purpur_slab',box:'barrel',stone:'end_stone_bricks',plant:['potted_allium','potted_allium']}];
     const hoard=new Set(), house=new Map(), seat=new Set(); // one throne per castle, one colour scheme per building
     for(const g of groups){const a=g[0],ax=g.reduce((s,q)=>s+q.x,0)/g.length,az=g.reduce((s,q)=>s+q.z,0)/g.length,h=g.filter(q=>q.g&&q.m.castle&&[0,1,2,3].every(d=>nb(q,d)===q.c)).sort((u,v)=>Math.hypot(u.x-ax,u.z-az)-Math.hypot(v.x-ax,v.z-az))[0];if(h)seat.add(h);for(const q of g)house.set(q,rnd(a.X,a.Y,a.Z,189))}
     for(const q of rooms){

@@ -2,6 +2,14 @@
 
 The app shows the top list when it offers an update.
 
+## 2.8.0
+
+- Two new themes: Nether, with dark pointed halls and soul fire, and End, with pale purple towers. Each has its own walls, roads, decorations, landmarks and surprises
+- Farms that work: a sugar cane farm that cuts and stores by itself, an egg coop, a furnace house and animal pens, all under Landmarks. Fields now have water within reach of every crop
+- Life in the streets: animals in the pens, cats, birds, rowing boats, and carts that run on the rails. They are only for show and never exported
+- Copy a building as a short code, and paste it into another town. Copies now keep their awnings, ivy and rooftop pieces
+- Hedges, fences and low walls of the Dwarven and Elven themes no longer disappear when a saved town is opened
+
 ## 2.7.0
 
 - Shops: click a house to make it a tavern, bakery, smithy, library or one of eight more. Each gets its own furniture, work for a villager and a sign with a name

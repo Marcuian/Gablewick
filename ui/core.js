@@ -4,7 +4,7 @@ const DIRN=['north','east','south','west'], DV=[[0,-1],[1,0],[0,1],[-1,0]], opp=
 const REG=[{key:'minecraft:air',name:'air',p:{},kind:'air'}], KEYS={'minecraft:air':0};
 const PLANTS=['fern','poppy','dandelion','azure_bluet','allium','oxeye_daisy'];
 function kindOf(n){
-  if(n==='light')return'air'; if(n==='farmland')return n; if(n==='wheat'||n==='carrots'||n==='potatoes')return'crop';
+  if(n==='light')return'air';if(n==='nether_wart')return'crop';if(n.endsWith('_fence_gate'))return'gate';if(n==='hopper')return n;if(n==='piston')return n;if(n==='soul_lantern')return'lantern';if(n==='soul_campfire')return'campfire'; if(n==='farmland')return n; if(n==='wheat'||n==='carrots'||n==='potatoes')return'crop';
   if(n.endsWith('_sign'))return'sign';if(n==='vine'||n==='cobweb'||n==='anvil')return n;if(n==='brewing_stand')return'stand';if(n==='moss_carpet')return'carpet';
   if(n.endsWith('_bed'))return'bed'; if(n==='chest'||n==='cauldron')return n;
   if(n.endsWith('_stairs'))return'stairs'; if(n.endsWith('_slab'))return'slab'; if(n.endsWith('trapdoor'))return'trapdoor';
@@ -23,8 +23,8 @@ const STID={oak:53,cobblestone:67,brick:108,stone_brick:109,nether_brick:114,spr
 const SLABS={acacia:[126,4],oak:[126,0],spruce:[126,1],birch:[126,2],jungle:[126,3],dark_oak:[126,5],cobblestone:[44,3],brick:[44,4],stone_brick:[44,5],nether_brick:[44,6],quartz:[44,7],sandstone:[44,1],red_sandstone:[182,0],purpur:[205,0]};
 const HUES=['white','orange','magenta','light_blue','yellow','lime','pink','gray','light_gray','cyan','purple','blue','brown','green','red','black'];
 const DYED={concrete:251,terracotta:159,wool:35,carpet:171,stained_glass:95,stained_glass_pane:160};
-const FENCEID={oak:85,spruce:188,birch:189,jungle:190,dark_oak:191,acacia:192}, DOORID={spruce:193,birch:194,jungle:195,acacia:196,dark_oak:197}, LOGID={oak:[17,0],spruce:[17,1],birch:[17,2],jungle:[17,3],acacia:[162,0],dark_oak:[162,1]};
-const CUBES={snow:[78,0],redstone_lamp:[123,0],soul_sand:[88,0],pumpkin:[86,0],packed_ice:[174,0],slime_block:[165,0],redstone_block:[152,0],gold_ore:[14,0],iron_ore:[15,0],coal_ore:[16,0],emerald_ore:[129,0],diamond_ore:[56,0],redstone_ore:[73,0],lava:[11,0],magma_block:[213,0],red_mushroom_block:[100,14],brown_mushroom_block:[99,14],mushroom_stem:[99,10],snow_block:[80,0],cauldron:[118,3],bookshelf:[47,0],crafting_table:[58,0],farmland:[60,7],wheat:[59,7],carrots:[141,7],potatoes:[142,7],terracotta:[172,0],sandstone:[24,0],red_sandstone:[179,0],cut_red_sandstone:[179,2],smooth_quartz:[155,0],smooth_sandstone:[24,2],polished_andesite:[1,6],polished_diorite:[1,4],acacia_planks:[5,4],jungle_planks:[5,3],red_nether_bricks:[215,0],prismarine:[168,0],prismarine_bricks:[168,1],dark_prismarine:[168,2],purpur_block:[201,0],sea_lantern:[169,0],glowstone:[89,0],iron_block:[42,0],gold_block:[41,0],daylight_detector:[151,0],cactus:[81,0],birch_leaves:[18,6],jungle_leaves:[18,7],acacia_leaves:[161,4],green_wool:[35,13],birch_planks:[5,2],lime_terracotta:[159,5],orange_terracotta:[159,1],carved_pumpkin:[86,0],dirt:[3,0],stone:[1,0],sand:[12,0],clay:[82,0],blue_wool:[35,11],lily_pad:[111,0],sugar_cane:[83,0],coarse_dirt:[3,1],campfire:[213,0],white_wool:[35,0],spruce_leaves:[18,5],andesite:[1,5],barrel:[17,1],hay_block:[170,0],fern:[31,2],quartz_block:[155,0],cut_sandstone:[24,2],yellow_terracotta:[159,4],pink_terracotta:[159,6],light_blue_terracotta:[159,3],bricks:[45,0],stone_bricks:[98,0],mossy_stone_bricks:[98,1],cracked_stone_bricks:[98,2],cobblestone:[4,0],mossy_cobblestone:[48,0],spruce_planks:[5,1],dark_oak_planks:[5,5],oak_planks:[5,0],nether_bricks:[112,0],gravel:[13,0],grass_block:[2,0],oak_leaves:[18,4],red_wool:[35,14],
+const FENCEID={nether_brick:113,oak:85,spruce:188,birch:189,jungle:190,dark_oak:191,acacia:192}, DOORID={spruce:193,birch:194,jungle:195,acacia:196,dark_oak:197}, LOGID={oak:[17,0],spruce:[17,1],birch:[17,2],jungle:[17,3],acacia:[162,0],dark_oak:[162,1]};
+const CUBES={nether_wart:[115,3],nether_wart_block:[214,0],netherrack:[87,0],obsidian:[49,0],end_stone:[121,0],end_stone_bricks:[206,0],snow:[78,0],redstone_lamp:[123,0],soul_sand:[88,0],pumpkin:[86,0],packed_ice:[174,0],slime_block:[165,0],redstone_block:[152,0],gold_ore:[14,0],iron_ore:[15,0],coal_ore:[16,0],emerald_ore:[129,0],diamond_ore:[56,0],redstone_ore:[73,0],lava:[11,0],magma_block:[213,0],red_mushroom_block:[100,14],brown_mushroom_block:[99,14],mushroom_stem:[99,10],snow_block:[80,0],cauldron:[118,3],bookshelf:[47,0],crafting_table:[58,0],farmland:[60,7],wheat:[59,7],carrots:[141,7],potatoes:[142,7],terracotta:[172,0],sandstone:[24,0],red_sandstone:[179,0],cut_red_sandstone:[179,2],smooth_quartz:[155,0],smooth_sandstone:[24,2],polished_andesite:[1,6],polished_diorite:[1,4],acacia_planks:[5,4],jungle_planks:[5,3],red_nether_bricks:[215,0],prismarine:[168,0],prismarine_bricks:[168,1],dark_prismarine:[168,2],purpur_block:[201,0],sea_lantern:[169,0],glowstone:[89,0],iron_block:[42,0],gold_block:[41,0],daylight_detector:[151,0],cactus:[81,0],birch_leaves:[18,6],jungle_leaves:[18,7],acacia_leaves:[161,4],green_wool:[35,13],birch_planks:[5,2],lime_terracotta:[159,5],orange_terracotta:[159,1],carved_pumpkin:[86,0],dirt:[3,0],stone:[1,0],sand:[12,0],clay:[82,0],blue_wool:[35,11],lily_pad:[111,0],sugar_cane:[83,0],coarse_dirt:[3,1],campfire:[213,0],white_wool:[35,0],spruce_leaves:[18,5],andesite:[1,5],barrel:[17,1],hay_block:[170,0],fern:[31,2],quartz_block:[155,0],cut_sandstone:[24,2],yellow_terracotta:[159,4],pink_terracotta:[159,6],light_blue_terracotta:[159,3],bricks:[45,0],stone_bricks:[98,0],mossy_stone_bricks:[98,1],cracked_stone_bricks:[98,2],cobblestone:[4,0],mossy_cobblestone:[48,0],spruce_planks:[5,1],dark_oak_planks:[5,5],oak_planks:[5,0],nether_bricks:[112,0],gravel:[13,0],grass_block:[2,0],oak_leaves:[18,4],red_wool:[35,14],
   water:[9,0],glass_pane:[102,0],iron_bars:[101,0],cobblestone_wall:[139,0],spruce_fence:[188,0],dark_oak_fence:[191,0],poppy:[38,0],dandelion:[37,0],azure_bluet:[38,3],allium:[38,2],oxeye_daisy:[38,8],flower_pot:[140,0]};
 function legacy(id){ // Minecraft 1.12 numeric id and data value
   id=inVersion(id,1343); const b=REG[id], p=b.p, n=b.name, f=DIRN.indexOf(p.facing), pre=k=>n.slice(0,-k.length-1);
@@ -39,6 +39,8 @@ function legacy(id){ // Minecraft 1.12 numeric id and data value
     case'rod':return[198,{down:0,up:1,north:2,south:3,west:4,east:5}[p.facing]];
     case'lantern':return p.hanging==='true'?[89,0]:[50,5];
     case'pot':return[140,0];
+    case'gate':return[{oak:107,spruce:183,birch:184,jungle:185,dark_oak:186,acacia:187}[pre('fence_gate')],[2,3,0,1][f]+(p.open==='true'?4:0)];
+    case'hopper':return[154,{down:0,north:2,south:3,west:4,east:5}[p.facing]];
     case'wire':return[55,+p.power];
     case'sign':return[68,[2,5,3,4][f]];
     case'vine':return[106,(p.south?1:0)+(p.west?2:0)+(p.north?4:0)+(p.east?8:0)];
@@ -46,7 +48,7 @@ function legacy(id){ // Minecraft 1.12 numeric id and data value
     case'anvil':return[145,f&1];
     case'stand':return[117,0];
     case'lever':return[69,(p.face==='floor'?(f&1?6:5):[4,1,3,2][f])+(p.powered==='true'?8:0)];
-    case'piston':return[n==='piston_head'?34:29,({down:0,up:1,north:2,south:3,west:4,east:5}[p.facing])+(n==='piston_head'||p.extended==='true'?8:0)];
+    case'piston':return[n==='piston_head'?34:n==='piston'?33:29,({down:0,up:1,north:2,south:3,west:4,east:5}[p.facing])+(n==='piston_head'||p.extended==='true'?8:0)];
     case'detector':return[p.inverted==='true'?178:151,0];
     case'bed':return[26,[2,3,0,1][f]+(p.part==='head'?8:0)];
     case'chest':return[54,[2,5,3,4][f]];
@@ -55,6 +57,7 @@ function legacy(id){ // Minecraft 1.12 numeric id and data value
     case'wall':return[139,n[0]==='m'?1:0];
   }
   if(n.endsWith('_log')){const l=LOGID[n.replace('stripped_','').slice(0,-4)];return[l[0],l[1]+{y:0,x:4,z:8}[p.axis]]}
+  if(n==='observer')return[218,{down:0,up:1,north:2,south:3,west:4,east:5}[p.facing]];if(n==='purpur_pillar')return[202,{y:0,x:4,z:8}[p.axis]];if(n==='water')return[9,+p.level||0];
   if(n==='jack_o_lantern')return[91,[2,3,0,1][f]];if(n==='rail'||n==='powered_rail')return[n==='rail'?66:27,(n==='rail'?0:8)+{ascending_east:2,ascending_west:3,ascending_north:4,ascending_south:5,north_south:0,east_west:1,south_east:6,south_west:7,north_west:8,north_east:9}[p.shape]];if(n==='bone_block')return[216,{y:0,x:4,z:8}[p.axis]];
   if(n==='furnace')return[61,[2,5,3,4][f]];
   if(n==='quartz_pillar')return[155,{y:2,x:3,z:4}[p.axis]];
@@ -86,7 +89,7 @@ function rnd(a,b,c,d=0){let h=Math.imul(a+101,374761393)^Math.imul(b+57,66826526
 
 /* ---------- Minecraft versions: which blocks exist, and what stands in for them earlier ---------- */
 const VERSIONS=[{n:'26.4.1 (newest)',dv:5141},{n:'1.21.11',dv:4671},{n:'1.21.4',dv:4189},{n:'1.20.4',dv:3700},{n:'1.20.1',dv:3465},{n:'1.19.4',dv:3337},{n:'1.18.2',dv:2975},{n:'1.16.5',dv:2586},{n:'1.12.2',dv:1343}];
-const SINCE={}, WOODS=['stairs','slab','fence','door','trapdoor'];
+const SINCE={}, WOODS=['stairs','slab','fence','door','trapdoor','fence_gate'];
 const since=(dv,s)=>s.trim().split(/\s+/).forEach(e=>{const[a,b]=e.split('>');SINCE[a]=[dv,b]}), family=(dv,a,b,parts)=>parts.forEach(p=>SINCE[a+'_'+p]=[dv,b+'_'+p]);
 since(2586,`brick_wall>cobblestone_wall mossy_cobblestone_stairs>cobblestone_stairs mossy_cobblestone_slab>cobblestone_slab bell>gold_block smooth_quartz_stairs>quartz_stairs smooth_quartz_slab>quartz_slab smooth_sandstone>cut_sandstone smooth_sandstone_stairs>sandstone_stairs smooth_sandstone_slab>sandstone_slab sandstone_wall>cobblestone_wall
  polished_andesite_stairs>stone_brick_stairs polished_andesite_slab>stone_brick_slab smooth_stone>polished_andesite stone_brick_wall>cobblestone_wall diorite_wall>cobblestone_wall red_nether_brick_stairs>nether_brick_stairs red_nether_brick_slab>nether_brick_slab
@@ -94,7 +97,7 @@ since(2586,`brick_wall>cobblestone_wall mossy_cobblestone_stairs>cobblestone_sta
  dark_prismarine_stairs>stone_brick_stairs dark_prismarine_slab>stone_brick_slab prismarine_brick_stairs>stone_brick_stairs prismarine_brick_slab>stone_brick_slab
  crimson_planks>acacia_planks crimson_stem>acacia_log warped_planks>birch_planks warped_trapdoor>spruce_trapdoor shroomlight>glowstone bamboo>jungle_fence birch_trapdoor>spruce_trapdoor acacia_trapdoor>spruce_trapdoor
  red_sandstone_wall>cobblestone_wall stripped_spruce_log>spruce_log stripped_birch_log>birch_log warped_door>birch_door`);
-family(2586,'crimson','acacia',WOODS);family(2586,'warped','birch',['stairs','slab','fence']);
+family(2586,'crimson','acacia',WOODS);family(2586,'warped','birch',['stairs','slab','fence','fence_gate']);since(2586,`soul_lantern>lantern soul_campfire>campfire blackstone>nether_bricks basalt>acacia_log polished_basalt>acacia_log quartz_bricks>quartz_block warped_wart_block>cyan_concrete warped_stem>birch_log end_stone_brick_stairs>sandstone_stairs end_stone_brick_slab>sandstone_slab end_stone_brick_wall>cobblestone_wall`);since(2724,`smooth_basalt>blackstone`);
 since(4325,`leaf_litter>air`);since(2586,`mossy_stone_brick_stairs>stone_brick_stairs mossy_stone_brick_slab>stone_brick_slab mossy_stone_brick_wall>cobblestone_wall cracked_polished_blackstone_bricks>polished_blackstone_bricks cracked_nether_bricks>nether_bricks birch_wall_sign>spruce_wall_sign dark_oak_wall_sign>spruce_wall_sign acacia_wall_sign>spruce_wall_sign jungle_wall_sign>spruce_wall_sign`);since(2724,`moss_block>grass_block moss_carpet>air cracked_deepslate_tiles>deepslate_tiles waxed_exposed_cut_copper>waxed_cut_copper waxed_exposed_cut_copper_stairs>waxed_cut_copper_stairs waxed_exposed_cut_copper_slab>waxed_cut_copper_slab waxed_weathered_cut_copper>waxed_oxidized_cut_copper waxed_weathered_cut_copper_stairs>waxed_oxidized_cut_copper_stairs waxed_weathered_cut_copper_slab>waxed_oxidized_cut_copper_slab`);since(2586,`bubble_column>water kelp>water kelp_plant>water tube_coral_block>blue_concrete brain_coral_block>pink_concrete bubble_coral_block>purple_concrete fire_coral_block>red_concrete horn_coral_block>yellow_concrete polished_diorite_stairs>quartz_stairs polished_diorite_slab>quartz_slab composter>cauldron lectern>bookshelf grindstone>iron_block stonecutter>crafting_table blast_furnace>furnace smoker>furnace cartography_table>crafting_table fletching_table>crafting_table smithing_table>crafting_table loom>crafting_table`);
 since(2724,`calcite>white_concrete deepslate_tiles>polished_blackstone_bricks deepslate_tile_stairs>polished_blackstone_brick_stairs deepslate_tile_slab>polished_blackstone_brick_slab deepslate_tile_wall>polished_blackstone_brick_wall
  waxed_cut_copper>orange_terracotta waxed_cut_copper_stairs>acacia_stairs waxed_cut_copper_slab>acacia_slab waxed_oxidized_cut_copper>cyan_terracotta waxed_oxidized_cut_copper_stairs>dark_prismarine_stairs waxed_oxidized_cut_copper_slab>dark_prismarine_slab lightning_rod>end_rod amethyst_block>purple_concrete`);
@@ -104,17 +107,17 @@ since(3463,`cherry_planks>birch_planks cherry_log>birch_log cherry_leaves>pink_w
 family(3463,'cherry','birch',WOODS);family(3463,'bamboo','birch',WOODS);
 since(4189,`pale_oak_planks>birch_planks pale_oak_log>birch_log`);family(4189,'pale_oak','birch',WOODS);
 since(4554,`copper_bars>iron_bars copper_lantern>lantern`);
-const KEEP={stairs:['facing','half','shape'],slab:['type'],trapdoor:['facing','half','open'],door:['facing','half','hinge','open'],log:['axis'],rod:['facing'],lantern:['hanging'],rail:['shape','powered'],sign:['facing'],vine:['north','east','south','west'],anvil:['facing']};
-const propKind=n=>/_log$|(crimson|warped)_stem$|_froglight$|^quartz_pillar$|^bone_block$/.test(n)?'log':kindOf(n);
+const KEEP={stairs:['facing','half','shape'],slab:['type'],trapdoor:['facing','half','open'],door:['facing','half','hinge','open'],log:['axis'],rod:['facing'],lantern:['hanging'],campfire:['facing','lit','signal_fire'],gate:['facing','open','in_wall','powered'],hopper:['facing','enabled'],rail:['shape','powered'],sign:['facing'],vine:['north','east','south','west'],anvil:['facing']};
+const propKind=n=>/_log$|(crimson|warped)_stem$|_froglight$|^quartz_pillar$|^purpur_pillar$|basalt$|^bone_block$/.test(n)&&n!=='smooth_basalt'?'log':kindOf(n);
 // the block itself if the chosen version has it, otherwise the closest older one
 function inVersion(id,dv){
   let b=REG[id];if(!SINCE[b.name]||SINCE[b.name][0]<=dv)return id;
   let n=b.name;while(SINCE[n]&&SINCE[n][0]>dv)n=SINCE[n][1];
   const keep=KEEP[propKind(n)]||[],p={};for(const k of keep)if(b.p[k]!==undefined)p[k]=b.p[k];
-  if(n==='air')return 0;if(n==='furnace')return B(n,{facing:b.p.facing||'south',lit:'false'});if(/_log$|(crimson|warped)_stem$/.test(n)&&!p.axis)p.axis='y';if(n==='end_rod'&&!p.facing)p.facing='up';if(n.endsWith('_leaves'))p.persistent='true';return B(n,p);
+  if(n==='air')return 0;if(n==='furnace')return B(n,{facing:b.p.facing||'south',lit:'false'});if(propKind(n)==='log'&&!p.axis)p.axis='y';if(n==='end_rod'&&!p.facing)p.facing='up';if(n.endsWith('_leaves'))p.persistent='true';return B(n,p);
 }
 /* ---------- Themes: the look of every tool ---------- */
-const THEMES=['Medieval','Modern','Japanese','Desert','Seaside','Cyberpunk','Nordic','Steampunk','Dwarven','Elven'];
+const THEMES=['Medieval','Modern','Japanese','Desert','Seaside','Cyberpunk','Nordic','Steampunk','Dwarven','Elven','Nether','End'];
 const wood=(a,b)=>Object.fromEntries(['planks','stairs','slab','fence','trapdoor'].map(p=>[a+'_'+p,b+'_'+p]));
 const rocks=(a,b,c)=>({cobblestone:a,mossy_cobblestone:b||a,andesite:c||a,stone_bricks:a,mossy_stone_bricks:b||a,cracked_stone_bricks:c||a});
 const rod=p=>['end_rod',{facing:p.hanging==='true'?'down':'up'}];
@@ -127,7 +130,9 @@ const SKINS=[null,
  {red_wool:'light_blue_wool',blue_wool:'red_wool',green_wool:'white_wool',oak_planks:'spruce_planks',spruce_stairs:'dark_oak_stairs',cobblestone_stairs:'stone_brick_stairs'},
  {...rocks('bricks','waxed_oxidized_cut_copper','polished_andesite'),spruce_stairs:'waxed_cut_copper_stairs',spruce_slab:'waxed_cut_copper_slab',stone_brick_stairs:'polished_andesite_stairs',stone_brick_slab:'polished_andesite_slab',cobblestone_stairs:'brick_stairs',cobblestone_wall:'brick_wall',dark_oak_fence:'iron_bars',dark_oak_log:'waxed_cut_copper',spruce_log:'stripped_spruce_log',blue_wool:'brown_wool',green_wool:'orange_wool',gravel:'polished_andesite',spruce_trapdoor:'iron_trapdoor'},
  {...wood('spruce','dark_oak'),...rocks('deepslate_tiles','polished_blackstone_bricks','polished_andesite'),stone_brick_stairs:'deepslate_tile_stairs',stone_brick_slab:'deepslate_tile_slab',cobblestone_stairs:'polished_blackstone_brick_stairs',cobblestone_wall:'deepslate_tile_wall',spruce_log:'dark_oak_log',red_wool:'orange_wool',blue_wool:'red_wool',green_wool:'yellow_wool',gravel:'andesite'},
- {...wood('spruce','birch'),...rocks('calcite','white_concrete','smooth_quartz'),dark_oak_planks:'birch_planks',dark_oak_stairs:'prismarine_brick_stairs',dark_oak_slab:'prismarine_brick_slab',dark_oak_fence:'birch_fence',stone_brick_stairs:'smooth_quartz_stairs',stone_brick_slab:'smooth_quartz_slab',cobblestone_stairs:'quartz_stairs',cobblestone_wall:'diorite_wall',spruce_log:'birch_log',dark_oak_log:'birch_log',red_wool:'cyan_wool',blue_wool:'purple_wool',green_wool:'lime_wool',spruce_trapdoor:'birch_trapdoor'}];
+ {...wood('spruce','birch'),...rocks('calcite','white_concrete','smooth_quartz'),dark_oak_planks:'birch_planks',dark_oak_stairs:'prismarine_brick_stairs',dark_oak_slab:'prismarine_brick_slab',dark_oak_fence:'birch_fence',stone_brick_stairs:'smooth_quartz_stairs',stone_brick_slab:'smooth_quartz_slab',cobblestone_stairs:'quartz_stairs',cobblestone_wall:'diorite_wall',spruce_log:'birch_log',dark_oak_log:'birch_log',red_wool:'cyan_wool',blue_wool:'purple_wool',green_wool:'lime_wool',spruce_trapdoor:'birch_trapdoor'},
+ {...wood('spruce','crimson'),...rocks('polished_blackstone_bricks','blackstone'),dark_oak_planks:'nether_bricks',dark_oak_stairs:'nether_brick_stairs',dark_oak_slab:'nether_brick_slab',dark_oak_fence:'nether_brick_fence',spruce_log:'crimson_stem',dark_oak_log:'polished_basalt',stone_brick_stairs:'polished_blackstone_brick_stairs',stone_brick_slab:'polished_blackstone_brick_slab',cobblestone_stairs:'nether_brick_stairs',cobblestone_wall:'polished_blackstone_brick_wall',lantern:p=>['soul_lantern',{hanging:p.hanging||'false'}],campfire:p=>['soul_campfire',p],blue_wool:'orange_wool',green_wool:'black_wool',white_wool:'gray_wool',hay_block:'nether_wart_block',gravel:'blackstone',coarse_dirt:'netherrack',stone:'blackstone'},
+ {spruce_planks:'purpur_block',spruce_stairs:'purpur_stairs',spruce_slab:'purpur_slab',spruce_fence:'birch_fence',spruce_trapdoor:'birch_trapdoor',...rocks('end_stone_bricks','end_stone'),dark_oak_planks:'purpur_block',dark_oak_stairs:'end_stone_brick_stairs',dark_oak_slab:'end_stone_brick_slab',dark_oak_fence:'birch_fence',spruce_log:'purpur_pillar',dark_oak_log:'purpur_pillar',stone_brick_stairs:'end_stone_brick_stairs',stone_brick_slab:'end_stone_brick_slab',cobblestone_stairs:'end_stone_brick_stairs',cobblestone_wall:'end_stone_brick_wall',lantern:rod,red_wool:'magenta_wool',blue_wool:'purple_wool',green_wool:'pink_wool',gravel:'end_stone',coarse_dirt:'end_stone',stone:'end_stone'}];
 const skinMemo=SKINS.map(()=>[]);
 function skinned(id,t){
   if(!t)return id;const m=skinMemo[t];if(m[id]!==undefined)return m[id];const b=REG[id],to=SKINS[t][b.name];if(!to)return m[id]=id;
@@ -199,14 +204,28 @@ addStyles(9,'japanese',[
  {name:'Starlight',wall:'white_concrete',roof:'purpur',css:['#ab7dab','#e9edef']},
  {name:'Dawn',wall:'smooth_sandstone',frame:'stripped_birch_log',roof:'smooth_quartz',css:['#ece5da','#e4d9ae']},
  {name:'Twilight',wall:'light_blue_terracotta',roof:'dark_prismarine',css:['#335e4d','#716d8a']}].map(s=>({base:[[.8,'smooth_quartz'],[1,'calcite']],frame:'birch_log',trim:'birch',floor:'birch_planks',door:'birch',...s})));
+Object.assign(FULL,{end_stone_brick:'end_stone_bricks'});
+addStyles(10,'nether',[
+ {name:'Fortress',wall:'nether_bricks',accent:'red_nether_bricks',roof:'red_nether_brick',pane:'nether_brick_fence',css:['#5a1015','#2c161a']},
+ {name:'Bastion',wall:'polished_blackstone_bricks',accent:'gold_block',frame:'basalt',roof:'nether_brick',pane:'orange_stained_glass_pane',css:['#2c161a','#f3cf46']},
+ {name:'Crimson',wall:'crimson_planks',accent:'nether_wart_block',frame:'crimson_stem',roof:'nether_brick',pane:'red_stained_glass_pane',floor:'crimson_planks',css:['#2c161a','#6a344b']},
+ {name:'Warped',wall:'warped_planks',accent:'warped_wart_block',frame:'warped_stem',roof:'dark_prismarine',trim:'warped',door:'warped',pane:'cyan_stained_glass_pane',floor:'warped_planks',css:['#335e4d','#2b6963']},
+ {name:'Quartz hall',wall:'quartz_bricks',accent:'nether_bricks',roof:'red_nether_brick',trim:'quartz',pane:'nether_brick_fence',css:['#5a1015','#ebe5dc']},
+ {name:'Ember',wall:'red_nether_bricks',accent:'polished_blackstone_bricks',frame:'basalt',roof:'polished_blackstone_brick',pane:'yellow_stained_glass_pane',css:['#36323b','#5a1015']}].map(s=>({frame:'polished_basalt',steep:1,base:[[.55,'blackstone'],[1,'polished_blackstone_bricks']],trim:'nether_brick',door:'crimson',floor:'polished_blackstone_bricks',...s})));
+addStyles(11,'end',[
+ {name:'Purpur',wall:'purpur_block',band:'end_stone_bricks',css:['#dfe0a4','#ab7dab']},
+ {name:'Pale',wall:'end_stone_bricks',band:'purpur_block',css:['#ab7dab','#dfe0a4']},
+ {name:'Void',wall:'polished_blackstone_bricks',band:'purpur_block',pane:'purple_stained_glass_pane',css:['#ab7dab','#36323b']},
+ {name:'Amethyst',wall:'white_concrete',band:'amethyst_block',frame:'quartz_pillar',trim:'smooth_quartz',pane:'purple_stained_glass_pane',css:['#8f6bd0','#e9edef']},
+ {name:'Dusk',wall:'purple_terracotta',band:'end_stone_bricks',css:['#dfe0a4','#764656']}].map(s=>({frame:'purpur_pillar',flat:1,base:[[.6,'end_stone_bricks'],[1,'end_stone']],roof:'purpur',trim:'purpur',door:'birch',floor:'end_stone_bricks',lamp:'pearlescent_froglight',pane:'magenta_stained_glass_pane',...s})));
 /* ---------- Your own styles: the shape of one that is there, with other blocks ---------- */
 Object.assign(FULL,{mangrove:'mangrove_planks',crimson:'crimson_planks',warped:'warped_planks',pale_oak:'pale_oak_planks',bamboo:'bamboo_planks',polished_diorite:'polished_diorite'});
 const OWN0=100, OWNMAX=80; // own styles sit at these numbers in STYLES
 const OWNWOOD=['spruce','oak','birch','jungle','acacia','dark_oak','mangrove','cherry','pale_oak','bamboo','crimson','warped'];
 const OWNCUBE=[...['terracotta','concrete','wool'].flatMap(k=>HUES.map(h=>h+'_'+k)),'terracotta',...OWNWOOD.map(w=>w+'_planks'),
-  'cobblestone','mossy_cobblestone','stone_bricks','mossy_stone_bricks','cracked_stone_bricks','andesite','polished_andesite','polished_diorite','smooth_stone','stone','calcite','deepslate_tiles','polished_blackstone_bricks','bricks','mud_bricks','nether_bricks','red_nether_bricks','sandstone','smooth_sandstone','cut_sandstone','red_sandstone','cut_red_sandstone','quartz_block','smooth_quartz','purpur_block','prismarine_bricks','dark_prismarine','waxed_cut_copper','waxed_oxidized_cut_copper','gold_block','iron_block','amethyst_block','snow_block','hay_block','bookshelf'].filter(n=>n!=='hay_block');
-const OWNLOG=[...['spruce','oak','birch','jungle','acacia','dark_oak','mangrove','cherry','pale_oak'].map(w=>w+'_log'),'stripped_spruce_log','stripped_birch_log','quartz_pillar'];
-const OWNFAMILY=['spruce','birch','acacia','dark_oak','mangrove','cherry','pale_oak','bamboo','crimson','warped','stone_brick','mossy_cobblestone','polished_andesite','polished_diorite','deepslate_tile','polished_blackstone_brick','brick','mud_brick','nether_brick','red_nether_brick','sandstone','smooth_sandstone','red_sandstone','quartz','smooth_quartz','purpur','prismarine_brick','dark_prismarine','waxed_cut_copper','waxed_oxidized_cut_copper'];
+  'cobblestone','mossy_cobblestone','stone_bricks','mossy_stone_bricks','cracked_stone_bricks','andesite','polished_andesite','polished_diorite','smooth_stone','stone','calcite','deepslate_tiles','polished_blackstone_bricks','bricks','mud_bricks','nether_bricks','red_nether_bricks','sandstone','smooth_sandstone','cut_sandstone','red_sandstone','cut_red_sandstone','quartz_block','smooth_quartz','purpur_block','prismarine_bricks','dark_prismarine','waxed_cut_copper','waxed_oxidized_cut_copper','gold_block','iron_block','amethyst_block','snow_block','hay_block','bookshelf','blackstone','quartz_bricks','netherrack','nether_wart_block','warped_wart_block','end_stone','end_stone_bricks','obsidian'].filter(n=>n!=='hay_block');
+const OWNLOG=[...['spruce','oak','birch','jungle','acacia','dark_oak','mangrove','cherry','pale_oak'].map(w=>w+'_log'),'stripped_spruce_log','stripped_birch_log','quartz_pillar','crimson_stem','warped_stem','basalt','polished_basalt','purpur_pillar'];
+const OWNFAMILY=['spruce','birch','acacia','dark_oak','mangrove','cherry','pale_oak','bamboo','crimson','warped','stone_brick','mossy_cobblestone','polished_andesite','polished_diorite','deepslate_tile','polished_blackstone_brick','brick','mud_brick','nether_brick','red_nether_brick','sandstone','smooth_sandstone','red_sandstone','quartz','smooth_quartz','purpur','prismarine_brick','dark_prismarine','waxed_cut_copper','waxed_oxidized_cut_copper','end_stone_brick'];
 const OWNDOOR=['spruce','birch','acacia','dark_oak','mangrove','cherry','bamboo','warped','crimson'];
 const OWNLIST={log:OWNLOG,cube:OWNCUBE,beam:[...OWNLOG,...OWNCUBE],family:OWNFAMILY,door:OWNDOOR,glow:HUES};
 // which parts can be changed, by the shape of the house: [part, its name, the list it is picked from]
@@ -214,6 +233,7 @@ const OWNPARTS={
   plain:[['wall','Walls','cube'],['frame','Beams','beam'],['roof','Roof','family'],['trim','Edges','family'],['base','Ground floor','cube'],['floor','Floors','cube'],['door','Doors','door']],
   modern:[['wall','Walls','cube'],['accent','Second wall','cube'],['top','Roof','cube'],['trim','Edges','family'],['base','Ground floor','cube'],['floor','Floors','cube'],['door','Doors','door']],
   desert:[['wall','Walls','cube'],['band','Bands','cube'],['dome','Domes','cube'],['trim','Edges','family'],['frame','Beams','log'],['floor','Floors','cube'],['door','Doors','door']],
+  end:[['wall','Walls','cube'],['band','Bands','cube'],['frame','Pillars','log'],['trim','Edges','family'],['base','Ground floor','cube'],['floor','Floors','cube'],['door','Doors','door']],
   cyber:[['wall','Walls','cube'],['panel','Panels','cube'],['neon','Neon','glow'],['neon2','Second neon','glow'],['frame','Frame','cube'],['trim','Edges','family'],['floor','Floors','cube'],['door','Doors','door']],
   steam:[['wall','Walls','cube'],['metal','Metal','cube'],['trim','Roof and edges','family'],['frame','Beams','log'],['base','Ground floor','cube'],['floor','Floors','cube'],['door','Doors','door']]};
 const partsOf=s=>OWNPARTS[s.look]||OWNPARTS.plain, canCopy=s=>!!s&&!s.castle&&!s.mine;
@@ -251,7 +271,8 @@ const JOBS={
   mason:{n:'Mason',who:'Mason',icon:'stone_bricks',down:['saw','stones','store','stones'],up:['bed','store','bath','desk'],signs:['Brick by Brick','The Cornerstone','Stone and|Chisel','Solid Work','The Flat Slab']},
   healer:{n:'Healer',who:'Cleric',icon:'red_wool',down:['brew','bed','herbs','shelf'],up:['bed','herbs','bed','bath'],signs:['The Kind Hand','Roots and|Potions','The Green|Bottle','Feel Better','The Mended|Heart']},
   school:{n:'School',who:'Librarian',icon:'bookshelf',down:['read','bench','shelf','bench'],up:['shelf','bench','desk','bed'],signs:['Village School','The Bell Rings|at Eight','Slate and|Chalk','Little Owls','The Old|Schoolhouse']}};
-const JOBKEYS=Object.keys(JOBS), SIGNWOOD=['spruce','birch','dark_oak','acacia','birch','dark_oak','spruce','dark_oak','dark_oak','birch'];
+const JOBKEYS=Object.keys(JOBS), SIGNWOOD=['spruce','birch','dark_oak','acacia','birch','dark_oak','spruce','dark_oak','dark_oak','birch','dark_oak','birch'];
+const GATEWOOD=['spruce','birch','mangrove','acacia','birch','dark_oak','spruce','dark_oak','dark_oak','birch','crimson','birch'];
 // one name for one house: q is any of its rooms
 const signOf=q=>{const j=JOBS[q&&q.job];if(!j)return null;return j.signs[Math.floor(rnd(q.l.length*7+q.x,3,q.z,640)*j.signs.length)%j.signs.length].split('|')};
 
@@ -261,11 +282,11 @@ const AGES=['New','Old','Wild','Ruin'], MOSS='mossy_cobblestone';
 const WEAR={stone_bricks:['cracked_stone_bricks','mossy_stone_bricks'],cracked_stone_bricks:[0,'mossy_stone_bricks'],cobblestone:['andesite',MOSS],andesite:['cobblestone',MOSS],polished_andesite:['andesite',MOSS],smooth_stone:['andesite',MOSS],bricks:[0,MOSS],
   quartz_block:['calcite',MOSS],smooth_quartz:['calcite',MOSS],calcite:['polished_diorite',MOSS],polished_diorite:['calcite',MOSS],white_concrete:['calcite',MOSS],light_gray_concrete:['andesite',MOSS],gray_concrete:['cyan_terracotta',MOSS],black_concrete:['gray_concrete',MOSS],
   smooth_sandstone:['sandstone',0],cut_sandstone:['sandstone',0],sandstone:['smooth_sandstone',0],red_sandstone:['cut_red_sandstone',0],mud_bricks:['brown_terracotta',MOSS],
-  deepslate_tiles:['cracked_deepslate_tiles',MOSS],polished_blackstone_bricks:['cracked_polished_blackstone_bricks',MOSS],nether_bricks:['cracked_nether_bricks',MOSS],red_nether_bricks:['nether_bricks',MOSS],prismarine_bricks:['prismarine',MOSS],dark_prismarine:['prismarine_bricks',MOSS],
+  deepslate_tiles:['cracked_deepslate_tiles',MOSS],polished_blackstone_bricks:['cracked_polished_blackstone_bricks',MOSS],nether_bricks:['cracked_nether_bricks',MOSS],blackstone:['cobblestone',MOSS],quartz_bricks:['quartz_block',MOSS],end_stone_bricks:['end_stone',MOSS],purpur_block:[0,MOSS],red_nether_bricks:['nether_bricks',MOSS],prismarine_bricks:['prismarine',MOSS],dark_prismarine:['prismarine_bricks',MOSS],
   waxed_cut_copper:['waxed_exposed_cut_copper','waxed_weathered_cut_copper'],
   spruce_planks:['dark_oak_planks',0],dark_oak_planks:['spruce_planks',0],birch_planks:['oak_planks',0],oak_planks:['spruce_planks',0],acacia_planks:['spruce_planks',0],mangrove_planks:['spruce_planks',0],cherry_planks:['birch_planks',0],bamboo_planks:['birch_planks',0],pale_oak_planks:['birch_planks',0]};
 const WEARFAMILY={stone_brick:[0,'mossy_stone_brick'],cobblestone:[0,'mossy_cobblestone'],waxed_cut_copper:['waxed_exposed_cut_copper','waxed_weathered_cut_copper'],spruce:['dark_oak','mossy_cobblestone'],dark_oak:['spruce','mossy_cobblestone'],birch:['oak','mossy_cobblestone'],
-  brick:[0,'mossy_cobblestone'],nether_brick:['dark_oak','mossy_cobblestone'],deepslate_tile:[0,'mossy_cobblestone'],polished_blackstone_brick:[0,'mossy_cobblestone'],polished_andesite:[0,'mossy_cobblestone'],prismarine_brick:[0,'mossy_cobblestone'],dark_prismarine:[0,'mossy_cobblestone'],purpur:[0,'mossy_cobblestone'],smooth_quartz:[0,'mossy_cobblestone'],quartz:[0,'mossy_cobblestone'],smooth_sandstone:['sandstone',0],sandstone:['smooth_sandstone',0],mud_brick:[0,'mossy_cobblestone']};
+  brick:[0,'mossy_cobblestone'],nether_brick:['dark_oak','mossy_cobblestone'],deepslate_tile:[0,'mossy_cobblestone'],polished_blackstone_brick:[0,'mossy_cobblestone'],polished_andesite:[0,'mossy_cobblestone'],prismarine_brick:[0,'mossy_cobblestone'],dark_prismarine:[0,'mossy_cobblestone'],purpur:[0,'mossy_cobblestone'],end_stone_brick:[0,'mossy_cobblestone'],red_nether_brick:['nether_brick','mossy_cobblestone'],smooth_quartz:[0,'mossy_cobblestone'],quartz:[0,'mossy_cobblestone'],smooth_sandstone:['sandstone',0],sandstone:['smooth_sandstone',0],mud_brick:[0,'mossy_cobblestone']};
 const wearL=[], wearOf=id=>wearL[id]??(wearL[id]=(b=>{
   const keep=n=>{if(!n)return 0;const p={};for(const k of KEEP[propKind(n)]||[])if(b.p[k]!==undefined)p[k]=b.p[k];return B(n,p)};
   let w=WEAR[b.name];if(w)return[keep(w[0]),keep(w[1])];const m=/^(.+)_(stairs|slab|wall)$/.exec(b.name);
@@ -284,7 +305,9 @@ const WALLS=[
   {base:COB,m:[[1,'dirt']],logs:'spruce_log',walk:'spruce_planks',par:'spruce_planks',trim:'spruce',rail:'spruce_fence',floor:'spruce_planks',door:'spruce',sq:1,roof:'pyr',rm:'dark_oak',flag:'light_blue_wool'},
   {base:[[1,'polished_andesite']],m:[[1,'bricks']],band:'waxed_oxidized_cut_copper',walk:'polished_andesite',par:'bricks',trim:'polished_andesite',rail:'iron_bars',floor:'spruce_planks',door:'dark_oak',roof:'dome',rm:'waxed_oxidized_cut_copper',flag:'brown_wool'},
   {base:[[1,'polished_blackstone_bricks']],m:[[.8,'deepslate_tiles'],[1,'polished_andesite']],band:'polished_andesite',walk:'polished_andesite',par:'deepslate_tiles',trim:'polished_blackstone_brick',rail:'deepslate_tile_wall',floor:'dark_oak_planks',door:'dark_oak',sq:1,roof:'battle',flag:'orange_wool'},
-  {base:[[1,'smooth_quartz']],m:[[1,'calcite']],band:'prismarine_bricks',walk:'smooth_quartz',par:'calcite',trim:'prismarine_brick',rail:'diorite_wall',floor:'birch_planks',door:'birch',roof:'cone',tall:1,rm:'prismarine_bricks',flag:'cyan_wool'}];
+  {base:[[1,'smooth_quartz']],m:[[1,'calcite']],band:'prismarine_bricks',walk:'smooth_quartz',par:'calcite',trim:'prismarine_brick',rail:'diorite_wall',floor:'birch_planks',door:'birch',roof:'cone',tall:1,rm:'prismarine_bricks',flag:'cyan_wool'},
+  {base:[[1,'blackstone']],high:3,m:[[.8,'nether_bricks'],[1,'red_nether_bricks']],band:'polished_blackstone_bricks',walk:'polished_blackstone_bricks',par:'nether_bricks',trim:'nether_brick',rail:'nether_brick_fence',floor:'crimson_planks',door:'crimson',sq:1,roof:'pyr',rm:'red_nether_brick',flag:'orange_wool'},
+  {base:[[1,'end_stone']],m:[[1,'end_stone_bricks']],band:'purpur_block',walk:'purpur_block',par:'end_stone_bricks',trim:'purpur',rail:'end_stone_brick_wall',floor:'purpur_block',door:'birch',roof:'cone',tall:1,rm:'purpur_block',flag:'magenta_wool'}];
 const WALLHW=[1,2,2], WALLH=[5,7,10], TOWERR=[2,3,4]; // half the thickness, height of the walk, and reach of a tower
 /* where a wall runs: every column near its line, t = how far along, d = how far to the side (outwards when it closes a ring) */
 function wallLine(it){
@@ -317,8 +340,9 @@ const ix=(x,y,z)=>x+P+DX*(z+P+DZ*(y+YB)), inb=(x,y,z)=>x>=-P&&z>=-P&&x<DX-P&&z<D
 const LEAF=n=>B((n||'oak')+'_leaves',{persistent:'true'});
 let BUF=null; const NONE=65535, CH=24, CN=WS/CH, chunkOf=(x,z)=>Math.max(0,Math.min(CN-1,Math.floor(x/CH)))+CN*Math.max(0,Math.min(CN-1,Math.floor(z/CH)));
 const LAYER=(WS+2*P)*(WS+2*P), CHUNKS=new Uint16Array(LAYER);for(let i=0;i<LAYER;i++)CHUNKS[i]=chunkOf(i%(WS+2*P)-P,Math.floor(i/(WS+2*P))-P); // block column -> square of land
-const THEMED=new Set('pool sunbed streetlight car sculpture hedge torii toro koi zen bamboo bonsai palm cactus tent oasis rug obelisk umbrella lighthouse icecream surf neonsign hologram vending hovercar noodles pylon runestone firepit dryrack snowman sled longship gears boiler steamlamp pipes engine barn chapel greenhouse teahouse pyramid ferris reactor stave factory airdock clockpost crane tesla clockhall anvil dwarf brazier crystal minecart kegs pillar bones minehead greatforge greatgate dragon moonwell mushroom glowtree leafarch greattree wizard portal bellpost abbey garth galleon wreck skullrock cannon treasure ruin temple kelp coral seadome carousel coaster droptower circus parkgate balloon station vines winepress arena camel rink leverbridge library'.split(' '));
-const FANTASY=new Set('anvil dwarf brazier crystal minecart kegs pillar bones minehead greatforge greatgate dragon moonwell mushroom glowtree leafarch greattree wizard portal bellpost abbey garth galleon wreck skullrock cannon treasure ruin temple kelp coral seadome carousel coaster droptower circus parkgate balloon station vines winepress arena camel rink leverbridge library'.split(' '));
+const THEMED=new Set('pool sunbed streetlight car sculpture hedge torii toro koi zen bamboo bonsai palm cactus tent oasis rug obelisk umbrella lighthouse icecream surf neonsign hologram vending hovercar noodles pylon runestone firepit dryrack snowman sled longship gears boiler steamlamp pipes engine barn chapel greenhouse teahouse pyramid ferris reactor stave factory airdock clockpost crane tesla clockhall anvil dwarf brazier crystal minecart kegs pillar bones minehead greatforge greatgate dragon moonwell mushroom glowtree leafarch greattree wizard portal bellpost abbey garth galleon wreck skullrock cannon treasure ruin temple kelp coral seadome carousel coaster droptower circus parkgate balloon station vines winepress arena camel rink leverbridge library pen coop canefarm smelter netherportal lavapool fungus basaltcol firekeep voidtree endrocks endspire wartbed soulfire endlamp'.split(' '));
+const FARMS=new Set(['pen','coop','canefarm','smelter']);
+const FANTASY=new Set('anvil dwarf brazier crystal minecart kegs pillar bones minehead greatforge greatgate dragon moonwell mushroom glowtree leafarch greattree wizard portal bellpost abbey garth galleon wreck skullrock cannon treasure ruin temple kelp coral seadome carousel coaster droptower circus parkgate balloon station vines winepress arena camel rink leverbridge library netherportal lavapool fungus basaltcol firekeep voidtree endrocks endspire wartbed soulfire endlamp'.split(' '));
 const NORTH=new Set('runestone firepit dryrack snowman sled longship gears boiler steamlamp pipes engine barn chapel greenhouse teahouse pyramid ferris reactor stave factory airdock clockpost crane tesla clockhall'.split(' '));
 const parseKey=k=>{const i=k.indexOf(':'),a=k.slice(i+1).split(',');return[k.slice(0,i),+a[0],+a[1],+a[2]]};
 const boxOf=(L,x,y,z)=>{const {S,H}=SIZES[L.s];return{X:L.ox+x*S,Y:L.oy+y*H,Z:L.oz+z*S,S,H}};
@@ -502,7 +526,7 @@ function generate(town,opt,prev,area){ // area: only this rectangle is built aga
 
   // ---- doors: a few per house, plus those that stairs and bridges need
   const flights=new Map(), arrivals=new Map(); // room -> the way in at the bottom, and where people arrive upstairs
-  const FLIGHT=[['spruce','spruce_fence'],['smooth_quartz','iron_bars'],['spruce','dark_oak_fence'],['acacia','acacia_fence'],['birch','birch_fence'],['polished_blackstone_brick','iron_bars'],['spruce','spruce_fence'],['dark_oak','iron_bars'],['dark_oak','dark_oak_fence'],['birch','birch_fence']];
+  const FLIGHT=[['spruce','spruce_fence'],['smooth_quartz','iron_bars'],['spruce','dark_oak_fence'],['acacia','acacia_fence'],['birch','birch_fence'],['polished_blackstone_brick','iron_bars'],['spruce','spruce_fence'],['dark_oak','iron_bars'],['dark_oak','dark_oak_fence'],['birch','birch_fence'],['crimson','nether_brick_fence'],['purpur','iron_bars']];
   const doors=new Set(), forced=new Map(), groups=[], seen=new Set();
   for(const q of rooms)if(!seen.has(q.key)){const g=[q];seen.add(q.key);for(let i=0;i<g.length;i++)for(let d=0;d<4;d++){const e=g[i],k=e.l+':'+(e.x+DV[d][0])+','+e.y+','+(e.z+DV[d][1]),r=byKey.get(k);if(r&&r.c===q.c&&!seen.has(k)){seen.add(k);g.push(r)}}groups.push(g)}
   for(const g of groups)if(g.some(q=>q.g)){
@@ -701,10 +725,10 @@ function generate(town,opt,prev,area){ // area: only this rectangle is built aga
       const {bx,bz,h,f,o}=e, put=(r,id)=>{if(!cellAt(bx,T+r,bz)&&(!get(bx,T+r,bz)||e.inside))set(bx,T+r,bz,id,o)}, white=m.snow&&!e.rake&&(h>=e.crest*.5+rnd(bx,T,bz,196)*e.crest*.35||h<0&&rnd(bx,T,bz,197)<.45), mat=e.rake?m.trim:white?'smooth_quartz':m.roof;
       if(e.spire){
         if(f<0){put(h,B(FULL[mat]));put(h+1,B(FULL[mat]));put(h+2,B('dark_oak_fence'));put(h+3,B('dark_oak_fence'))}
-        else{put(h,h<0?stairs(mat,f):B(FULL[mat]));if(h>=0)put(h+1,stairs(worn(mat,bx,T+h,bz),f))}
+        else{put(h,h<0?stairs(mat,f):B(FULL[mat]));if(h>=0)put(h+1,stairs(m.t===10?mat:worn(mat,bx,T+h,bz),f))}
         continue;
       }
-      const wm=e.rake||white?mat:worn(mat,bx,T+h,bz);if(e.steep&&h>=0){put(h,B(white?'snow_block':FULL[mat]));put(h+1,f<0?slab(wm):stairs(wm,f))}else put(h,f<0?(e.rake?B(FULL[mat]):slab(wm)):stairs(wm,f));
+      const wm=e.rake||white?mat:m.t===10?mat:worn(mat,bx,T+h,bz);if(e.steep&&h>=0){put(h,B(white?'snow_block':FULL[mat]));put(h+1,f<0?slab(wm):stairs(wm,f))}else put(h,f<0?(e.rake?B(FULL[mat]):slab(wm)):stairs(wm,f));
       if(f<0&&e.rake&&!e.inside&&e.steep&&m.t===6){const[ox,oz]=DV[e.out],top=T+h+1;if(!cellAt(bx,top,bz)&&!cellAt(bx+ox,top,bz+oz)){set(bx,top,bz,B(FULL[mat]),o);add(bx+ox,top,bz+oz,stairs(mat,opp(e.out),'top'),o);add(bx+ox,top+1,bz+oz,B('dark_oak_fence'),o)}if(h>2)put(h-1,B('lantern',{hanging:'true'}))}
       else if(f<0&&e.rake&&!e.inside){if(!cellAt(bx,T+h+1,bz))put(h+1,B(mat==='stone_brick'?'cobblestone_wall':'dark_oak_fence'));if(h>1&&rnd(bx,T,bz,24)<.5)put(h-1,B('lantern',{hanging:'true'}))}
       if(!e.inside)continue;
@@ -714,7 +738,7 @@ function generate(town,opt,prev,area){ // area: only this rectangle is built aga
       for(let r=lowest+1;r<h;r++)put(r,f<0&&h>=3&&r===1&&lowest<0?B('glass_pane'):f<0&&lowest<0?beam(m):B(m.wall));
     }
     for(const q of tops){
-      const peak=()=>{let t=0;for(let i=0;i<S;i++)for(let k=0;k<S;k++)t=Math.max(t,H0(q.X+i,q.Z+k)?.h??0);return t}, cr=R(q.x,y,q.z,5), stack=m.wall==='bricks'?'cobblestone':'bricks';
+      const peak=()=>{let t=0;for(let i=0;i<S;i++)for(let k=0;k<S;k++)t=Math.max(t,H0(q.X+i,q.Z+k)?.h??0);return t}, cr=R(q.x,y,q.z,5), stack=m.t===10?'polished_blackstone_bricks':m.wall==='bricks'?'cobblestone':'bricks';
       if(H0(q.X+M,q.Z+M)?.spire)continue;
       let done=false;
       if(cr<.4&&T-q.lo<26)for(let d=0;d<4&&!done;d++){ // chimney breast up the outside of a gable end
@@ -723,9 +747,9 @@ function generate(town,opt,prev,area){ // area: only this rectangle is built aga
         const grounded=low.g&&low.Y-ht(bx,bz)<=3&&!wet(bx,bz),foot=grounded?ht(bx,bz):low.Y;for(let by=foot;by<=hi;by++)if(cellAt(bx,by,bz))clear=false;for(let v=0;v<=q.y;v++){const w=byKey.get(l+':'+q.x+','+v+','+q.z);if(w&&(doors.has(w.o*4+d)||forced.has(w.o*4+d)))clear=false}
         if(!clear)continue;
         for(let by=foot;by<=hi;by++)set(bx,by,bz,grounded&&by<foot+2?mix(m.base,bx,by,bz):B(stack),q.o);
-        if(!grounded){over(bx,foot-1,bz,stairs(stack==='bricks'?'brick':'cobblestone',opp(d),'top'),q.o)} // an overhanging floor carries its chimney on a bracket
+        if(!grounded){over(bx,foot-1,bz,stairs(stack==='bricks'?'brick':stack==='cobblestone'?stack:'polished_blackstone_brick',opp(d),'top'),q.o)} // an overhanging floor carries its chimney on a bracket
         set(bx,hi+1,bz,B('flower_pot'),q.o);
-        if(grounded)for(const i of[-1,1]){const[px,pz]=at(q,d,a+i,1),sf=d&1?(i<0?2:0):(i<0?1:3);for(const by of[foot,foot+1])add(px,by,pz,mix(m.base,px,by,pz),q.o);add(px,foot+2,pz,stairs(stack==='bricks'?'brick':'cobblestone',sf),q.o)}
+        if(grounded)for(const i of[-1,1]){const[px,pz]=at(q,d,a+i,1),sf=d&1?(i<0?2:0):(i<0?1:3);for(const by of[foot,foot+1])add(px,by,pz,mix(m.base,px,by,pz),q.o);add(px,foot+2,pz,stairs(stack==='bricks'?'brick':stack==='cobblestone'?stack:'polished_blackstone_brick',sf),q.o)}
         done=true;
       }
       if(!done&&cr<.5){
@@ -781,7 +805,7 @@ function generate(town,opt,prev,area){ // area: only this rectangle is built aga
   function pathAt(x,z){const t=town.paths.get(x+','+z);return t&&t!==4&&(t%100<15)}
   const pathAt0=(x,z)=>{const t=town.paths.get(x+','+z);return t&&t!==4};
   for(const[k,t0]of paths){
-    const t=t0%100;if(t===4)continue;if(t===20){const[x,z]=num(k),h=ht(x,z);skin(0);if(inWorld(x,z)&&!cellAt(x,h,z)&&!cellAt(x,h-1,z))set(x,h-1,z,B('snow_block'),GR);continue}if(t>14&&t<18){const[x,z]=num(k),h=ht(x,z);if(!inWorld(x,z)||cellAt(x,h,z)||cellAt(x,h-1,z))continue;skin(0);set(x,h-1,z,B('farmland',{moisture:'7'}));add(x,h,z,B(['wheat','carrots','potatoes'][t-15],{age:'7'}),GR);continue}const snowy=t===3&&t0>=600&&t0<700;skin(Math.floor(t0/100));const[x,z]=num(k),h=ht(x,z); if(!inWorld(x,z)||cellAt(x,h,z)||cellAt(x,h-1,z))continue; const r=rnd(x,5,z,30);
+    const t=t0%100;if(t===4)continue;if(t===20){const[x,z]=num(k),h=ht(x,z);skin(0);if(inWorld(x,z)&&!cellAt(x,h,z)&&!cellAt(x,h-1,z))set(x,h-1,z,B('snow_block'),GR);continue}if(t>14&&t<18){const[x,z]=num(k),h=ht(x,z);if(!inWorld(x,z)||cellAt(x,h,z)||cellAt(x,h-1,z))continue;skin(0);if(t0>=1000&&t0<1100){set(x,h-1,z,B('soul_sand'),GR);add(x,h,z,B('nether_wart',{age:'3'}),GR);continue}let damp=false;for(let a=-4;a<5&&!damp;a++)for(let b=-4;b<5;b++)if(wet(x+a,z+b)&&(ht(x+a,z+b)===h||ht(x+a,z+b)===h+1)){damp=true;break}set(x,h-1,z,B('farmland',{moisture:damp?'7':'0'}));add(x,h,z,B(['wheat','carrots','potatoes'][t-15],{age:'7'}),GR);continue}const snowy=t===3&&t0>=600&&t0<700;skin(Math.floor(t0/100));const[x,z]=num(k),h=ht(x,z); if(!inWorld(x,z)||cellAt(x,h,z)||cellAt(x,h-1,z))continue; const r=rnd(x,5,z,30);
     if(t===18){skin(0);let low=h;for(const[a,b]of DV)if((town.paths.get((x+a)+','+(z+b))||0)%100===18)low=Math.min(low,ht(x+a,z+b));for(let y=h-1;y>=Math.min(h-1,low-1);y--)set(x,y,z,B('lava'),GR);if(!cellAt(x,Math.min(h-1,low-1)-1,z))set(x,Math.min(h-1,low-1)-1,z,B('magma_block'),GR);continue}
     if(t===19){skin(0);set(x,h-1,z,B(r<.6?'gravel':r<.8?'coarse_dirt':'cobblestone'),GR);const N=[0,1,2,3].map(d=>(town.paths.get((x+DV[d][0])+','+(z+DV[d][1]))||0)%100===19&&ht(x+DV[d][0],z+DV[d][1])===h),n=N.filter(Boolean).length,ns=N[0]||N[2],ew=N[1]||N[3],shape=n===2&&ns&&ew?(N[0]?'north':'south')+'_'+(N[1]?'east':'west'):ew&&!ns?'east_west':'north_south';add(x,h,z,B('rail',{shape}),GR);
       // props hold up the roof of a tunnel
@@ -1271,7 +1295,7 @@ function generate(town,opt,prev,area){ // area: only this rectangle is built aga
   // ---- buildings of the other themes
   function mixAt(t,x,y,z){const r=rnd(x,y,z,9);return B(t.find(m=>r<=m[0])[1])}
   function neon(c){return B(c==='white'?'sea_lantern':c+'_concrete')}
-  function beam(m,ax='y'){return/_(log|stem|pillar)$/.test(m.frame)?log(m.frame,ax):B(m.frame)}
+  function beam(m,ax='y'){return propKind(m.frame)==='log'?log(m.frame,ax):B(m.frame)}
   function doorSteps(q,d,M,sm,fill){const Y=q.Y,f=opp(d);for(let k=0;k<9;k++){const[bx,bz]=at(q,d,M,1+k);if(Y-k<standAt(bx,bz))break;for(const a of k||Y>standAt(...at(q,d,M,1))?[M-1,M,M+1]:[M]){const[cx,cz]=at(q,d,a,1+k);if(Y-k<standAt(cx,cz))continue;add(cx,Y-k,cz,stairs(sm,f),q.o);for(let by=Y-k-1;by>=standAt(cx,cz);by--)add(cx,by,cz,mixAt(fill,cx,by,cz),q.o)}}}
   function themeShell(q){
     const {m,x,y,z,l,c,X,Y,Z,S,H,o,g}=q,T=m.look,above=q.up;
@@ -1282,6 +1306,8 @@ function generate(town,opt,prev,area){ // area: only this rectangle is built aga
       for(let r=0;r<H;r++){let id;
         if(T==='modern')id=B(m.wall);
         else if(T==='japanese')id=g&&r===0?mixAt(SB,px,Y,pz):post?beam(m):r===0||r===H-1?beam(m,ax):B(m.wall);
+        else if(T==='nether')id=g&&r===0?mixAt(m.base,px,Y,pz):post?beam(m):r===0||r===H-1?beam(m,ax):B(m.wall);
+        else if(T==='end')id=r===0||r===H-1?B(m.band):post?beam(m):B(m.wall);
         else if(T==='steam')id=r===0||r===H-1?B(m.metal):g&&r===1?B('polished_andesite'):log(m.frame);
         else if(T==='desert')id=r===H-1?B(m.band):mixAt(m.mix,px,Y+r,pz);
         else id=post&&!a&&!b&&(i+x+z)%2===0&&r>0&&r<H-1?neon(m.neon):B(r===0?m.frame:m.wall);
@@ -1289,6 +1315,7 @@ function generate(town,opt,prev,area){ // area: only this rectangle is built aga
     }
   }
   function themeSide(q,d,e){
+    if(q.m.look==='nether'||q.m.look==='end')return outerSide(q,d,e);
     const {m,x,y,z,Y,S,H,o,g,sd}=q,{M,n,door,openAir,balcony,bury,shore,base,f,ax,deck,shop,onDeck,roofed,end}=e,T=m.look,R=(a,b,c,k)=>rnd(a+sd,b,c,k),v=R(x,y*7+d,z,1),v2=R(x,y*3+d,z,2);
     const out=(a,r,id,k=1)=>{const[bx,bz]=at(q,d,a,k);add(bx,Y+r,bz,id,o)}, top=H-2, live=openAir&&!door&&!balcony, isDoor=door||balcony;
     const along=a=>{const[x0,z0]=at(q,d,a,0),[x1,z1]=at(q,d,a<M?a-1:a+1,0);return DV.findIndex(([u,w])=>u===x1-x0&&w===z1-z0)}; // direction along the wall, away from its middle
@@ -1382,6 +1409,7 @@ function generate(town,opt,prev,area){ // area: only this rectangle is built aga
     }
   }
   function themeTop(flats,T){ // flat roofs
+    if(['end','nether'].includes(flats[0].m.look))return outerTop(flats,T);
     const m=flats[0].m,L=m.look,S=flats[0].S,M=S>>1, mine=(x,z)=>{const o=cellAt(x,T-1,z);return o&&ents[o].c===flats[0].c&&ents[o].flat&&ents[o].Y+ents[o].H===T};
     for(const q of flats){
       const o=q.o,R=k=>rnd(q.X,T,q.Z,k),put=(i,r,k,id)=>{const x=q.X+i,z=q.Z+k;if(!cellAt(x,T+r,z)&&(r===0||kindAt(x,T+r,z)==='air'))set(x,T+r,z,id,o)}, lad=(i,k)=>kindAt(q.X+i,T,q.Z+k)==='ladder';
@@ -1455,6 +1483,7 @@ function generate(town,opt,prev,area){ // area: only this rectangle is built aga
     for(const q of tops){const M=S>>1,e=hm.get((q.X+M)+','+(q.Z+M));if(e&&e.flat&&[0,1,2,3].every(d=>!nb(q,d))){for(const r of[1,2])set(q.X+M,T+e.t+r,q.Z+M,r===1?B('gold_block'):B('lightning_rod',{facing:'up'}),q.o)}}
   }
   function themedDeco(k,h){
+    if(FARMS.has(k))return farmPiece(k,h);
     if(FANTASY.has(k))return fantasyDeco(k,h);if(NORTH.has(k))return northDeco(k,h);
     const {p,F,AX,s,x,y,z,o,r}=h, FE=n=>B(n+'_fence'), lampBlock=h.th===5?B('pearlescent_froglight',{axis:'y'}):B('sea_lantern'), box=(a,b,c,d,e,f,id)=>{for(let i=a;i<=d;i++)for(let j=b;j<=e;j++)for(let q=c;q<=f;q++)p(i,j,q,typeof id==='function'?id(i,j,q):id)};
     switch(k){
@@ -1571,6 +1600,7 @@ function generate(town,opt,prev,area){ // area: only this rectangle is built aga
           for(let i=-2;i<S+2;i++)for(let k=-2;k<S+2;k++){const e=Math.hypot(i-M,k-M);if(e<=M+2.4&&e>M+1.3)add(X+i,Y+2,Z+k,B((i+k*3+20)%4===0?'sea_lantern':'gold_block'),o)}for(const[a,b]of[[0,0],[S-1,0],[0,S-1],[S-1,S-1]]){let y=T;while(get(X+a,y,Z+b)&&y<T+12)y++;over(X+a,y,Z+b,B('gold_block'),o);over(X+a,y+1,Z+b,B('campfire',{facing:'north',lit:'true',signal_fire:'true'}),o)}finds.add('Rune beacon')}
         else if(m.t===9){ // a star held in a crown of branches
           let y=T+S+6;while(y>T&&!get(X+M,y,Z+M))y--;for(let r=1;r<5;r++)set(X+M,y+r,Z+M,B('birch_fence'),o);for(const[a,b]of DV)for(let r=0;r<5;r++){const e=Math.round(Math.sin((r+.6)/5*3.1)*2.4);add(X+M+a*e,y+3+r,Z+M+b*e,LEAF('birch'),o)}set(X+M,y+5,Z+M,B('sea_lantern'),o);for(const[a,b]of DV)over(X+M+a,y+5,Z+M+b,B('white_stained_glass'),o);over(X+M,y+6,Z+M,B('white_stained_glass'),o);finds.add('Star lantern')}
+        else if(m.t===10)soulBeacon(q,T);else if(m.t===11)voidSpire(q,T);
         else if(!m.look){ // clock faces below an open belfry
           const c=byKey.get(q.l+':'+q.x+','+(q.y-1)+','+q.z),R=S>5?2:1,cy=c.Y+2;
           for(let d=0;d<4;d++){
@@ -1611,7 +1641,7 @@ function generate(town,opt,prev,area){ // area: only this rectangle is built aga
         for(let k=1;k<=S;k++){const[x,z]=at(q,d,M,k),h=rnd(x,y,z,171);
           if(t===3){for(const a of[-1,0,1]){const[p,r]=at(q,d,M+a,k);over(p,y+1,r,B(a?'white_wool':k&1?'orange_wool':'cyan_wool'),o)}}
           else if(t===5){over(x,y+1,z,B((k&1?m.neon:m.neon2)+'_stained_glass_pane'),o)}
-          else{over(x,y+1,z,B(t===1?'iron_bars':t===2?'spruce_fence':'dark_oak_fence'),o);if(t===2||t===1||t>5){if(k%2===0)over(x,y,z,B(t===1?'sea_lantern':'lantern',t===1?{}:{hanging:'true'}),o)}else if(k>1&&k<S&&h<.8)over(x,y,z,B(cols[Math.floor(h*7.4)%6]+'_stained_glass_pane'),o)}
+          else{over(x,y+1,z,B(t===1||t===11?'iron_bars':t===2?'spruce_fence':t===10?'nether_brick_fence':'dark_oak_fence'),o);if(t===2||t===1||t>5){if(k%2===0)over(x,y,z,B(t===1?'sea_lantern':'lantern',t===1?{}:{hanging:'true'}),o)}else if(k>1&&k<S&&h<.8)over(x,y,z,B(cols[Math.floor(h*7.4)%6]+'_stained_glass_pane'),o)}
         }
         finds.add(t===0||t===4?'Washing line':t===3?'Shaded lane':'Lights over the lane');
       }
@@ -1625,11 +1655,11 @@ function generate(town,opt,prev,area){ // area: only this rectangle is built aga
     }
   }
   function treehouse(q){ // a single room high in the air grows a trunk instead of stilts
-    const {X,Y,Z,S,M,m,o}=q,r=S>5?1:0,tech=m.t===1||m.t===5,cx=X+M,cz=Z+M,g=ht(cx,cz),bark=tech?0:m.t===2?'cherry_log':m.t===3?'acacia_log':'oak_log',lf=m.t===2?'cherry':m.t===3?'acacia':'oak';
+    const {X,Y,Z,S,M,m,o}=q,r=S>5?1:0,tech=m.t===1||m.t===5,cx=X+M,cz=Z+M,g=ht(cx,cz),bark=tech?0:m.t===10?'crimson_stem':m.t===11?'purpur_pillar':m.t===2?'cherry_log':m.t===3?'acacia_log':'oak_log',lf=m.t===2?'cherry':m.t===3?'acacia':'oak';
     for(let i=-r;i<=r;i++)for(let k=-r;k<=r;k++)if(!r||Math.abs(i)+Math.abs(k)<2)down(cx+i,Y-1,cz+k,(a,y,b)=>tech?((y-g)%5===3?(m.t===5?neon(m.neon):B('sea_lantern')):B(m.wall)):log(bark),o);
     if(!tech){
       for(const[a,b]of DV){for(let e=r+1;e<=M+1;e++)add(cx+a*e,Y-1-(e<M?1:0),cz+b*e,log(bark,a?'x':'z'),o);for(let y=0;y<2+r;y++)add(cx+a*(r+1),g+y,cz+b*(r+1),log(bark),o);add(cx+a*(r+2),g,cz+b*(r+2),log(bark,a?'x':'z'),o)}
-      for(let i=-M-3;i<=M+3;i++)for(let k=-M-3;k<=M+3;k++)for(let y=-3;y<=3;y++){const e=Math.max(Math.abs(i),Math.abs(k)),h=rnd(cx+i,Y+y,cz+k,172);if(e<M&&y<-1&&h<.35||e>=M&&h<.62-(e-M)*.13-Math.abs(y+1)*.09)add(cx+i,Y+y-1,cz+k,LEAF(lf),o)}
+      for(let i=-M-3;i<=M+3;i++)for(let k=-M-3;k<=M+3;k++)for(let y=-3;y<=3;y++){const e=Math.max(Math.abs(i),Math.abs(k)),h=rnd(cx+i,Y+y,cz+k,172);if(e<M&&y<-1&&h<.35||e>=M&&h<.62-(e-M)*.13-Math.abs(y+1)*.09)add(cx+i,Y+y-1,cz+k,m.t===10?B(h<.06?'shroomlight':'nether_wart_block'):m.t===11?B(h<.3?'purple_stained_glass':'magenta_stained_glass'):LEAF(lf),o)}
     }else for(let i=-M;i<=M;i++)for(let k=-M;k<=M;k++)if(Math.abs(i)+Math.abs(k)<=M)add(cx+i,Y-1,cz+k,B(m.wall),o);
     const lx=cx+r+1;let y0=ht(lx,cz);for(let y=y0;y<=Y;y++){if(!isOp(get(lx-1,y,cz))&&y<Y)continue;if(y<Y)over(lx,y,cz,B('ladder',{facing:'east'}),o);else set(lx,y,cz,B('ladder',{facing:'east'}),o)}
     finds.add(tech?'Tower on a stem':'Tree house');
@@ -1639,7 +1669,7 @@ function generate(town,opt,prev,area){ // area: only this rectangle is built aga
   function room(q,dx,dy,dz){return byKey.get(q.l+':'+(q.x+dx)+','+(q.y+dy)+','+(q.z+dz))}
   function sails(q,d){ // a mill on a hilltop
     const {M,Y,H,S,m,o}=q,[hx,hz]=at(q,d,M,2),cy=Y+H-2,R=Math.min(S+1,cy-ht(hx,hz)-3);if(R<3)return false;
-    const tech=m.t===1||m.t===5,arm=m.t===1?B('white_concrete'):m.t===5?neon(m.neon):B('dark_oak_fence'),cl=m.t===1?0:m.t===5?0:B(m.t===3?'orange_wool':'white_wool');
+    const tech=m.t===1||m.t===5,arm=m.t===1?B('white_concrete'):m.t===5?neon(m.neon):B(m.t===10?'nether_brick_fence':'dark_oak_fence'),cl=m.t===1?0:m.t===5?0:B(m.t===3?'orange_wool':m.t===10?'red_wool':m.t===11?'magenta_wool':'white_wool');
     const[ax,az]=at(q,d,M,1);over(ax,cy,az,tech?B('smooth_quartz'):log('dark_oak_log',d&1?'x':'z'),o);over(hx,cy,hz,tech?B('smooth_quartz'):log('dark_oak_log',d&1?'x':'z'),o);
     for(const[u,v,su,sv]of[[1,0,0,1],[0,1,-1,0],[-1,0,0,-1],[0,-1,1,0]])for(let k=1;k<=R;k++){if(m.t===1&&u===0&&v===-1)continue;for(let w=0;w<(k>1&&cl?S>5?3:2:1);w++){const[x,z]=at(q,d,M+u*k+su*w,2);if(!cellAt(x,cy+v*k+sv*w,z))over(x,cy+v*k+sv*w,z,w?cl:arm,o)}}
     return true;
@@ -1664,6 +1694,7 @@ function generate(town,opt,prev,area){ // area: only this rectangle is built aga
             if(m.castle){const[x,z]=at(base,free,M,4);buildDeco({x,y:0,g:1,z,k:'graves',s:S>5?1:0,r:0,th:0},o);finds.add('Old graveyard')}
             else if(t===1){const[x,z]=at(base,free,M,S>5?5:4);buildDeco({x,y:0,g:1,z,k:'pool',s:S>7?1:0,r:free&1,th:1},o);finds.add('Private pool')}
             else if(t===5){for(let a=0;a<S;a++)for(let k=3;k<=D;k+=2){p(a,k,0,B('iron_bars'));p(a,k,1,B('daylight_detector'))}finds.add('Solar farm')}
+            else if(t>9){strangeGarden(q,base,free,D);finds.add(t===10?'Wart garden':'Stone garden')}
             else{
               for(let a=-1;a<=S;a++)for(let k=2;k<=D+1;k++){const rim=a===-1||a===S||k===2||k===D+1;if(rim){if(!(k===2&&a===M))p(a,k,0,B(t===2?'cherry_fence':t===3?'acacia_fence':t===4?'birch_fence':'spruce_fence'))}
                 else if(k%3===1)p(a,k,-1,B('water'));else{p(a,k,-1,B('farmland',{moisture:'7'}));p(a,k,0,B(['wheat','carrots','potatoes'][(a+k*2)%3],{age:'7'}))}}
@@ -1673,7 +1704,7 @@ function generate(town,opt,prev,area){ // area: only this rectangle is built aga
         // alone in the water: a walkway all round
         if(base.g&&[0,1,2,3].every(d=>[1,3,5].every(k=>wet(...at(base,d,M,k))))){
           for(let i=-2;i<S+2;i++)for(let k=-2;k<S+2;k++){if(i>=0&&k>=0&&i<S&&k<S)continue;const x=X+i,z=Z+k,by=base.Y,rim=i===-2||k===-2||i===S+1||k===S+1,cor=(i===-2||i===S+1)&&(k===-2||k===S+1),gap=Math.abs(i-M)<2||Math.abs(k-M)<2;
-            for(const r of[1,2,3])if(['fence','stairs'].includes(kindAt(x,by+r,z))&&!cellAt(x,by+r,z))over(x,by+r,z,0,o);over(x,by,z,B(t===1?'smooth_quartz':t===5?'gray_concrete':t===2?'mangrove_planks':t===4?'birch_planks':'spruce_planks'),o);
+            for(const r of[1,2,3])if(['fence','stairs'].includes(kindAt(x,by+r,z))&&!cellAt(x,by+r,z))over(x,by+r,z,0,o);over(x,by,z,B(t===1?'smooth_quartz':t===5?'gray_concrete':t===2?'mangrove_planks':t===4?'birch_planks':t===10?'crimson_planks':t===11?'purpur_block':'spruce_planks'),o);
             if(cor){down(x,by-1,z,()=>beam(m),o);over(x,by+1,z,beam(m),o);over(x,by+2,z,B('lantern',{hanging:'false'}),o)}else if(rim&&!gap)over(x,by+1,z,B(t===1?'glass_pane':t===5?'iron_bars':'dark_oak_fence'),o)}
           const[bx,bz]=at(base,1,M,6);buildBoat(bx,ht(bx,bz),bz,0,1,o);finds.add('Lake house');
         }
@@ -1700,6 +1731,7 @@ function generate(town,opt,prev,area){ // area: only this rectangle is built aga
       for(let i=-3;i<=3;i++)for(let k=-1;k<2;k++){put(x+i,y,z+k,Math.abs(k)?g:l);if(Math.abs(i)<3)put(x+i,y+1,z+k,g)}for(let i=0;i<6;i++)put(x-4-i,y+(i>3?1:0),z,g);
       for(let i=0;i<4;i++){put(x+3+(i>>1),y+1+i,z,g);if(i)put(x+2+(i>>1),y+2+i,z,B('orange_concrete'))}for(let i=4;i<8;i++)for(let k=i<6?-1:0;k<=(i<6?1:0);k++){put(x+i,y+5,z+k,g);if(i<7)put(x+i,y+6,z+k,g)}for(const k of[-1,1])put(x+5,y+6,z+k,B('yellow_concrete'));put(x+8,y+5,z,B('orange_stained_glass'));put(x+9,y+5,z,B('yellow_stained_glass'));
       for(const s of[-1,1])for(let e=2;e<9;e++)for(let i=-2+(e>>2);i<=2-(e>>1)+1;i++)put(x+i,y+1+(e<6?e>>1:5-(e>>1)+1),z+s*e,i===2-(e>>1)+1?g:w);finds.add('A dragon');
+    }else if(t>9){strangeVisitor(q,T,put);
     }else if(t===6){longship((a,b,c,id)=>put(X+M+a,T+S+4+b,Z+S+7+c,id),8);finds.add('Flying longship')
     }else if(t===8){ // a hammer the size of a house, hanging over its anvil
       const x=X+M,z=Z+M,y=T+S+3;for(let i=-3;i<=3;i++)for(let k=-1;k<2;k++)for(let r=0;r<3;r++)put(x+i,y+4+r,z+k,B(Math.abs(i)===3||Math.abs(i)===1?'gold_block':'iron_block'));for(let r=7;r<15;r++)put(x,y+r,z,B(r%3?'dark_oak_planks':'gold_block'));put(x,y+15,z,B('sea_lantern'));for(let i=-2;i<3;i++)for(let k=-1;k<2;k++){put(x+i,y,z+k,B('polished_andesite'));if(Math.abs(i)<2)put(x+i,y-1,z+k,B('iron_block'))}for(let n=0;n<7;n++)put(x+Math.round(Math.cos(n*.9)*3),y+1+n%3,z+Math.round(Math.sin(n*.9)*3),B('orange_stained_glass'));finds.add('Hammer of the deep')
@@ -1799,7 +1831,7 @@ function generate(town,opt,prev,area){ // area: only this rectangle is built aga
     for(let k=1;k<=L;k++){const t=(k-1)/(L-1),[x,z]=at(q,d,M,k),y=Math.round(y0+(y1-y0)*t-Math.sin(Math.PI*t)*Math.min(5,L/9));if(cellAt(x,y,z)||cellAt(x,y-5,z)||y-6<ht(x,z))return;line.push([x,y,z])}
     const rope=B(m.t===1||m.t===5?'iron_bars':'dark_oak_fence');line.forEach(([x,y,z],i)=>{const p=line[i-1]?.[1]??y;for(let r=Math.min(y,p);r<=Math.max(y,p);r++)over(x,r,z,rope,o)});
     for(const[r,k]of[[q,d],[e,opp(d)]])for(const w of[-1,0,1]){const[x,z]=at(r,k,r.M+w,1);over(x,r.Y+r.H-1,z,full,r.o);if(w)over(x,r.Y+r.H-2,z,full,r.o)}
-    const[cx,cy,cz]=line[Math.floor(L*.38)],col=[0,'red','red','orange','yellow','black','blue','orange','yellow','cyan'][m.t]||'red';over(cx,cy-1,cz,B('iron_bars'),o);
+    const[cx,cy,cz]=line[Math.floor(L*.38)],col=[0,'red','red','orange','yellow','black','blue','orange','yellow','cyan','red','magenta'][m.t]||'red';over(cx,cy-1,cz,B('iron_bars'),o);
     for(let i=-1;i<2;i++)for(let k=-1;k<2;k++){over(cx+i,cy-2,cz+k,B((m.t===5?'black':col)+'_concrete'),o);over(cx+i,cy-5,cz+k,B((m.t===5?'gray':'white')+'_concrete'),o);for(const r of[3,4])over(cx+i,cy-r,cz+k,i&&k?B(m.t===5?'magenta_stained_glass':col+'_concrete'):i||k?B(m.t===5?'cyan_stained_glass_pane':'glass_pane'):0,o)}
     finds.add('Cable car');
   }
@@ -1837,6 +1869,130 @@ function generate(town,opt,prev,area){ // area: only this rectangle is built aga
         for(let i=-2;i<=2;i++)for(let k=-2;k<=2;k++){const e=Math.max(Math.abs(i),Math.abs(k)),x=X+M+i,z=Z+M+k;if(e<2)for(let r=1;r<4;r++)over(x,T+r,z,!i&&!k?B('sea_lantern'):i&&k?B('red_concrete'):B('yellow_stained_glass'),o);over(x,T+4,z,e===2?slab('red_nether_brick'):B('red_nether_bricks'),o);if(e<2)over(x,T+5,z,e?slab('red_nether_brick'):B('red_nether_bricks'),o)}
         over(X+M,T+6,Z+M,B('lightning_rod',{facing:'up'}),o);finds.add('Lighthouse');
       }
+    }
+  }
+  // ---- houses of the Nether (dark halls with pointed windows) and of the End (pale towers with purple bands)
+  function outerSide(q,d,e){
+    const {m,x,y,z,Y,S,H,o,g,sd}=q,{M,n,door,openAir,balcony,bury,shore,base,f,ax,deck,shop,onDeck,roofed,end}=e,nether=m.look==='nether',R=(a,b,c,k)=>rnd(a+sd,b,c,k),v=R(x,y*7+d,z,1),v2=R(x,y*3+d,z,2);
+    const out=(a,r,id,k=1)=>{const[bx,bz]=at(q,d,a,k);add(bx,Y+r,bz,id,o)},top=H-2,live=openAir&&!door&&!balcony,isDoor=door||balcony,w=S>5?2:1,pane=B(m.pane),low=base(M),rng=[end[0]?-1:0,S+(end[1]?1:0)];
+    const along=a=>{const[x0,z0]=at(q,d,a,0),[x1,z1]=at(q,d,a<M?a-1:a+1,0);return DV.findIndex(([u,w])=>u===x1-x0&&w===z1-z0)};
+    const arch=(a,r,h)=>{const off=Math.abs(a-M);return off<w&&r>=1&&r<=h?(r===h&&off===w-1&&w>1?stairs(m.trim,along(a),'top'):pane):0};
+    const block=(a,r,bx,by,bz)=>{
+      const off=Math.abs(a-M);if(isDoor&&a===M&&(r===1||r===2))return B(m.door+'_door',{facing:DIRN[f],half:r===1?'lower':'upper',hinge:'left',open:'false'});
+      if(shop&&off<w&&r>0&&r<4)return r===1?B(m.floor):r===2?0:B(m.wall);
+      if(nether){
+        if(g&&(r===0||bury>r))return mixAt(m.base,bx,by,bz);if(r===0||r===H-1)return beam(m,ax);if(isDoor)return off===1&&r<3?B(m.accent):off===2&&S>7?beam(m):B(m.wall);if(!live)return a%3===0?beam(m):B(m.wall);
+        if(v<.42)return S>5?((a===2||a===S-3)&&r>=2&&r<=top?pane:a===M?beam(m):B(m.wall)):a===M&&r>=1&&r<=top?pane:B(m.wall); // a pair of narrow windows
+        if(v<.76)return arch(a,r,top)||(off===w&&r<=top?B(m.accent):B(m.wall)); // one tall arch
+        return off===w&&S>5&&r>=2&&r<=top?pane:B(m.wall);
+      }
+      if(g&&r===0)return mixAt(m.base,bx,by,bz);if(bury>r)return B(m.wall);if(r===0||r===H-1)return B(m.band);if(isDoor)return off===1?(r<3?beam(m):B(m.wall)):B(m.wall);if(!live)return S>5&&(a===2||a===S-3)?beam(m):B(m.wall);
+      if(v<.5)return S>5&&(a===2||a===S-3)?beam(m):off<w&&r<=top?pane:B(m.wall); // tall glass between pillars
+      if(v<.78)return off+Math.abs(r-2)<2?pane:off<2&&r<4&&S>5?beam(m):B(m.wall); // a round window
+      return S>5&&(a===2||a===S-3)&&r>=2&&r<=top?pane:B(m.wall);
+    };
+    for(let a=1;a<S-1;a++)for(let r=0;r<H;r++){const[bx,bz]=at(q,d,a,0);set(bx,Y+r,bz,block(a,r,bx,Y+r,bz),o)}
+    if(!openAir)return;
+    if(door&&!deck&&!shore)doorSteps(q,d,M,m.trim,m.base);else if(door&&!deck){for(const a of[M-1,M,M+1])for(const k of[1,2])out(a,0,B(m.floor),k)}
+    if(balcony){const rail=B(nether?'nether_brick_fence':'iron_bars');for(let a=M-2;a<=M+2;a++)for(const k of[1,2]){out(a,0,slab(m.trim,'top'),k);if(k===2||a===M-2||a===M+2)out(a,1,rail,k)}for(const a of[M-2,M+2])out(a,-1,stairs(m.trim,f,'top'))}
+    if(!g&&!balcony){for(let a=rng[0];a<rng[1];a++)out(a,0,slab(m.trim,'bottom'));for(const a of S<7?[0,S-1]:[0,M,S-1])out(a,-1,stairs(m.trim,f,'top'))}
+    if(nether){
+      if(g)for(const a of[0,S-1])if(end[a?1:0]){const b=base(a);if(b===null||b>0)continue;for(let r=b;r<H-1;r++)out(a,r,r<1?mixAt(m.base,a,r,d):B('polished_blackstone_brick_wall'));out(a,H-1,slab(m.trim))} // buttresses
+      if(door&&!roofed){for(const a of[M-1,M,M+1])out(a,3,a===M?B(m.accent):stairs(m.trim,f));for(const a of[M-1,M+1])out(a,2,B('soul_lantern',{hanging:'true'}))}
+      if(live&&v>=.76){out(M,1,slab(m.trim,'top'));out(M,2,v2<.6?B('soul_lantern',{hanging:'false'}):B('shroomlight'))} // a light in a niche
+      if(g&&!door&&low!==null&&low<=0&&!onDeck){if(v2<.22)out(1,low,B('basalt',{axis:'y'})),out(1,low+1,B('basalt',{axis:'y'})),out(2,low,B('basalt',{axis:'y'}));else if(v2<.4){out(S-2,low,B('nether_wart_block'));out(S-3,low,slab('nether_brick'))}else if(v2<.5)out(S-2,low,KEG)}
+    }else{
+      const rod=B('end_rod',{facing:'up'}),hangRod=B('end_rod',{facing:'down'});
+      if(door&&!roofed){for(const a of[M-1,M,M+1]){out(a,3,slab(m.trim,'bottom'));out(a,3,slab(m.trim,'bottom'),2)}for(const a of[M-1,M+1])out(a,2,hangRod)}
+      if(live&&v>=.78)out(M,2,B('end_rod',{facing:DIRN[d]}));
+      if(live&&!g&&v2<.3&&S>5){const a=v<.5?1:S-2;out(a,H-1,slab(m.trim,'top'));for(let r=1;r<H-1;r++)out(a,r,B(r%2?'magenta_wool':'purple_wool'))} // a banner
+      if(g&&!door&&low!==null&&low<=0&&!onDeck&&v2>.6){out(1,low,B('end_stone_brick_wall'));out(1,low+1,rod);if(v2>.8&&S>5)out(S-2,low,B('amethyst_block'))}
+    }
+    if(onDeck&&!door&&!shop){out(1,1,KEG);out(S-2,1,KEG)}
+  }
+  function outerTop(flats,T){ // the flared tops of the End; a Nether hall only has one under a building of another size
+    const m=flats[0].m,N=m.look==='nether',band=B(N?m.wall:m.band),post=N?B('polished_blackstone_brick_wall'):B(m.frame,{axis:'y'}),tip=N?B('soul_lantern',{hanging:'false'}):B('end_rod',{facing:'up'}),low=B(N?'nether_brick_fence':'end_stone_brick_wall'),S=flats[0].S,M=S>>1,mine=(x,z)=>{const o=cellAt(x,T-1,z);return o&&ents[o].c===flats[0].c&&ents[o].flat&&ents[o].Y+ents[o].H===T};
+    for(const q of flats){
+      const o=q.o,p=rnd(q.X,T,q.Z,131),put=(i,r,k,id)=>{const x=q.X+i,z=q.Z+k;if(!cellAt(x,T+r,z)&&(r===0||kindAt(x,T+r,z)==='air'))set(x,T+r,z,id,o)},lad=(i,k)=>kindAt(q.X+i,T,q.Z+k)==='ladder';
+      for(let i=0;i<S;i++)for(let k=0;k<S;k++)if(!lad(i,k))put(i,0,k,B(m.floor));
+      for(let i=-1;i<=S;i++)for(let k=-1;k<=S;k++){const x=q.X+i,z=q.Z+k,ins=i>=0&&k>=0&&i<S&&k<S;if(ins||cellAt(x,T-1,z)||cellAt(x,T,z))continue;const f=k<0?2:k===S?0:i<0?1:3,cor=(i<0||i===S)&&(k<0||k===S);
+        add(x,T-1,z,stairs(m.trim,f,'top'),o);add(x,T,z,band,o);if(cor){add(x,T+1,z,post,o);add(x,T+2,z,tip,o)}else add(x,T+1,z,(x+z)&1?slab(m.trim):low,o)}
+      if(q.up!==0||N)continue;const lone=[0,1,2,3].every(d=>!nb(q,d)),clear=(a,b)=>!lad(a,b)&&kindAt(q.X+a,T+1,q.Z+b)==='air';
+      if(!clear(M,M))continue;
+      if(p<.34){const h=(lone?4:2)+(S>5?1:0);for(let r=1;r<=h;r++)put(M,r,M,B(m.frame,{axis:'y'}));for(const[a,b]of DV){put(M+a,1,M+b,stairs(m.trim,DV.findIndex(([u,w])=>u===-a&&w===-b)));if(S>5)put(M+a,h,M+b,B('end_rod',{facing:DIRN[DV.findIndex(([u,w])=>u===a&&w===b)]}))}put(M,h+1,M,B(m.band));put(M,h+2,M,B('end_rod',{facing:'up'}))} // a spire
+      else if(p<.58&&S>5){for(const[i,k,h]of[[M,M,3],[M+1,M,2],[M,M-1,1],[M-1,M+1,1]])if(clear(i,k))for(let r=1;r<=h;r++)put(i,r,k,B(r===h?'purple_stained_glass':'amethyst_block'))} // crystals
+      else if(p<.78&&S>5){for(let i=M-1;i<=M+1;i++)for(let k=M-1;k<=M+1;k++)if(clear(i,k)&&i!==M|k!==M)put(i,1,k,slab(m.trim));put(M,1,M,B('sea_lantern'));put(M,2,M,B('magenta_stained_glass'))}
+      else{put(M,1,M,B(m.band));for(const[a,b]of DV)put(M+a,1,M+b,stairs(m.trim,DV.findIndex(([u,w])=>u===-a&&w===-b)));put(M,2,M,B('end_rod',{facing:'up'}))}
+    }
+  }
+  function crownOf(q){let y=q.Y+q.H+q.S*2+4;while(y>q.Y+q.H&&!get(q.X+q.M,y,q.Z+q.M))y--;return y};
+  function soulBeacon(q,T){ // blue fire on a crown of basalt
+    const {X,Z,S,M,o}=q,y=crownOf(q);for(let i=-1;i<=S;i++)for(let k=-1;k<=S;k++){const cor=(i<0||i===S)&&(k<0||k===S);if(!cor)continue;for(let r=-3;r<S+1;r++)add(X+i,T+r,Z+k,B(r===S?'gold_block':'polished_basalt',r===S?{}:{axis:'y'}),o);add(X+i,T+S+1,Z+k,B('soul_campfire',{facing:'north',lit:'true',signal_fire:'false'}),o)}
+    add(X+M,y+1,Z+M,B('soul_sand'),o);for(const[a,b]of DV)add(X+M+a,y+1,Z+M+b,stairs('nether_brick',DV.findIndex(([u,w])=>u===-a&&w===-b)),o);add(X+M,y+2,Z+M,B('soul_campfire',{facing:'north',lit:'true',signal_fire:'true'}),o);finds.add('Soul beacon');
+  }
+  function voidSpire(q,T){ // a crystal in an iron cage, high over the roof
+    const {X,Z,S,M,o}=q;for(let i=-1;i<=S;i++)for(let k=-1;k<=S;k++)for(let r=1;r<S+10;r++)if(own[ix(X+i,T+r,Z+k)]===o&&!cellAt(X+i,T+r,Z+k)&&i>=0&&k>=0&&i<S&&k<S)set(X+i,T+r,Z+k,0,o);
+    const cx=X+M,cz=Z+M;for(let r=1;r<=S;r++)for(let i=-1;i<2;i++)for(let k=-1;k<2;k++)if(!i||!k||r<3)set(cx+i,T+r,cz+k,B('obsidian'),o);const b=T+S;
+    for(let i=-1;i<2;i++)for(let k=-1;k<2;k++)for(let r=1;r<5;r++)if(i||k)over(cx+i,b+r,cz+k,r===4||i&&k?B('iron_bars'):0,o);over(cx,b+4,cz,B('iron_bars'),o);over(cx,b+1,cz,B('amethyst_block'),o);over(cx,b+2,cz,B('sea_lantern'),o);over(cx,b+3,cz,B('magenta_stained_glass'),o);
+    for(const[a,c]of DV)for(let r=2;r<S;r+=2)over(cx+a*2,T+r,cz+c*2,B('end_rod',{facing:DIRN[DV.findIndex(([u,w])=>u===a&&w===c)]}),o);finds.add('Void spire');
+  }
+  function strangeVisitor(q,T,put){
+    const {X,Z,S,M,m}=q;
+    if(m.t===10){ // a piece of the Nether that has drifted off, with fire on it
+      const x=X+M,z=Z+M+S+3,y=T+S+3,R=4;for(let i=-R-1;i<=R+1;i++)for(let k=-R-1;k<=R+1;k++){const d=Math.hypot(i,k)+rnd(x+i,1,z+k,540)*1.2;if(d>R+.4)continue;const h=Math.round((R-d)*1.3+rnd(x+i,2,z+k,540)*2);for(let r=0;r<=h;r++)put(x+i,y-r,z+k,B(r&&rnd(x+i,r,z+k,541)<.12?'magma_block':rnd(x+i,r,z+k,541)>.9?'blackstone':'netherrack'));if(d<1.7){put(x+i,y,z+k,B('lava'));put(x+i,y-1,z+k,B('magma_block'));put(x+i,y-2,z+k,B('netherrack'))}else if(d>2.6&&d<3.4&&rnd(x+i,3,z+k,540)<.3)for(let r=1;r<3+rnd(x+i,4,z+k,540)*3;r++)put(x+i,y+r,z+k,B('basalt',{axis:'y'}))}
+      const fx=x-2,fz=z-2;for(let r=1;r<6;r++)put(fx,y+r,fz,log('crimson_stem'));for(let i=-2;i<3;i++)for(let k=-2;k<3;k++)for(let r=5;r<8;r++)if(Math.abs(i)+Math.abs(k)<=(r===7?1:r===6?3:3)&&(r>5||Math.max(Math.abs(i),Math.abs(k))===2))put(fx+i,y+r,fz+k,B((i+k+r)%5===0?'shroomlight':'nether_wart_block'));finds.add('Burning isle');
+    }else{ // a comet, with its tail behind it
+      const x=X+M+2,z=Z+M,y=T+S+7;for(let i=-3;i<4;i++)for(let j=-3;j<4;j++)for(let k=-3;k<4;k++){const d=Math.hypot(i,j,k);if(d<=2.6&&d>1.4)put(x+i,y+j,z+k,B(rnd(x+i,y+j,z+k,542)<.3?'sea_lantern':rnd(x+i,y+j,z+k,543)<.5?'amethyst_block':'magenta_stained_glass'));else if(d<=1.4)put(x+i,y+j,z+k,B('amethyst_block'))}
+      for(let n=1;n<13;n++){const w=n<4?2:n<8?1:0;for(let j=-w;j<=w;j++)for(let k=-w;k<=w;k++)if(Math.abs(j)+Math.abs(k)<=w)put(x-2-n,y+j+Math.round(n*n*.045),z+k,B(['magenta','purple','pink','light_blue'][(n+Math.abs(j)+Math.abs(k))%4]+'_stained_glass'))}finds.add('Comet');
+    }
+  }
+  function strangeGarden(q,base,d,D){ // beside a house on its own
+    const {S,M,m,o}=q,nether=m.t===10,p=(a,k,r,id)=>{const[x,z]=at(base,d,a,k);if(r<0)set(x,base.Y+r,z,id,GR);else over(x,base.Y+r,z,id,o)};
+    for(let a=-1;a<=S;a++)for(let k=2;k<=D+1;k++){const rim=a===-1||a===S||k===2||k===D+1;
+      if(rim){if(!(k===2&&a===M))p(a,k,0,B(nether?'nether_brick_fence':'end_stone_brick_wall'));if((a===-1||a===S)&&(k===2||k===D+1))p(a,k,1,nether?B('soul_lantern',{hanging:'false'}):B('end_rod',{facing:'up'}))}
+      else if(nether){p(a,k,-1,B('soul_sand'));if(a!==M)p(a,k,0,B('nether_wart',{age:'3'}))}
+      else{p(a,k,-1,B('end_stone'));const r=rnd(a,base.X,k+base.Z,544);if(a!==M&&r<.3){p(a,k,0,B(r<.1?'amethyst_block':r<.2?'end_stone':'obsidian'));if(r<.16)p(a,k,1,B(r<.1?'purple_stained_glass':'end_stone_brick_wall'))}}}
+  }
+  // ---- farms that work. Machines are laid out along i, with the picking side towards the front
+  function farmPiece(k,h){
+    const {p,F,AX,s,x,y,z,o,r}=h,away=(a,b,c,id)=>{const q=REG[id];if(r&&q.p.axis&&q.p.axis!=='y')id=B(q.name,{...q.p,axis:AX(q.p.axis)});if(r&&q.p.facing&&DIRN.includes(q.p.facing))id=B(q.name,{...q.p,facing:DIRN[F(DIRN.indexOf(q.p.facing))]});p(a,b,c,id)},raw=(a,b,c,id)=>{const k0=SK;SK=0;away(a,b,c,id);SK=k0}; // raw: never recoloured
+    const foot=(a,c,d,f,id)=>{for(let i=a;i<=d;i++)for(let j=c;j<=f;j++){const[X,Z]=spot(x,z,r,i,j);if(cellAt(X,y-1,Z))continue;over(X,y-1,Z,typeof id==='function'?id(i,j):id,o);down(X,y-2,Z,()=>B('cobblestone'),o)}},jit=(a,b,c)=>rnd(x+a,y+b,z+c,550);
+    const PL=B('spruce_planks'),LG=log('spruce_log'),FE=B('spruce_fence'),lit=B('lantern',{hanging:'true'}),HOP=f=>B('hopper',{facing:f,enabled:'true'}),BIN=B('barrel',{facing:'up',open:'false'}),HAY=a=>B('hay_block',{axis:a});
+    // a shed roof: rows of stairs from both long sides up to a ridge
+    const gable=(x0,x1,z0,z1,q)=>{const n=(z1-z0+3)>>1;for(let e=0;e<n;e++)for(let i=x0-1;i<=x1+1;i++){const a=z0-1+e,b=z1+1-e;if(a===b)p(i,q+e,a,slab('dark_oak'));else{away(i,q+e,a,stairs('dark_oak',2));away(i,q+e,b,stairs('dark_oak',0))}if(i===x0||i===x1)for(let j=a+1;j<b;j++)p(i,q+e,j,PL)}};
+    switch(k){
+      case'pen':{const A=[4,6,9][s],C0=[3,4,6][s];
+        for(let i=-A;i<=A;i++)for(let j=-C0;j<=C0;j++){const[X,Z]=spot(x,z,r,i,j),rim=Math.abs(i)===A||Math.abs(j)===C0;if(cellAt(X,y-1,Z)||wet(X,Z))continue;if(!rim)over(X,y-1,Z,B(jit(i,0,j)<.24?'coarse_dirt':'grass_block'),o);if(rim){p(i,0,j,FE);if((i+A)%4===0&&(j===-C0||j===C0)||Math.abs(i)===A&&(j+C0)%4===0&&jit(i,1,j)<.6)p(i,1,j,FE)}}
+        raw(1,0,C0,B(GATEWOOD[h.th]+'_fence_gate',{facing:'south',in_wall:'false',open:'false',powered:'false'}));for(const i of[0,2]){p(i,1,C0,FE);p(i,2,C0,B('lantern',{hanging:'false'}))}
+        const w=[1,2,3][s];for(let i=-w-1;i<=w+1;i++)for(let j=-C0+1;j<=-C0+2+(s>0);j++)away(i,3,j,j===-C0+1?B('dark_oak_planks'):slab('dark_oak'));for(let i=-w-1;i<=w+1;i++)for(let q=0;q<3;q++)if(Math.abs(i)===w+1)p(i,q,-C0+1,LG),p(i,q,-C0+2+(s>0),q<3?FE:0);else p(i,q,-C0+1,PL);
+        away(-w,0,-C0+2,HAY('x'));p(w,0,-C0+2,HAY('y'));if(s)p(w,1,-C0+2,HAY('y'));p(0,2,-C0+2,lit);
+        const t=[-A+2,C0-2];for(let e=0;e<2+s;e++){const[X,Z]=spot(x,z,r,t[0]+e,t[1]);if(!cellAt(X,y-1,Z)&&!wet(X,Z)&&ht(X,Z)===y){set(X,y-1,Z,B('water'),o);set(X,y-2,Z,B('stone'),o)}}break}
+      case'coop':{ // hens stand on hoppers; whatever they lay runs to the chest
+        const w=[1,2,3][s];foot(-w-1,-1,w+1,1,B('cobblestone'));for(let i=-w-1;i<=w+1;i++)for(let j=-1;j<=1;j++)for(let q=0;q<5;q++)p(i,q,j,0);
+        for(let i=-w-1;i<=w+1;i++){for(const j of[-1,0,1])if(!(j===1&&Math.abs(i)<=w))p(i,0,j,B('cobblestone'));for(let q=1;q<4;q++){const e=Math.abs(i)===w+1;p(i,q,-1,e?LG:PL);if(e){p(i,q,0,PL);p(i,q,1,q<2?0:FE)}}}
+        for(let i=-w;i<=w;i++){raw(i,1,0,HOP(i<w?'east':'south'));raw(i,2,1,B('iron_bars'));raw(i,3,1,B('iron_bars'));if(i<w)p(i,1,1,PL);p(i,4,0,i===-w?0:PL);p(i,4,-1,PL);p(i,4,1,PL);if(i<w)p(i,0,1,PL)}
+        p(w,0,1,B('cobblestone'));raw(w,1,1,B('chest',{facing:'south',type:'single'}));for(const j of[-1,0,1])for(const e of[-w-1,w+1])p(e,4,j,PL);away(-w,4,0,B('spruce_trapdoor',{facing:'south',half:'top',open:'false'}));
+        for(let i=-w-2;i<=w+2;i++){away(i,4,-2,stairs('dark_oak',2));away(i,4,2,stairs('dark_oak',0));away(i,5,-1,stairs('dark_oak',2));away(i,5,1,stairs('dark_oak',0));if(i!==-w)p(i,5,0,i<-w?slab('dark_oak'):slab('dark_oak'))}p(-w-1,3,2,0);for(const e of[-w-1,w+1])p(e,3,2,lit);
+        p(-w-2,0,0,HAY('y'));if(s)away(w+2,0,0,HAY('x'));for(let q=1;q<5;q++)away(-w,q,-2,B('ladder',{facing:'north'}));away(-w,4,-2,B('ladder',{facing:'north'}));finds.add('Egg coop');break}
+      case'canefarm':{ // an observer sees the cane grow, and a piston breaks it into the water
+        const L=[4,7,7][s],two=s>1,c=i=>i-(L>>1),AN=B('polished_andesite'),GL=B('light_blue_stained_glass'),wall=(i,q)=>q===0?B('cobblestone'):(c(i)+20)%4===0?LG:PL,b0=two?-4:-1;foot(c(-1),b0,c(L+1),4,B('cobblestone'));
+        for(let i=-1;i<=L+1;i++)for(let j=b0;j<=4;j++)for(let q=0;q<7;q++)p(c(i),q,j,0);
+        for(let i=-1;i<=L+1;i++){const end0=i===-1||i===L+1,on=i>=0&&i<L;
+          p(c(i),0,0,i===L?0:B('stone'));if(i>=0&&i<=L)raw(c(i),1,0,B('water',{level:String(i)}));if(end0)for(let q=1;q<6;q++)p(c(i),q,0,q===1&&i===L+1?0:PL);
+          for(const e of two?[1,-1]:[1]){const f=e>0?'north':'south',b=e>0?'south':'north';
+            p(c(i),0,e,B('stone'));raw(c(i),1,e,on?B('sand'):AN);if(on)raw(c(i),2,e,B('sugar_cane',{age:'0'}));else for(let q=2;q<6;q++)p(c(i),q,e,PL);
+            for(const q of[0,1,2])p(c(i),q,2*e,PL);if(on){raw(c(i),3,2*e,B('piston',{extended:'false',facing:f}));raw(c(i),4,2*e,B('observer',{facing:f,powered:'false'}))}else for(const q of[3,4,5])p(c(i),q,2*e,PL);p(c(i),5,2*e,on?0:PL);
+            for(const q of[0,1,2])p(c(i),q,3*e,PL);raw(c(i),3,3*e,on?AN:PL);if(!on)for(const q of[4,5])p(c(i),q,3*e,PL);for(let q=0;q<6;q++)p(c(i),q,4*e,q===4&&on&&i%2?GL:wall(i,q))}
+          if(!two)for(let q=0;q<6;q++)p(c(i),q,-1,q===0?B('cobblestone'):q===1?PL:on?GL:LG);if(i%3===1){for(let j=b0+1;j<4;j++)p(c(i),6,j,log('spruce_log',AX('z')));p(c(i),5,0,lit)}}
+        gable(c(-1),c(L+1),b0,4,6);
+        for(const e of two?[1,-1]:[1]){const dust=[];for(let i=0;i<L;i++)dust.push([...(([a,b])=>[a,y+4,b])(spot(x,z,r,c(i),3*e))]);const k0=SK;SK=0;wiring(dust,[],o);SK=k0}
+        raw(c(L),0,0,HOP('east'));raw(c(L+1),0,0,B('chest',{facing:'east',type:'single'}));raw(c(L+1),1,0,GL);for(const j of[b0,4])p(c(L+2),3,j,B('lantern',{hanging:'true'})),p(c(L+2),4,j,FE);finds.add('Sugar cane farm');break}
+      case'smelter':{ // each furnace has a bin for ore on top, one for coal behind it, and they all empty into one chest
+        const n=[2,3,5][s],c=i=>i-(n>>1),BR=B('bricks');foot(c(-1),-1,c(n),2,B('cobblestone'));for(let i=-1;i<=n;i++)for(let j=-1;j<=2;j++)for(let q=0;q<7;q++)p(c(i),q,j,0);
+        for(let i=0;i<n;i++){p(c(i),0,0,B('cobblestone'));raw(c(i),1,0,HOP('east'));raw(c(i),2,0,B('furnace',{facing:'south',lit:'false'}));raw(c(i),3,0,HOP('down'));raw(c(i),4,0,BIN);raw(c(i),2,-1,HOP('south'));raw(c(i),3,-1,BIN);p(c(i),0,-1,BR);p(c(i),1,-1,BR);p(c(i),0,1,BR);p(c(i),1,1,slab('brick','top'))}
+        p(c(n),0,0,B('cobblestone'));raw(c(n),1,0,B('chest',{facing:'south',type:'single'}));for(const j of[-1])for(let q=0;q<6;q++)p(c(n),q,j,q<5?LG:0);for(let q=0;q<6;q++){p(c(-1),q,0,q<5?BR:0);p(c(-1),q,-1,q<5?BR:0)}
+        for(let q=0;q<5;q++){p(c(-1),q,2,q?FE:B('cobblestone'));p(c(n),q,2,q?FE:B('cobblestone'))}for(let i=-1;i<=n;i++)for(let j=-1;j<=2;j++)p(c(i),6,j,j===-1||j===2?slab('dark_oak'):B('dark_oak_planks'));for(let i=-1;i<=n;i++)if(i===-1||i===n)for(const j of[-1,0,1,2])p(c(i),5,j,B('dark_oak_planks'));
+        for(let q=5;q<9+s;q++)p(c(-1),q,0,BR);p(c(-1),9+s,0,B('campfire',{facing:'north',lit:'true',signal_fire:'true'}));p(c(n-1),5,1,lit);if(n>2)p(c(0),5,1,lit);p(c(n),0,1,BIN);finds.add('Furnace house');break}
     }
   }
   // ---- shops: a sign beside the door, a bracket with something on it, and goods on the step
@@ -2122,6 +2278,7 @@ function generate(town,opt,prev,area){ // area: only this rectangle is built aga
       if(q.g)for(const d of[1,2]){const[a,b]=DV[d],e=room(q,a*2,0,b*2);if(!e?.g||C(q.l,q.x+a,q.y,q.z+b)||C(q.l,q.x+a,q.y+1,q.z+b)||!open(d))continue;const pair=(u,v)=>t===u&&e.m.t===v||t===v&&e.m.t===u,G1=(i,k)=>at(q,d,i,k+1);
         if(pair(2,6)){for(let i=0;i<S;i++)for(let k=0;k<S;k++){const[x,z]=G1(i,k),r=Math.hypot(i-M,k-M);if(r<M-.4){set(x,Y-1,z,B('water'),o);set(x,Y-2,z,B('smooth_stone'),o);over(x,Y,z,0,o)}else if(r<M+.7){set(x,Y-1,z,B(rnd(x,1,z,530)<.5?'andesite':'stone'),o);if(rnd(x,2,z,530)<.4&&i!==M&&k!==M)over(x,Y,z,B(rnd(x,3,z,530)<.5?'mossy_cobblestone':'stone'),o)}}
           for(const[i,k]of[[0,0],[S-1,S-1]]){const[x,z]=G1(i,k);over(x,Y,z,B('campfire',{facing:'north',lit:'true',signal_fire:'false'}),o)}for(const[i,k]of[[S-1,0],[0,S-1]]){const[x,z]=G1(i,k);buildDeco({x,y:0,g:1,z,k:'toro',s:0,r:0,th:2},o)}finds.add('Hot spring')}
+        if(pair(0,10)){const ax=d&1?'x':'z',w=S>7?3:2,H2=S>7?5:3,i0=M-(w>>1);for(let i=0;i<S;i++)for(let k=0;k<S;k++){const[x,z]=G1(i,k),near=t===10?k:S-1-k;if(rnd(x,1,z,532)<1.1-near/S)set(x,Y-1,z,B(rnd(x,2,z,532)<.16?'magma_block':rnd(x,2,z,532)<.75?'netherrack':'blackstone'),o)}for(let i=i0-1;i<=i0+w;i++)for(let r=0;r<H2+2;r++){const[x,z]=G1(i,M);over(x,Y+r,z,i===i0-1||i===i0+w||r===0||r===H2+1?B('obsidian'):0,o)}for(const i of[0,S-1])if(i<i0-1||i>i0+w){const[x,z]=G1(i,M);over(x,Y,z,B('polished_blackstone_brick_wall'),o);over(x,Y+1,z,B('soul_lantern',{hanging:'false'}),o)}finds.add('Door to the Nether')}
         if(pair(0,3)&&!m.castle&&!e.m.castle){for(let i=0;i<S;i++)for(let k=0;k<S;k++){const[x,z]=G1(i,k);set(x,Y-1,z,B((i+k)&1?'smooth_sandstone':'cobblestone'),o);if((k===1||k===S-2)&&i%2===0)for(let r=0;r<3;r++)if(i===0||i===S-1)over(x,Y+r,z,B('spruce_fence'),o);if(k>0&&k<S-1)over(x,Y+3,z,B((i>>1)&1?'white_wool':'orange_wool'),o)}
           for(const[i,k,l]of[[1,1,['hay_block','red']],[S-2,1,['barrel','orange']],[1,S-2,['barrel','yellow']],[S-2,S-2,['hay_block','red']]]){const[x,z]=G1(i,k);over(x,Y,z,l[0]==='barrel'?KEG:B('hay_block',{axis:'y'}),o);over(x,Y+1,z,B(l[1]+'_carpet'),o)}const[x,z]=G1(M,M);over(x,Y,z,B('red_carpet'),o);over(x,Y+2,z,B('lantern',{hanging:'true'}),o);finds.add('Spice market')}
       }
@@ -2131,6 +2288,7 @@ function generate(town,opt,prev,area){ // area: only this rectangle is built aga
       if(q.up===0){
         const cx=X+M,cz=Z+M,dome=(R,id)=>{for(let i=-R;i<=R;i++)for(let j=-R;j<=R;j++)for(let r=0;r<=R;r++){const e=Math.hypot(i,j,r);if(e<=R+.3&&e>R-.8)over(cx+i,T+1+r,cz+j,id(i,j,r),o)}};
         if(t===9&&below?.t===8){clearRoof(q);for(let i=0;i<S;i++)for(let k=0;k<S;k++)over(X+i,T,Z+k,B('grass_block'),o);const h=S;for(let r=1;r<=h;r++){over(cx,T+r,cz,log('birch_log'),o);if(S>5&&r<3)for(const[a,b]of DV)over(cx+a,T+r,cz+b,log('birch_log'),o)}const R=M+1.4,N=Math.ceil(R);for(let i=-N;i<=N;i++)for(let j=-N;j<=N;j++)for(let r=-2;r<=N;r++)if(Math.hypot(i,j,r*1.25)<=R+rnd(cx+i,r+T,cz+j,531)*.5)add(cx+i,T+h+r,cz+j,LEAF('birch'),o);for(const[a,b]of DV)add(cx+a*2,T+h-3,cz+b*2,B('lantern',{hanging:'true'}),o);finds.add('World tree')}
+        else if(t===11&&below?.t===10){clearRoof(q);for(let i=0;i<S;i++)for(let k=0;k<S;k++)over(X+i,T,Z+k,B('end_stone_bricks'),o);const R=S>5?4:3,cy=T+R+2;for(let i=-R-1;i<=R+1;i++)for(let r=-R-1;r<=R+1;r++){const e=Math.hypot(i,r*1.35);if(e<=R+.6&&e>R-.7)over(cx+i,cy+r,cz,B(r<0?'nether_bricks':'purpur_block'),o);else if(e<=R-.7)over(cx+i,cy+r,cz,Math.hypot(i,r)<1.2?B('obsidian'):Math.hypot(i,r)<2.3?B('sea_lantern'):B(r<0?'orange_stained_glass':'magenta_stained_glass'),o)}for(let y=T+1;y<cy+R;y++)if(!get(cx,y,cz))over(cx,y,cz,B(y<cy?'nether_bricks':'purpur_block'),o);for(const i of[-1,1])for(let y=T+1;y<=T+2;y++)over(cx+i,y,cz,B('obsidian'),o);finds.add('Eye of two worlds')}
         else if(t===1&&below?.t===3){clearRoof(q);for(let i=0;i<S;i++)for(let k=0;k<S;k++)over(X+i,T,Z+k,B('smooth_quartz'),o);dome(M,(i,j,r)=>B(!i&&j<0?'light_blue_stained_glass':r===0?'light_gray_concrete':'white_concrete'));for(let r=1;r<3;r++)over(cx,T+r,cz,B('polished_andesite'),o);for(let r=0;r<Math.max(2,M);r++)over(cx,T+3+Math.min(r,M-1),cz-r,B('iron_block'),o);finds.add('Observatory')}
         else if(t===7){const d=[0,1,2,3].find(d=>{const s=side(d);if(s?.t!==5)return false;const e=room(q,DV[d][0],0,DV[d][1]);return e&&e.up===0});if(d!==undefined){const[bx,bz]=at(q,d,M,0),ax=d&1?[0,1]:[1,0],R=S>5?4:3;for(let a=-R-1;a<=R+1;a++)for(let r=-R-1;r<=R+1;r++){const e=Math.hypot(a,r),X1=bx+ax[0]*a,Z1=bz+ax[1]*a,y=T+R+2+r;if(e<R+.6&&e>R-.5)over(X1,y,Z1,B((Math.round(Math.atan2(r,a)*4)&1)?'waxed_cut_copper':'waxed_oxidized_cut_copper'),o);else if(e<R-.4)over(X1,y,Z1,B(e<R/2?'purple_stained_glass':'magenta_stained_glass'),o)}for(const a of[-1,0,1])over(bx+ax[0]*a,T+1,bz+ax[1]*a,B('waxed_cut_copper'),o);finds.add('Time gate')}}
       }
@@ -2181,7 +2339,9 @@ function generate(town,opt,prev,area){ // area: only this rectangle is built aga
       {wood:'spruce',fence:'spruce_fence',rug:['light_blue','white','gray'],bed:['light_blue','white','blue'],top:'dark_oak_slab',box:'barrel',stone:'cobblestone',plant:['potted_azure_bluet','potted_poppy']},
       {wood:'dark_oak',fence:'iron_bars',rug:['brown','orange','red'],bed:['brown','orange','red'],top:'waxed_cut_copper_slab',box:'barrel',stone:'bricks',plant:['potted_cactus','potted_dandelion']},
       {wood:'dark_oak',fence:'dark_oak_fence',rug:['red','orange','black'],bed:['red','orange','gray'],top:'polished_blackstone_brick_slab',box:'barrel',stone:'deepslate_tiles',plant:['potted_dandelion','potted_dandelion']},
-      {wood:'birch',fence:'birch_fence',rug:['cyan','lime','purple'],bed:['cyan','lime','purple'],top:'birch_slab',box:'bookshelf',stone:'smooth_quartz',plant:['potted_allium','potted_azure_bluet']}];
+      {wood:'birch',fence:'birch_fence',rug:['cyan','lime','purple'],bed:['cyan','lime','purple'],top:'birch_slab',box:'bookshelf',stone:'smooth_quartz',plant:['potted_allium','potted_azure_bluet']},
+      {wood:'crimson',fence:'nether_brick_fence',rug:['red','black','orange'],bed:['red','black','orange'],top:'nether_brick_slab',box:'barrel',stone:'nether_bricks',plant:['potted_cactus','potted_poppy']},
+      {wood:'purpur',fence:'birch_fence',rug:['magenta','purple','white'],bed:['magenta','purple','black'],top:'purpur_slab',box:'barrel',stone:'end_stone_bricks',plant:['potted_allium','potted_allium']}];
     const hoard=new Set(), house=new Map(), seat=new Set(); // one throne per castle, one colour scheme per building
     for(const g of groups){const a=g[0],ax=g.reduce((s,q)=>s+q.x,0)/g.length,az=g.reduce((s,q)=>s+q.z,0)/g.length,h=g.filter(q=>q.g&&q.m.castle&&[0,1,2,3].every(d=>nb(q,d)===q.c)).sort((u,v)=>Math.hypot(u.x-ax,u.z-az)-Math.hypot(v.x-ax,v.z-az))[0];if(h)seat.add(h);for(const q of g)house.set(q,rnd(a.X,a.Y,a.Z,189))}
     for(const q of rooms){
@@ -2475,6 +2635,39 @@ function generate(town,opt,prev,area){ // area: only this rectangle is built aga
       case'rink':{const A=[4,6,9][s],C0=[3,4,6][s];for(let i=-A-1;i<=A+1;i++)for(let j=-C0-1;j<=C0+1;j++){const d=Math.hypot(i/(A+.4),j/(C0+.4)),e=Math.hypot(i/(A+1.5),j/(C0+1.5));if(e>1)continue;const[X,Z]=spot(x,z,r,i,j);if(cellAt(X,y-1,Z))continue;if(d<=1)over(X,y-1,Z,B('packed_ice'),o);else{over(X,y-1,Z,B('snow_block'),o);if(!(j>0&&Math.abs(i)<2))p(i,0,j,B('spruce_fence'));if((i+j*2+60)%7===0&&!(j>0&&Math.abs(i)<2))p(i,1,j,B('lantern',{hanging:'false'}))}}break}
       case'leverbridge':leverBridge(h);break;
       case'library':secretLibrary(h);break;
+      // ---- the Nether and the End
+      case'netherportal':{ // a frame of the real size: light it with flint and steel
+        const w=[2,3,5][s],H=[3,4,6][s],OB=B('obsidian'),i0=-(w>>1);foot(i0-3,-2,i0+w+2,2,(i,j)=>B(jit(i,0,j)<.55?'netherrack':jit(i,1,j)<.25?'magma_block':'blackstone'));for(let i=i0-1;i<=i0+w;i++)for(let q=0;q<H+2;q++)p(i,q,0,i===i0-1||i===i0+w||q===0||q===H+1?OB:0);
+        for(let i=i0-1;i<=i0+w;i++)for(const j of[-1,1])away(i,0,j,stairs('polished_blackstone_brick',j<0?2:0));for(const i of[i0-2,i0+w+1]){for(let q=0;q<1+s;q++)p(i,q,0,PB);p(i,1+s,0,B('soul_lantern',{hanging:'false'}))}if(s){p(i0-3,0,1,B('gold_block'));p(i0+w+2,0,-1,B('netherrack'));p(i0+w+2,1,-1,B('nether_brick_fence'));away(i0-3,0,-1,CHEST('south'))}break}
+      case'lavapool':{const w=[2,4,5][s];for(let i=-w-1;i<=w+1;i++)for(let j=-w-1;j<=w+1;j++){const d=Math.hypot(i,j)+jit(i,1,j)*.8,[X,Z]=spot(x,z,r,i,j);if(d>w+1.3||cellAt(X,y-1,Z)||wet(X,Z)||ht(X,Z)!==y)continue;const hot=d<w-.3&&DV.every(([u,v])=>{const[a,b]=spot(x,z,r,i+u,j+v);return ht(a,b)===y&&!cellAt(a,y-1,b)&&!wet(a,b)});set(X,y-1,Z,B(hot?'lava':jit(i,2,j)<.3?'magma_block':jit(i,3,j)<.5?'blackstone':'netherrack'),o);if(hot){set(X,y-2,Z,B('blackstone'),o);over(X,y,Z,0,o)}else if(d>w&&jit(i,4,j)<.3)for(let q=0;q<1+jit(i,5,j)*(1+s);q++)over(X,y+q,Z,B('basalt',{axis:'y'}),o)}
+        for(let i=-w-2;i<=w+2;i++)for(let j=-w-2;j<=w+2;j++){const[X,Z]=spot(x,z,r,i,j);if(REG[get(X,y-1,Z)].name==='lava')for(const[u,v]of DV)if(!get(X+u,y-1,Z+v)&&!cellAt(X+u,y-1,Z+v))set(X+u,y-1,Z+v,B('blackstone'),o)}break}
+      case'fungus':{const warped=jit(3,3,3)<.4,H=[3,6,10][s],R=[1,2,3][s],st=log(warped?'warped_stem':'crimson_stem'),cap=B(warped?'warped_wart_block':'nether_wart_block'),gl=B('shroomlight');{const[X,Z]=spot(x,z,r,0,0);set(X,y-1,Z,B('netherrack'),o)}for(let q=0;q<H;q++){p(0,q,0,st);if(s>1&&q<H-1)for(const[a,b]of[[1,0],[0,1],[1,1]])p(a,q,b,st)}
+        const T=[1,3,4][s];for(let q=0;q<=T;q++){const e=q===0?R:Math.max(0,Math.round(R*(1-q/(T+.8))+.3));for(let i=-e;i<=e+(s>1?1:0);i++)for(let j=-e;j<=e+(s>1?1:0);j++){const a=s>1?Math.abs(i-.5)+.5:Math.abs(i),b=s>1?Math.abs(j-.5)+.5:Math.abs(j),edge=Math.max(a,b)===e+(s>1?.0:0);if(e>1&&a+b>e*2-.5)continue;if(q===0&&Math.max(a,b)<e)continue;p(i,H-1+q,j,jit(i,q,j)<.11?gl:cap);if(q===0&&s&&jit(i,9,j)<.4)p(i,H-2,j,cap)}}p(0,H-1,0,st);break}
+      case'basaltcol':{const n=[3,8,16][s];for(let c=0;c<n;c++){const a=c*2.4,d=Math.sqrt(c)*[.7,.95,1.15][s],i=Math.round(Math.cos(a)*d),j=Math.round(Math.sin(a)*d),H=Math.max(1,Math.round([3,6,10][s]*(1-c/n*.8)*(.75+jit(c,1,1)*.5)));for(let q=0;q<H;q++)p(i,q,j,B(jit(i,q,j)<.8?'basalt':'polished_basalt',{axis:'y'}))}break}
+      case'wartbed':{const w=[1,2,3][s],l=[1,1,2][s];for(let i=-w-1;i<=w+1;i++)for(let j=-l-1;j<=l+1;j++){const rim=Math.abs(i)>w||Math.abs(j)>l,[X,Z]=spot(x,z,r,i,j);if(cellAt(X,y-1,Z))continue;if(rim)away(i,0,j,Math.abs(i)>w&&Math.abs(j)>l?B('polished_blackstone_brick_wall'):slab('nether_brick'));else{set(X,y-1,Z,B('soul_sand'),o);p(i,0,j,B('nether_wart',{age:String(jit(i,1,j)<.7?3:1)}))}}break}
+      case'soulfire':{for(let q=0;q<1+s;q++)p(0,q,0,B(q?'polished_blackstone_brick_wall':'polished_blackstone_bricks'));p(0,1+s,0,B('soul_sand'));if(s)for(const[a,b]of DV)away(a,1+s,b,stairs('nether_brick',DV.findIndex(([u,w])=>u===-a&&w===-b),'top'));p(0,2+s,0,B('soul_campfire',{facing:'north',lit:'true',signal_fire:'false'}));break}
+      case'firekeep':{ // a keep behind a ring of lava, with a bridge to the door
+        const W=[4,5,7][s],H=[9,13,18][s],NB=(i,q,j)=>B(jit(i,q,j)<.13?'red_nether_bricks':q<2?'blackstone':'nether_bricks'),NF=B('nether_brick_fence');foot(-W-3,-W-3,W+3,W+3,(i,j)=>{const m=Math.max(Math.abs(i),Math.abs(j));return m===W+2&&!(j>0&&Math.abs(i)<2)?B('lava'):B(m>W&&jit(i,0,j)<.25?'magma_block':m>W?'blackstone':'polished_blackstone_bricks')});for(let i=-W-2;i<=W+2;i++)for(let j=-W-2;j<=W+2;j++)if(Math.max(Math.abs(i),Math.abs(j))===W+2){const[X,Z]=spot(x,z,r,i,j);if(!cellAt(X,y-2,Z))set(X,y-2,Z,B('blackstone'),o)}
+        const mid=Math.round(H*.45);for(let i=-W;i<=W;i++)for(let j=-W;j<=W;j++){const a=Math.max(Math.abs(i),Math.abs(j)),cor=Math.abs(i)===W&&Math.abs(j)===W;for(let q=0;q<H;q++){if(a===W){const u=Math.abs(i)===W?j:i,win=!cor&&Math.abs(u)%3===1&&q>2&&q%mid>1&&q%mid<mid-1&&q<H-2;p(i,q,j,cor?B('polished_basalt',{axis:'y'}):win?NF:q%mid===0&&q?PB:NB(i,q,j))}else p(i,q,j,q===mid||q===H-1?B('crimson_planks'):0)}}
+        for(let i=-W-1;i<=W+1;i++)for(let j=-W-1;j<=W+1;j++){const a=Math.max(Math.abs(i),Math.abs(j));if(a===W+1&&!(Math.abs(i)===a&&Math.abs(j)===a))away(i,H-1,j,stairs('nether_brick',Math.abs(i)>Math.abs(j)?(i>0?3:1):(j>0?0:2),'top'));if(a===W){p(i,H,j,NB(i,H,j));if((i+j)&1)p(i,H+1,j,NB(i,H+1,j))}}
+        for(const a of[-1,1])for(const b of[-1,1]){for(let q=H;q<H+3+s*2;q++)p(a*W,q,b*W,B('polished_basalt',{axis:'y'}));p(a*W,H+3+s*2,b*W,B('soul_sand'));p(a*W,H+4+s*2,b*W,B('soul_campfire',{facing:'north',lit:'true',signal_fire:'false'}))}
+        for(const q of[0,1])away(0,q,W,B('crimson_door',{facing:'north',half:q?'upper':'lower',hinge:'left',open:'false'}));for(const i of[-1,0,1])away(i,2,W+1,stairs('nether_brick',0));for(const i of[-1,1]){p(i,0,W+3,B('nether_brick_fence'));p(i,1,W+3,B('soul_lantern',{hanging:'false'}))}
+        for(let q=0;q<H;q++)p(0,q,-W+1,B('ladder',{facing:DIRN[F(2)]}));p(0,H-1,-W+1,B('ladder',{facing:DIRN[F(2)]}));for(const q of[mid-1,H-2])for(const a of[-1,1]){p(a*2,q,1,B('lantern',{hanging:'true'}))}
+        p(W-1,0,W-1,CHEST('north'));p(-W+1,0,W-1,B('gold_block'));p(-W+1,0,-W+1,KEG);p(-W+1,1,-W+1,KEG);p(W-1,0,-W+1,B('nether_wart_block'));for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)p(i,mid+1,j,B('red_carpet'));p(-W+1,mid+1,0,B('bookshelf'));p(-W+1,mid+2,0,B('bookshelf'));p(W-1,mid+1,0,B('crafting_table'));break}
+      case'endlamp':{p(0,0,0,B('end_stone_bricks'));const H=[1,3,5][s];for(let q=1;q<=H;q++)p(0,q,0,B('end_stone_brick_wall'));p(0,H+1,0,B('purpur_block'));p(0,H+2,0,B('end_rod',{facing:'up'}));if(s)for(const[a,b]of DV)away(a,H+1,b,B('end_rod',{facing:DIRN[DV.findIndex(([u,w])=>u===a&&w===b)]}));break}
+      case'voidtree':{ // branches that fork, with glass blossoms at the ends
+        const bough=log('purpur_pillar'),PG=B('magenta_stained_glass'),PV=B('purple_stained_glass'),AM=B('amethyst_block');{const[X,Z]=spot(x,z,r,0,0);set(X,y-1,Z,B('end_stone'),o)}
+        const arm=(i,q,j,n,k)=>{const len=[2,3,4][s]-(k>1?1:0);for(let e=0;e<len;e++)p(i,q+e,j,bough);const t=q+len;if(!n){p(i,t,j,AM);for(const[a,b]of DV)p(i+a,t,j+b,jit(i+a,t,j+b)<.6?PG:PV);p(i,t+1,j,PG);return}p(i,t,j,bough);const m=Math.floor(jit(i,q,j)*4);for(const e of s>1||k<1?[m,(m+2)&3]:[m]){const[a,b]=DV[e],L=k?1:1+(s>1?1:0);for(let v=1;v<=L;v++)p(i+a*v,t,j+b*v,log('purpur_pillar',AX(a?'x':'z')));arm(i+a*L,t+1,j+b*L,n-1,k+1)}};arm(0,0,0,[1,2,2][s],0);break}
+      case'endrocks':{const w=[1,2,4][s];for(let i=-w;i<=w;i++)for(let j=-w;j<=w;j++){const h=Math.round((w+.6-Math.hypot(i,j)*(.8+jit(i,1,j)*.6))*(s>1?1.2:1));for(let q=0;q<h;q++)p(i,q,j,B(jit(i,q,j)<.14?'obsidian':'end_stone'))}if(s)p(w+1,0,0,B("amethyst_block"));break}
+      case'endspire':{ // storeys that grow wider as they rise
+        const R=[2,3,4][s],N=[2,3,4][s],h=[6,7,8][s],PP=log('purpur_pillar'),PU=B('purpur_block'),EB=B('end_stone_bricks'),MG=B('magenta_stained_glass_pane');foot(-R-1,-R-1,R+1,R+1,EB);let q0=0;
+        for(let n=0;n<N;n++){const W=R+(n===N-1?1:0),last=n===N-1,hh=last?h-1:h;
+          for(let q=0;q<hh;q++)for(let i=-W;i<=W;i++)for(let j=-W;j<=W;j++){const a=Math.max(Math.abs(i),Math.abs(j)),cor=Math.abs(i)===W&&Math.abs(j)===W;if(a===W){const u=Math.abs(i)===W?j:i;p(i,q0+q,j,cor?PP:q===0||q===hh-1?EB:Math.abs(u)<(last?W-1:1)&&q>1&&q<hh-2?MG:PU)}else p(i,q0+q,j,q===hh-1?EB:0)}
+          const t=q0+hh-1;for(let i=-W-2;i<=W+2;i++)for(let j=-W-2;j<=W+2;j++){const a=Math.max(Math.abs(i),Math.abs(j)),cor=Math.abs(i)===a&&Math.abs(j)===a,f=Math.abs(i)>Math.abs(j)?(i>0?3:1):(j>0?0:2);if(a===W+1){away(i,t-1,j,stairs('purpur',f,'top'));p(i,t,j,EB)}else if(a===W+2){away(i,t,j,stairs('purpur',f,'top'));p(i,t+1,j,cor?EB:(i+j)&1?slab('purpur'):B('end_stone_brick_wall'));if(cor)p(i,t+2,j,B('end_rod',{facing:'up'}))}}
+          q0+=hh}
+        for(let q=0;q<q0;q++)p(0,q,-R+1,B('ladder',{facing:DIRN[F(2)]}));for(let q=0;q<q0;q+=1){const[X,Z]=spot(x,z,r,0,-R);if(!isOp(get(X,y+q,Z)))p(0,q,-R,PU)}
+        for(const q of[0,1])away(0,q,R,B('birch_door',{facing:'north',half:q?'upper':'lower',hinge:'left',open:'false'}));for(const i of[-1,1])p(i,2,R+1,B('end_rod',{facing:DIRN[F(2)]}));for(let n=0,q=0;n<N;n++){const hh=n===N-1?h-1:h;p(1,q+hh-2,0,lit);p(-1,q+(n?0:0),0,n?B('magenta_carpet'):KEG);q+=hh}
+        const T=q0;for(let q=0;q<4+s;q++)p(0,T+q,0,q<3+s?PP:B('sea_lantern'));p(0,T+4+s,0,B('end_rod',{facing:'up'}));for(const[a,b]of DV)away(a,T+2+s,b,B('end_rod',{facing:DIRN[DV.findIndex(([u,w])=>u===a&&w===b)]}));p(R-1,q0-h+1,R-1,CHEST('north'));p(-R+1,q0-h+1,R-1,B('bookshelf'));break}
     }
   }
   // a ride that works: rails all the way round, powered ones on redstone where the cart needs a push
@@ -2534,7 +2727,7 @@ function generate(town,opt,prev,area){ // area: only this rectangle is built aga
       return;
     }
     if(y>ht(x,z)&&!get(x,y-1,z))return; if(k==='boat')return buildBoat(x,ht(x,z),z,r,s,o);
-    const TH=it.th||0, sprout=[['oak','oak'],['birch','birch'],['cherry','cherry'],['acacia','acacia'],['oak','birch'],['oak','dark_oak'],['spruce','spruce'],['oak','dark_oak'],['spruce','spruce'],['birch','birch']][TH], p=(dx,dy,dz,id)=>{const[a,b]=spot(x,z,r,dx,dz);over(a,y+dy,b,id,o)}, F=d=>(d+r)&3, AX=a=>r&1?(a==='x'?'z':a==='z'?'x':a):a, FE=B('spruce_fence'), trap=(d,open=true)=>B('spruce_trapdoor',{facing:DIRN[F(d)],half:'bottom',open:String(open)});
+    const TH=it.th||0, sprout=[['oak','oak'],['birch','birch'],['cherry','cherry'],['acacia','acacia'],['oak','birch'],['oak','dark_oak'],['spruce','spruce'],['oak','dark_oak'],['spruce','spruce'],['birch','birch'],['oak','dark_oak'],['birch','birch']][TH], p=(dx,dy,dz,id)=>{const[a,b]=spot(x,z,r,dx,dz);over(a,y+dy,b,id,o)}, F=d=>(d+r)&3, AX=a=>r&1?(a==='x'?'z':a==='z'?'x':a):a, FE=B('spruce_fence'), trap=(d,open=true)=>B('spruce_trapdoor',{facing:DIRN[F(d)],half:'bottom',open:String(open)});
     const clear=(a,b,h)=>{for(let i=-a;i<=a;i++)for(let j=-b;j<=b;j++)for(let q=0;q<h;q++)p(i,q,j,0)};
     if(THEMED.has(k))return themedDeco(k,{p,F,AX,s,x,y,z,o,r,th:TH});
     if(k==='tree'){
@@ -2596,10 +2789,10 @@ function generate(town,opt,prev,area){ // area: only this rectangle is built aga
     let used=false;for(const{X,Z}of boxes)for(let i=0;i<S&&!used;i++)for(let j=0;j<S;j++){const w=inb(X+i,Y,Z+j)?own[ix(X+i,Y,Z+j)]:0;if(ht(X+i,Z+j)!==Y||town.paths.has((X+i)+','+(Z+j))||(w&&w!==NONE&&ents[w].item)){used=true;break}}
     if(used)continue;
     for(const{X,Z}of boxes)for(let i=0;i<S;i++)for(let j=0;j<S;j++)if(REG[get(X+i,Y-1,Z+j)].name!=='gravel')set(X+i,Y-1,Z+j,B('grass_block'),GR);
-    if(!closed&&p0.n===3){const b=boxes[0];buildDeco({x:b.X+M,y:Y,g:1,z:b.Z+M,k:['statue','sculpture','toro','obelisk','umbrella','neonsign','runestone','gears','dwarf','mushroom'][p0.t],r:0,s:S>7?1:0,th:p0.t},GR);finds.add('Forecourt')}
+    if(!closed&&p0.n===3){const b=boxes[0];buildDeco({x:b.X+M,y:Y,g:1,z:b.Z+M,k:['statue','sculpture','toro','obelisk','umbrella','neonsign','runestone','gears','dwarf','mushroom','soulfire','endlamp'][p0.t],r:0,s:S>7?1:0,th:p0.t},GR);finds.add('Forecourt')}
     if(closed){ // the plot nearest the middle carries it
       const ax=boxes.reduce((s,b)=>s+b.X,0)/boxes.length,az=boxes.reduce((s,b)=>s+b.Z,0)/boxes.length,c=boxes.slice().sort((a,b)=>Math.hypot(a.X-ax,a.Z-az)-Math.hypot(b.X-ax,b.Z-az))[0],t=p0.t,big=boxes.length>=5&&boxes.some(b=>b.X===c.X+S&&b.Z===c.Z)&&boxes.some(b=>b.X===c.X-S&&b.Z===c.Z)?2:S>7||boxes.length>2?1:0;
-      const kind=[big?'fountain':'well','pool','koi',big>1?'oasis':'fountain','fountain','hologram','firepit','gears','anvil','moonwell'][t];skin(t);buildDeco({x:c.X+M,y:Y,g:1,z:c.Z+M,k:kind,r:0,s:S<7?0:big,th:t},GR);
+      const kind=[big?'fountain':'well','pool','koi',big>1?'oasis':'fountain','fountain','hologram','firepit','gears','anvil','moonwell','lavapool','crystal'][t];skin(t);buildDeco({x:c.X+M,y:Y,g:1,z:c.Z+M,k:kind,r:0,s:S<7?0:big,th:t},GR);
       if(t===2)for(const b of boxes)if(b!==c&&rnd(b.X,1,b.Z,173)<.6)buildDeco({x:b.X+M,y:Y,g:1,z:b.Z+M,k:'tree',r:0,s:S>7?1:0,th:2},GR);
       if(t===4)for(const b of boxes)if(b!==c&&rnd(b.X,1,b.Z,173)<.6)buildDeco({x:b.X+M,y:Y,g:1,z:b.Z+M,k:'palm',r:0,s:0,th:4},GR);
       skin(0);finds.add(boxes.length>1?'Great courtyard':'Courtyard');
@@ -2650,7 +2843,7 @@ function generate(town,opt,prev,area){ // area: only this rectangle is built aga
       else if(f3>=0&&(f3&1)!==(f&1)&&diff(f3))shape=f3===ccw(f)?'inner_left':'inner_right';
       fix.push(i,B(b.name,{facing:b.p.facing,half:b.p.half,shape}));
     }else{
-      const p={};for(let d=0;d<4;d++){const n=base(x+DV[d][0],y,z+DV[d][1]),j=(n.kind==='cube'&&!n.name.endsWith('_leaves'))||n.kind===k;p[DIRN[d]]=k==='wall'?(j?'low':'none'):String(j)}
+      const p={};for(let d=0;d<4;d++){const n=base(x+DV[d][0],y,z+DV[d][1]),j=(n.kind==='cube'&&!n.name.endsWith('_leaves'))||n.kind===k||n.kind==='gate'&&k!=='pane'&&(DIRN.indexOf(n.p.facing)&1)!==(d&1);p[DIRN[d]]=k==='wall'?(j?'low':'none'):String(j)}
       if(k==='wall')p.up='true'; fix.push(i,B(b.name,p));
     }
   }
@@ -2711,14 +2904,14 @@ const domeTop=(R,d)=>d>R+.4?-1:Math.round(R*.28+Math.sqrt(Math.max(0,(R+.4)**2-d
 /* ---------- Streets, districts and whole cities ----------
    Everything here only writes to the plan of the town (cells, paths, items); generate() turns it into blocks.
    Path types: 11 roadway, 12 pavement, 13 painted line, 14 zebra stripe, 15 wheat, 16 carrots, 17 potatoes. */
-const REACH={barn:[5,7,9],chapel:[8,10,14],greenhouse:[4,6,9],teahouse:[5,6,8],pyramid:[7,10,15],ferris:[7,10,14],lighthouse:[2,3,4],reactor:[4,5,7],stave:[4,5,6],factory:[7,9,12],airdock:[3,3,3],clockhall:[5,5,6],minehead:[4,5,7],greatforge:[5,6,8],greatgate:[5,7,10],dragon:[7,10,15],greattree:[8,11,14],wizard:[5,7,9],portal:[4,5,7],abbey:[12,15,21],garth:[6,8,10],galleon:[12,18,25],wreck:[10,14,19],skullrock:[5,7,10],temple:[8,11,14],seadome:[10,14,18],carousel:[5,7,9],coaster:[11,15,19],droptower:[4,4,4],circus:[6,9,12],ruin:[4,6,10],station:[7,9,12],vines:[4,6,8],winepress:[3,3,4],arena:[7,10,14],camel:[4,7,10],rink:[6,8,11],leverbridge:[7,8,9],library:[8,8,8]};
+const REACH={pen:[6,8,11],coop:[4,5,6],canefarm:[6,8,8],smelter:[4,5,6],netherportal:[4,5,6],lavapool:[4,6,8],fungus:[2,3,5],basaltcol:[2,3,5],firekeep:[8,9,11],voidtree:[2,4,6],endrocks:[2,3,5],endspire:[5,6,8],wartbed:[2,3,4],soulfire:[1,2,2],endlamp:[1,2,2],barn:[5,7,9],chapel:[8,10,14],greenhouse:[4,6,9],teahouse:[5,6,8],pyramid:[7,10,15],ferris:[7,10,14],lighthouse:[2,3,4],reactor:[4,5,7],stave:[4,5,6],factory:[7,9,12],airdock:[3,3,3],clockhall:[5,5,6],minehead:[4,5,7],greatforge:[5,6,8],greatgate:[5,7,10],dragon:[7,10,15],greattree:[8,11,14],wizard:[5,7,9],portal:[4,5,7],abbey:[12,15,21],garth:[6,8,10],galleon:[12,18,25],wreck:[10,14,19],skullrock:[5,7,10],temple:[8,11,14],seadome:[10,14,18],carousel:[5,7,9],coaster:[11,15,19],droptower:[4,4,4],circus:[6,9,12],ruin:[4,6,10],station:[7,9,12],vines:[4,6,8],winepress:[3,3,4],arena:[7,10,14],camel:[4,7,10],rink:[6,8,11],leverbridge:[7,8,9],library:[8,8,8]};
 const ROADS=[ // per theme: roadway, its odd stones, pavement, painted line
   ['cobblestone','andesite','stone_bricks','polished_andesite'],['gray_concrete','gray_concrete','smooth_stone','white_concrete'],['polished_andesite','andesite','stone_bricks','polished_diorite'],['smooth_sandstone','sandstone','cut_sandstone','orange_terracotta'],
-  ['stone_bricks','andesite','smooth_sandstone','quartz_block'],['black_concrete','black_concrete','gray_concrete','magenta_concrete'],['andesite','cobblestone','spruce_planks','polished_andesite'],['bricks','bricks','polished_andesite','waxed_cut_copper'],['polished_andesite','andesite','deepslate_tiles','gold_block'],['calcite','smooth_quartz','birch_planks','prismarine_bricks']];
+  ['stone_bricks','andesite','smooth_sandstone','quartz_block'],['black_concrete','black_concrete','gray_concrete','magenta_concrete'],['andesite','cobblestone','spruce_planks','polished_andesite'],['bricks','bricks','polished_andesite','waxed_cut_copper'],['polished_andesite','andesite','deepslate_tiles','gold_block'],['calcite','smooth_quartz','birch_planks','prismarine_bricks'],['blackstone','polished_blackstone_bricks','nether_bricks','gold_block'],['end_stone_bricks','end_stone','purpur_block','magenta_concrete']];
 const isRoad=t=>{t=(t||0)%100;return t===11||t===13||t===14}, WALKW=[1,2,2]; // pavement beside narrow, middling and wide roads
-const LAMPS=['lamp','streetlight','toro','lamp','lamp','streetlight','lamp','steamlamp','brazier','lamp'], TREES=[['tree','pine'],['tree'],['tree','bamboo'],['palm','palm','cactus'],['palm','tree'],['tree','pylon'],['pine'],['tree'],['pine'],['glowtree','tree','mushroom']], YARD=[['well','garden','bench','haystack','woodpile'],['pool','sunbed','hedge','bench'],['toro','koi','bonsai','zen'],['cactus','rug','oasis'],['umbrella','crates','bench'],['vending','hologram'],['firepit','woodpile','dryrack'],['pipes','crates','boiler'],['kegs','anvil','minecart'],['mushroom','moonwell','leafarch','garden']];
-const SQUARE=[['stall','stall','cart','bench','crates'],['sculpture','bench','hedge'],['toro','bonsai','bench'],['stall','rug','tent'],['stall','icecream','bench'],['noodles','vending','neonsign'],['firepit','sled','stall'],['clockpost','gears','stall'],['kegs','anvil','stall','brazier'],['bench','mushroom','leafarch']], STAR=[['fountain','statue'],['fountain','sculpture'],['fountain','torii'],['oasis','obelisk'],['fountain'],['hologram','fountain'],['runestone','firepit'],['gears','statue'],['dwarf','anvil'],['moonwell']];
-const MARKS=[['chapel'],['greenhouse'],['teahouse'],['pyramid'],['ferris'],['reactor'],['stave'],['clockhall','factory'],['minehead','greatforge'],['greattree','wizard','portal']];
+const LAMPS=['lamp','streetlight','toro','lamp','lamp','streetlight','lamp','steamlamp','brazier','lamp','soulfire','endlamp'], TREES=[['tree','pine'],['tree'],['tree','bamboo'],['palm','palm','cactus'],['palm','tree'],['tree','pylon'],['pine'],['tree'],['pine'],['glowtree','tree','mushroom'],['fungus','fungus','basaltcol'],['voidtree','voidtree','endrocks']], YARD=[['well','garden','bench','haystack','woodpile'],['pool','sunbed','hedge','bench'],['toro','koi','bonsai','zen'],['cactus','rug','oasis'],['umbrella','crates','bench'],['vending','hologram'],['firepit','woodpile','dryrack'],['pipes','crates','boiler'],['kegs','anvil','minecart'],['mushroom','moonwell','leafarch','garden'],['wartbed','lavapool','soulfire','basaltcol'],['endrocks','crystal','voidtree']];
+const SQUARE=[['stall','stall','cart','bench','crates'],['sculpture','bench','hedge'],['toro','bonsai','bench'],['stall','rug','tent'],['stall','icecream','bench'],['noodles','vending','neonsign'],['firepit','sled','stall'],['clockpost','gears','stall'],['kegs','anvil','stall','brazier'],['bench','mushroom','leafarch'],['stall','soulfire','wartbed','lavapool'],['bench','crystal','endrocks']], STAR=[['fountain','statue'],['fountain','sculpture'],['fountain','torii'],['oasis','obelisk'],['fountain'],['hologram','fountain'],['runestone','firepit'],['gears','statue'],['dwarf','anvil'],['moonwell'],['netherportal'],['crystal','voidtree']];
+const MARKS=[['chapel'],['greenhouse'],['teahouse'],['pyramid'],['ferris'],['reactor'],['stave'],['clockhall','factory'],['minehead','greatforge'],['greattree','wizard','portal'],['firekeep'],['endspire','portal']];
 const DISTRICT=[['houses','Houses'],['town','Town'],['centre','City centre'],['high','High-rise'],['works','Workshops'],['square','Square'],['park','Park'],['village','Village'],['farm','Farm'],['castle','Castle'],['harbour','Harbour'],['camp','Camp'],['mine','Mine'],['hold','Dwarf city'],['elven','Elven forest'],['sky','Sky islands'],['lair','Dragon mountain'],['burrows','Burrow hills'],['monastery','Monastery'],['cove','Pirate cove'],['sunken','Sunken city'],['funfair','Theme park'],['railway','Railway'],['vineyard','Vineyard'],['ruins','Ancient ruins'],['caravan','Caravan stop'],['ski','Ski village']];
 const OPEN=new Set(['village','farm','castle','harbour','camp','mine','hold','elven','sky','lair','burrows','monastery','cove','sunken','funfair','railway','vineyard','ruins','caravan','ski']), LEGEND=new Set(['mine','hold','elven','sky','lair','burrows','monastery','cove','sunken','railway','vineyard','ruins','ski']); // these stand on their own, without streets round them
 // what a new map can start with: [name, blocks across]; the last ones are single places
@@ -2801,9 +2994,9 @@ function city(town,{R=Math.random,add,solid=()=>false,mine=false}){
   const wide=m=>[Math.max(...m.map(q=>q[0]))+1,Math.max(...m.map(q=>q[1]))+1];
   const HOMES=[[[0,0,2]],[[0,0,1],[1,0,2]],[[0,0,2],[0,1,1]],[[0,0,1],[1,0,1],[1,1,2]],[[0,0,2],[1,0,1]],[[0,0,1]],[[0,0,1],[1,0,1]]];
   function field(x0,z0,x1,z1,th){ // crops in one bed, a ditch down the middle, a fence with a gap
-    const crop=pick([15,15,16,17]),ax=x1-x0>=z1-z0,mid=ax?(z0+z1)>>1:(x0+x1)>>1,gap=ri(2,Math.max(2,x1-x0-2));
+    const crop=pick([15,15,16,17]),ax=x1-x0>=z1-z0,lo=ax?z0:x0,wide2=(ax?z1:x1)-lo,rows=Math.max(1,Math.ceil((wide2-1)/9)),ditch=new Set(th===10?[]:[...Array(rows)].map((_,i)=>lo+Math.round((i+.5)*wide2/rows))),gap=ri(2,Math.max(2,x1-x0-2));
     for(let x=x0;x<=x1;x++)for(let z=z0;z<=z1;z++)if(!on(x,z)||at(x,z)||taken.has(x+','+z)||solid(x,z)||land(x,z)!==land(x0,z0))return false;for(const[a,c,r]of things)if(a+r>=x0&&a-r<=x1&&c+r>=z0&&c-r<=z1)return false;
-    for(let x=x0;x<=x1;x++)for(let z=z0;z<=z1;z++){const e=x===x0||x===x1||z===z0||z===z1;if(e){if(!(z===z1&&Math.abs(x-x0-gap)<1))town.lines.set(x+','+z,6+256*th)}else put(x,z,(ax?z:x)===mid&&x>x0+1&&x<x1-1&&z>z0+1&&z<z1-1?4:th*100+crop)}
+    for(let x=x0;x<=x1;x++)for(let z=z0;z<=z1;z++){const e=x===x0||x===x1||z===z0||z===z1;if(e){if(!(z===z1&&Math.abs(x-x0-gap)<1))town.lines.set(x+','+z,6+256*th)}else put(x,z,ditch.has(ax?z:x)&&x>x0+1&&x<x1-1&&z>z0+1&&z<z1-1?4:th*100+crop)}
     things.push([(x0+x1)>>1,(z0+z1)>>1,0]);for(let x=x0;x<=x1;x++)for(let z=z0;z<=z1;z++)taken.add(x+','+z);return true}
   function pier(x,z,d,len,w,th){ // from the shore out over the water, with boats alongside
     const[a,b]=DV[d],[p,q]=DV[(d+1)&3],c=[[x-a*2-p*w,z-b*2-q*w],[x+a*len+p*w,z+b*len+q*w]],r={x0:Math.min(c[0][0],c[1][0]),x1:Math.max(c[0][0],c[1][0]),z0:Math.min(c[0][1],c[1][1]),z1:Math.max(c[0][1],c[1][1])};if(!on(r.x0,r.z0)||!on(r.x1,r.z1))return;
@@ -2820,6 +3013,7 @@ function city(town,{R=Math.random,add,solid=()=>false,mine=false}){
     const near=(x0,z0,W,D)=>spots.some(([x,z])=>x>x0-9&&x<x0+W+9&&z>z0-9&&z<z0+D+9);
     for(let n=0,most=Math.round(w*d/330),t=0;n<most&&t<most*45;t++){const s=R()<.35?0:1,m=pick(HOMES),[mw,md]=wide(m),S=SIZES[s].S,[x,z]=pick(spots),X=x+ri(-18,18-mw*S+8),Z=z+ri(-18,18-md*S+8);if(free(X,Z,mw*S,md*S,2,b)&&near(X,Z,mw*S,md*S)&&rooms(s,X,Z,m.map(q=>[...q,pick(pal)]).map((q,i,l)=>[q[0],q[1],q[2],l[0][3]])))n++}
     if(th!==5)for(let t=0,n=Math.round(w*d/1500);t<160&&n>0;t++){const W=ri(9,16),D=ri(9,16),X=ri(b[0]+1,b[2]-W-1),Z=ri(b[1]+1,b[3]-D-1);if(field(X,Z,X+W,Z+D,th))n--}
+    if(w>60)for(let t=0;t<60;t++){const q3=REACH.pen[0];if(thing(th,'pen',ri(b[0]+q3,b[2]-q3),ri(b[1]+q3,b[3]-q3),0,ri(0,3),q3))break}
     scatter(b,th,TREES[th],Math.round(w*d/200),2);scatter(b,th,[...YARD[th],LAMPS[th]],Math.round(w*d/600)+2,2)};
   BLOCK.farm=(b,th)=>{ // a farmhouse and a barn round a yard, then beds of crops and an orchard
     const w=b[2]-b[0]+1,d=b[3]-b[1]+1,pal=styles(th),yw=Math.min(w-2,34),yd=Math.min(d-2,Math.max(20,Math.round(d*.36))),x0=b[0]+((w-yw)>>1),z0=b[1]+1,q=w>40&&yd>17?1:0,rb=REACH.barn[q]; 
@@ -2827,6 +3021,7 @@ function city(town,{R=Math.random,add,solid=()=>false,mine=false}){
     for(let x=x0+2;x<x0+yw-1;x++)for(let z=z0;z<b[1]+yd+2;z++)if(at(x,z)===undefined&&!taken.has(x+','+z)&&!solid(x,z)&&z>z0+15&&R()<.93)put(x,z,th*100+(th===3?8:3));
     scatter([x0,z0+14,x0+yw,b[1]+yd],th,['haystack','cart','crates','woodpile','well'],5,2);
     const top=b[1]+yd+3,mx=(b[0]+b[2])>>1;for(let z=top-2;z<=b[3];z++)for(let u=-1;u<2;u++)if(on(mx+u,z)&&!wet(mx+u,z)&&!solid(mx+u,z)&&!isRoad(at(mx+u,z)))put(mx+u,z,th*100+3);
+    for(const[k,n]of[['pen',1],['canefarm',1],['coop',1],['pen',0]])for(let t=0,q2=w>60?n:0;t<90;t++){const q3=REACH[k][q2],X=ri(b[0]+q3+1,b[2]-q3-1),Z=ri(top+q3-2,b[3]-q3-1);if(Math.abs(X-mx)>q3+2&&thing(th,k,X,Z,q2,ri(0,3),q3))break}
     const beds=(X0,Z0,X1,Z1)=>{const nx=Math.max(1,Math.round((X1-X0)/18)),nz=Math.max(1,Math.round((Z1-Z0)/15)),W=(X1-X0)/nx,D=(Z1-Z0)/nz;if(W<7||D<7)return;for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){const e=[Math.round(X0+i*W),Math.round(Z0+j*D),Math.round(X0+(i+1)*W)-2,Math.round(Z0+(j+1)*D)-2];if(R()<.16){for(let x=e[0]+3;x<e[2]-1;x+=6)for(let z=e[1]+3;z<e[3]-1;z+=6)thing(th,TREES[th][0],x,z,0,0,2)}else field(...e,th)}};
     beds(b[0],top,mx-2,b[3]+1);beds(mx+3,top,b[2]+2,b[3]+1);if(x0-b[0]>12){beds(b[0],b[1],x0-2,top-2);beds(x0+yw+2,b[1],b[2]+2,top-2)}
     thing(th,'scarecrow',mx+4,top-1,0,0,1);scatter(b,th,TREES[th],4,2)};
@@ -3164,16 +3359,16 @@ const CHEAPER=(()=>{const m={},put=(a,b)=>m[a]=b,set=(a,b,full)=>{put(a+'_stairs
   for(const p of['planks','stairs','slab','fence','door','trapdoor']){put('crimson_'+p,'mangrove_'+p);put('warped_'+p,'birch_'+p)}put('crimson_stem','mangrove_log');put('warped_stem','birch_log');
   for(const l of['sea_lantern','glowstone','shroomlight','pearlescent_froglight','verdant_froglight','ochre_froglight'])put(l,'jack_o_lantern');put('end_rod','iron_bars');
   put('gold_block','yellow_terracotta');put('iron_block','light_gray_terracotta');put('iron_trapdoor','spruce_trapdoor');for(const o of['gold','iron','coal','emerald','diamond','redstone'])put(o+'_ore','stone');
-  put('amethyst_block','purple_terracotta');put('magma_block','orange_terracotta');put('red_mushroom_block','red_wool');put('brown_mushroom_block','brown_wool');put('mushroom_stem','white_wool');put('bone_block','stripped_birch_log');put('daylight_detector','spruce_slab');put('brewing_stand','cauldron');put('anvil','smithing_table');put('cracked_polished_blackstone_bricks','cracked_deepslate_tiles');put('cracked_nether_bricks','cracked_deepslate_tiles');put('moss_block','grass_block');put('waxed_exposed_cut_copper','waxed_cut_copper');return m})();
+  put('amethyst_block','purple_terracotta');put('magma_block','orange_terracotta');put('red_mushroom_block','red_wool');put('brown_mushroom_block','brown_wool');put('mushroom_stem','white_wool');put('bone_block','stripped_birch_log');put('daylight_detector','spruce_slab');put('brewing_stand','cauldron');put('anvil','smithing_table');put('soul_lantern','lantern');put('soul_campfire','campfire');put('blackstone','cobblestone');put('basalt','dark_oak_log');put('polished_basalt','dark_oak_log');put('smooth_basalt','cobblestone');put('netherrack','red_terracotta');put('nether_wart_block','red_wool');put('warped_wart_block','cyan_wool');put('quartz_bricks','polished_diorite');put('nether_brick_fence','dark_oak_fence');put('purpur_pillar','stripped_birch_log');put('end_stone','sandstone');set('end_stone_brick','sandstone',['end_stone_bricks','cut_sandstone']);put('end_stone_brick_wall','sandstone_wall');put('crimson_fence_gate','mangrove_fence_gate');put('warped_fence_gate','birch_fence_gate');put('cracked_polished_blackstone_bricks','cracked_deepslate_tiles');put('cracked_nether_bricks','cracked_deepslate_tiles');put('moss_block','grass_block');put('waxed_exposed_cut_copper','waxed_cut_copper');return m})();
 const cheapL=[],cheaper=id=>cheapL[id]??(cheapL[id]=(()=>{const b=REG[id],n=CHEAPER[b.name];if(!n)return id;const p={};for(const k of KEEP[propKind(n)]||[])if(b.p[k]!==undefined)p[k]=b.p[k];
   if(propKind(n)==='log'&&!p.axis)p.axis='y';if(n==='jack_o_lantern')p.facing='south';if(n.endsWith('_slab')&&!p.type)p.type='bottom';return B(n,p)})());
 // old versions stand rare blocks in for ones they lack, so look again after the swap
 function cheapIn(v,dv){
   let n=inVersion(cheaper(v),dv);if(!CHEAPER[REG[n].name])return n;n=inVersion(cheaper(n),dv);const b=REG[n];if(!CHEAPER[b.name])return n;
-  const p={};for(const k of KEEP[b.kind]||[])if(b.p[k]!==undefined)p[k]=b.p[k];return b.kind==='stairs'?B('birch_stairs',p):b.kind==='slab'?B('birch_slab',p):b.kind==='wall'?B('cobblestone_wall'):b.kind==='cube'?B('andesite'):n;
+  const p={};for(const k of KEEP[b.kind]||[])if(b.p[k]!==undefined)p[k]=b.p[k];return b.kind==='stairs'?B('birch_stairs',p):b.kind==='slab'?B('birch_slab',p):b.kind==='wall'?B('cobblestone_wall'):b.kind==='door'?B('birch_door',p):b.kind==='fence'?B('birch_fence'):b.kind==='gate'?B('birch_fence_gate',p):b.kind==='trapdoor'?B('spruce_trapdoor',p):propKind(b.name)==='log'?B('dark_oak_log',{axis:b.p.axis||'y'}):b.kind==='cube'?B('andesite'):n;
 }
 // ---- light, worked out the way the game does it
-const SHINE={redstone_lamp:15,lava:15,campfire:15,lantern:15,copper_lantern:15,sea_lantern:15,glowstone:15,shroomlight:15,pearlescent_froglight:15,verdant_froglight:15,ochre_froglight:15,jack_o_lantern:15,end_rod:14,torch:14,magma_block:3};
+const SHINE={redstone_lamp:15,lava:15,campfire:15,lantern:15,copper_lantern:15,soul_lantern:10,soul_campfire:10,sea_lantern:15,glowstone:15,shroomlight:15,pearlescent_froglight:15,verdant_froglight:15,ochre_froglight:15,jack_o_lantern:15,end_rod:14,torch:14,magma_block:3};
 const shineL=[],shine=id=>shineL[id]??(shineL[id]=(b=>b.p.lit==='false'&&b.name!=='redstone_lamp'?0:SHINE[b.name]||0)(REG[id]));
 // how much a block takes from the light that passes: 0 stops it. Stairs and slabs count as shut, which errs on the dark side
 const dimL=[],dim=id=>dimL[id]??(dimL[id]=(b=>!id?1:b.kind==='water'||b.name.endsWith('_leaves')?2:/glass/.test(b.name)?1:['cube','stairs','slab','farmland','lava'].includes(b.kind)?0:1)(REG[id]));
@@ -3334,7 +3529,7 @@ function hollowOut(c,g){
 // what has to be in the chest for a block: one bed for its two halves, two slabs for a double one
 const handL=[],inHand=id=>handL[id]??(handL[id]=(b=>{const n=b.name,p=b.p;
   if(b.kind==='door'&&p.half==='upper'||b.kind==='bed'&&p.part==='foot'||b.kind==='plant'&&p.half==='upper')return[];
-  if(b.kind==='slab'&&p.type==='double')return[[n,2]];if(n==='water'||n==='lava')return[[n+'_bucket',1]];if(n==='kelp_plant')return[['kelp',1]];if(n==='piston_head')return[];if(n==='bubble_column')return[['water_bucket',1]];if(n==='redstone_wire')return[['redstone',1]];if(b.kind==='sign')return[[n.replace('wall_',''),1]];
+  if(b.kind==='slab'&&p.type==='double')return[[n,2]];if(n==='water'&&+p.level>0)return[];if(n==='water'||n==='lava')return[[n+'_bucket',1]];if(n==='kelp_plant')return[['kelp',1]];if(n==='piston_head')return[];if(n==='bubble_column')return[['water_bucket',1]];if(n==='redstone_wire')return[['redstone',1]];if(b.kind==='sign')return[[n.replace('wall_',''),1]];
   if(b.kind==='pot'&&n!=='flower_pot')return[['flower_pot',1],[n.slice(7),1]];if(n==='farmland')return[['dirt',1]];if(n==='wheat')return[['wheat_seeds',1]];if(n==='potatoes')return[['potato',1]];if(n==='carrots')return[['carrot',1]];
   return[[n,1]]})(REG[id]));
 const shopping=(data,from=0,to=data.length)=>{const by=[],m=new Map();for(let i=from;i<to;i++)if(data[i])by[data[i]]=(by[data[i]]||0)+1;by.forEach((k,v)=>{for(const[n,q]of inHand(v))m.set(n,(m.get(n)||0)+q*k)});return[...m].sort((a,b)=>b[1]-a[1]||(a[0]<b[0]?-1:1))};

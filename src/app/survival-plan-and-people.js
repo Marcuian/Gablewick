@@ -127,11 +127,11 @@ async function planFiles(tell=()=>{}){ // every layer as a picture, and the shop
 $('plansave').onclick=async()=>{const b=$('plansave');b.disabled=true;try{const z=zip(await planFiles(t=>$('planat').textContent=t));$('planat').textContent='Saving…';await deliver(fname()+'_plan.zip',app?await z.arrayBuffer():z);$('planat').textContent='Plan saved.'}catch(e){$('planat').textContent=e.code==='declined'?'Save cancelled.':e.message||'Could not save the plan.'}b.disabled=false};
 
 /* ---------- 19. People in the streets. They are only for show and are never exported ---------- */
-const FOLK=36,ROBES=['#7a4a2c','#8a6a3a','#5b3a8c','#f0eee4','#3f6b3a','#a63a2c','#4a5a6a','#c9a24b'],WALKON=new Set([1,2,3,8,9,10,12,14]);
+const FOLK=60,ROBES=['#7a4a2c','#8a6a3a','#5b3a8c','#f0eee4','#3f6b3a','#a63a2c','#4a5a6a','#c9a24b'],WALKON=new Set([1,2,3,8,9,10,12,14]);
 const folk={list:[],t:0,parts:[['robe',.56,.78,.34,0,.72,0],['head',.42,.5,.42,0,1.36,0,'#c99873'],['nose',.12,.2,.12,0,1.25,.26,'#b5805c'],['arms',.7,.2,.26,0,.98,.18],['left',.2,.36,.22,-.13,.18,0,'#4a3527'],['right',.2,.36,.22,.13,.18,0,'#4a3527']].map(([n,w,h,d,x,y,z,c])=>{const m=new THREE.InstancedMesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color:c||'#fff'}),FOLK);m.frustumCulled=false;m.castShadow=true;m.visible=false;scene.add(m);return{n,x,y,z,m,own:!c}})};
 const footing=(x,z)=>{if(x<0||z<0||x>=WS||z>=WS||!WALKON.has(town.paths.get(x+','+z)%100))return-1;const y=G.ht(x,z),v=G.vox[x+P+DX*(z+P)+LAYER*(y-1+YB)];return v&&REG[v].kind!=='cube'||G.cellAt(x,y,z)||G.cellAt(x,y+1,z)?-1:y};
 var folkT=0;function folkSoon(){clearTimeout(folkT);if(motion)folkT=setTimeout(gather,400)}
-function gather(){ // some villagers for every place that has houses and streets
+function gather(){gatherLife(); // some villagers for every place that has houses and streets
   const l=[];if(town.cells.size)for(const k of town.paths.keys()){const[x,z]=num(k);if((x*7+z*13)%29===0&&footing(x,z)>=0)l.push([x,z])}
   const n=Math.min(FOLK,Math.floor(l.length/2),Math.ceil(town.cells.size/3));folk.list=folk.list.filter(f=>footing(f.x,f.z)>=0).slice(0,n);
   for(let i=folk.list.length;i<n;i++){const[x,z]=l[Math.floor((i+.5)/n*l.length)];folk.list.push({x,z,px:x,pz:z,y:G.ht(x,z),d:i&3,u:1,wait:i%5*.4,c:ROBES[i*5%ROBES.length],sp:.9+i%4*.18,a:0})}
@@ -139,6 +139,7 @@ function gather(){ // some villagers for every place that has houses and streets
 }
 const FM4=new THREE.Matrix4(),FR=new THREE.Matrix4(),FO=new THREE.Matrix4();
 function people(t){ // called for each picture while Motion is on
+  wildlife(t);
   const out=motion&&hour>=6&&hour<=20&&!!G;for(const p of folk.parts)p.m.visible=out&&folk.list.length>0;if(!out)return;const dt=Math.min(.1,Math.max(0,t-folk.t));folk.t=t;let n=0;
   for(const f of folk.list){
     if(f.wait>0)f.wait-=dt;else{f.u+=dt*f.sp;if(f.u>=1){f.px=f.x;f.pz=f.z;f.u=0;const go=e=>{const[a,b]=DV[e],y=footing(f.x+a,f.z+b);return y>=0&&Math.abs(y-G.ht(f.x,f.z))<2&&!folk.list.some(o=>o!==f&&o.x===f.x+a&&o.z===f.z+b)},s=Math.random();let o=[f.d,(f.d+1)&3,(f.d+3)&3];if(s<.08)o=[o[1],o[2],o[0]];else if(s<.16)o=[o[2],o[1],o[0]];const e=o.find(go)??(go((f.d+2)&3)?(f.d+2)&3:-1);if(e<0||s>.985){f.u=1;f.wait=1+Math.random()*3}else{f.d=e;f.x+=DV[e][0];f.z+=DV[e][1]}}}

@@ -15,6 +15,8 @@ Place a single room and the walls, roofs, doors and furniture sort themselves ou
 | ![A ski village with a chair lift](docs/ski-village.png) | ![A vineyard](docs/vineyard.png) |
 | ![A village railway station](docs/railway.png) | ![A town on land from a Minecraft world](docs/own-land.png) |
 | ![Making a style](docs/own-style.png) | ![A caravan stop](docs/caravan.png) |
+| ![A Nether village](docs/nether.png) | ![An End town](docs/end.png) |
+| ![A farm with pens and machines](docs/working-farm.png) | ![An egg coop and a cane farm](docs/farm-machines.png) |
 | ![A town wall round a village](docs/town-wall.png) | ![A street of shops](docs/shops.png) |
 | ![A ruined tower and wall](docs/ruins-old.png) | ![A desert town wall](docs/desert-wall.png) |
 | ![A village in winter](docs/winter.png) | ![A village in autumn](docs/autumn.png) |
@@ -48,13 +50,17 @@ Place a single room and the walls, roofs, doors and furniture sort themselves ou
 - **Safe from monsters**: shows every spot dark enough for them, and puts up lanterns until there is none left
 - **Room for villagers**: beds, work for twelve trades and a village bell, with a count of who could live there
 - **People in the streets** while Motion is on. They are only for show and are not exported
-- **Ten themes** that mix freely: medieval, modern, Japanese, desert, seaside, cyberpunk, Nordic, steampunk, dwarven and elven
+- **Twelve themes** that mix freely: medieval, modern, Japanese, desert, seaside, cyberpunk, Nordic, steampunk, dwarven, elven, Nether and End
 - **Landmarks**: whole buildings in one click, from a cottage or castle to a pyramid, Ferris wheel, clock hall or airship dock
 - **Three room sizes** that join up into one building
 - **Tools** for terrain, water, stairs, bridges at any angle, decks, canopies, paths and decorations
-- **79 discoveries**: designs that appear only when you build in certain shapes, such as a town gate between two towers. Some need two themes side by side, and some are hidden rooms with a story
+- **90 discoveries**: designs that appear only when you build in certain shapes, such as a town gate between two towers. Some need two themes side by side, and some are hidden rooms with a story
+- **Nether and End themes**, made only of blocks you can collect and place in survival
+- **Farms that work**: an automatic sugar cane farm, an egg coop, a furnace house and animal pens
+- **Buildings as a code**: copy a house as one short line of text and paste it into another town
+- **Life in the streets**: villagers, animals, boats and mine carts move about while you build (they are not exported)
 - **Shops**: twelve trades with their own furniture, a villager's work block and a named sign that is exported with its text
-- **Town walls** in ten themes, with towers you can climb, gates where paths pass and arches over water
+- **Town walls** in twelve themes, with towers you can climb, gates where paths pass and arches over water
 - **Old, overgrown or ruined**: weather any house, wall or bridge, piece by piece
 - **Four seasons** for the whole town, with coloured trees, snow or blossom, exported with it
 - **Working redstone**: a drawbridge and a secret library with real levers, water lifts, and lamp posts that switch on at night

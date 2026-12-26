@@ -3,7 +3,7 @@
   function room(q,dx,dy,dz){return byKey.get(q.l+':'+(q.x+dx)+','+(q.y+dy)+','+(q.z+dz))}
   function sails(q,d){ // a mill on a hilltop
     const {M,Y,H,S,m,o}=q,[hx,hz]=at(q,d,M,2),cy=Y+H-2,R=Math.min(S+1,cy-ht(hx,hz)-3);if(R<3)return false;
-    const tech=m.t===1||m.t===5,arm=m.t===1?B('white_concrete'):m.t===5?neon(m.neon):B('dark_oak_fence'),cl=m.t===1?0:m.t===5?0:B(m.t===3?'orange_wool':'white_wool');
+    const tech=m.t===1||m.t===5,arm=m.t===1?B('white_concrete'):m.t===5?neon(m.neon):B(m.t===10?'nether_brick_fence':'dark_oak_fence'),cl=m.t===1?0:m.t===5?0:B(m.t===3?'orange_wool':m.t===10?'red_wool':m.t===11?'magenta_wool':'white_wool');
     const[ax,az]=at(q,d,M,1);over(ax,cy,az,tech?B('smooth_quartz'):log('dark_oak_log',d&1?'x':'z'),o);over(hx,cy,hz,tech?B('smooth_quartz'):log('dark_oak_log',d&1?'x':'z'),o);
     for(const[u,v,su,sv]of[[1,0,0,1],[0,1,-1,0],[-1,0,0,-1],[0,-1,1,0]])for(let k=1;k<=R;k++){if(m.t===1&&u===0&&v===-1)continue;for(let w=0;w<(k>1&&cl?S>5?3:2:1);w++){const[x,z]=at(q,d,M+u*k+su*w,2);if(!cellAt(x,cy+v*k+sv*w,z))over(x,cy+v*k+sv*w,z,w?cl:arm,o)}}
     return true;
@@ -28,6 +28,7 @@
             if(m.castle){const[x,z]=at(base,free,M,4);buildDeco({x,y:0,g:1,z,k:'graves',s:S>5?1:0,r:0,th:0},o);finds.add('Old graveyard')}
             else if(t===1){const[x,z]=at(base,free,M,S>5?5:4);buildDeco({x,y:0,g:1,z,k:'pool',s:S>7?1:0,r:free&1,th:1},o);finds.add('Private pool')}
             else if(t===5){for(let a=0;a<S;a++)for(let k=3;k<=D;k+=2){p(a,k,0,B('iron_bars'));p(a,k,1,B('daylight_detector'))}finds.add('Solar farm')}
+            else if(t>9){strangeGarden(q,base,free,D);finds.add(t===10?'Wart garden':'Stone garden')}
             else{
               for(let a=-1;a<=S;a++)for(let k=2;k<=D+1;k++){const rim=a===-1||a===S||k===2||k===D+1;if(rim){if(!(k===2&&a===M))p(a,k,0,B(t===2?'cherry_fence':t===3?'acacia_fence':t===4?'birch_fence':'spruce_fence'))}
                 else if(k%3===1)p(a,k,-1,B('water'));else{p(a,k,-1,B('farmland',{moisture:'7'}));p(a,k,0,B(['wheat','carrots','potatoes'][(a+k*2)%3],{age:'7'}))}}
@@ -37,7 +38,7 @@
         // alone in the water: a walkway all round
         if(base.g&&[0,1,2,3].every(d=>[1,3,5].every(k=>wet(...at(base,d,M,k))))){
           for(let i=-2;i<S+2;i++)for(let k=-2;k<S+2;k++){if(i>=0&&k>=0&&i<S&&k<S)continue;const x=X+i,z=Z+k,by=base.Y,rim=i===-2||k===-2||i===S+1||k===S+1,cor=(i===-2||i===S+1)&&(k===-2||k===S+1),gap=Math.abs(i-M)<2||Math.abs(k-M)<2;
-            for(const r of[1,2,3])if(['fence','stairs'].includes(kindAt(x,by+r,z))&&!cellAt(x,by+r,z))over(x,by+r,z,0,o);over(x,by,z,B(t===1?'smooth_quartz':t===5?'gray_concrete':t===2?'mangrove_planks':t===4?'birch_planks':'spruce_planks'),o);
+            for(const r of[1,2,3])if(['fence','stairs'].includes(kindAt(x,by+r,z))&&!cellAt(x,by+r,z))over(x,by+r,z,0,o);over(x,by,z,B(t===1?'smooth_quartz':t===5?'gray_concrete':t===2?'mangrove_planks':t===4?'birch_planks':t===10?'crimson_planks':t===11?'purpur_block':'spruce_planks'),o);
             if(cor){down(x,by-1,z,()=>beam(m),o);over(x,by+1,z,beam(m),o);over(x,by+2,z,B('lantern',{hanging:'false'}),o)}else if(rim&&!gap)over(x,by+1,z,B(t===1?'glass_pane':t===5?'iron_bars':'dark_oak_fence'),o)}
           const[bx,bz]=at(base,1,M,6);buildBoat(bx,ht(bx,bz),bz,0,1,o);finds.add('Lake house');
         }
@@ -64,6 +65,7 @@
       for(let i=-3;i<=3;i++)for(let k=-1;k<2;k++){put(x+i,y,z+k,Math.abs(k)?g:l);if(Math.abs(i)<3)put(x+i,y+1,z+k,g)}for(let i=0;i<6;i++)put(x-4-i,y+(i>3?1:0),z,g);
       for(let i=0;i<4;i++){put(x+3+(i>>1),y+1+i,z,g);if(i)put(x+2+(i>>1),y+2+i,z,B('orange_concrete'))}for(let i=4;i<8;i++)for(let k=i<6?-1:0;k<=(i<6?1:0);k++){put(x+i,y+5,z+k,g);if(i<7)put(x+i,y+6,z+k,g)}for(const k of[-1,1])put(x+5,y+6,z+k,B('yellow_concrete'));put(x+8,y+5,z,B('orange_stained_glass'));put(x+9,y+5,z,B('yellow_stained_glass'));
       for(const s of[-1,1])for(let e=2;e<9;e++)for(let i=-2+(e>>2);i<=2-(e>>1)+1;i++)put(x+i,y+1+(e<6?e>>1:5-(e>>1)+1),z+s*e,i===2-(e>>1)+1?g:w);finds.add('A dragon');
+    }else if(t>9){strangeVisitor(q,T,put);
     }else if(t===6){longship((a,b,c,id)=>put(X+M+a,T+S+4+b,Z+S+7+c,id),8);finds.add('Flying longship')
     }else if(t===8){ // a hammer the size of a house, hanging over its anvil
       const x=X+M,z=Z+M,y=T+S+3;for(let i=-3;i<=3;i++)for(let k=-1;k<2;k++)for(let r=0;r<3;r++)put(x+i,y+4+r,z+k,B(Math.abs(i)===3||Math.abs(i)===1?'gold_block':'iron_block'));for(let r=7;r<15;r++)put(x,y+r,z,B(r%3?'dark_oak_planks':'gold_block'));put(x,y+15,z,B('sea_lantern'));for(let i=-2;i<3;i++)for(let k=-1;k<2;k++){put(x+i,y,z+k,B('polished_andesite'));if(Math.abs(i)<2)put(x+i,y-1,z+k,B('iron_block'))}for(let n=0;n<7;n++)put(x+Math.round(Math.cos(n*.9)*3),y+1+n%3,z+Math.round(Math.sin(n*.9)*3),B('orange_stained_glass'));finds.add('Hammer of the deep')

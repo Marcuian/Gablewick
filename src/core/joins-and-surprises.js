@@ -77,6 +77,7 @@
           for(let i=-2;i<S+2;i++)for(let k=-2;k<S+2;k++){const e=Math.hypot(i-M,k-M);if(e<=M+2.4&&e>M+1.3)add(X+i,Y+2,Z+k,B((i+k*3+20)%4===0?'sea_lantern':'gold_block'),o)}for(const[a,b]of[[0,0],[S-1,0],[0,S-1],[S-1,S-1]]){let y=T;while(get(X+a,y,Z+b)&&y<T+12)y++;over(X+a,y,Z+b,B('gold_block'),o);over(X+a,y+1,Z+b,B('campfire',{facing:'north',lit:'true',signal_fire:'true'}),o)}finds.add('Rune beacon')}
         else if(m.t===9){ // a star held in a crown of branches
           let y=T+S+6;while(y>T&&!get(X+M,y,Z+M))y--;for(let r=1;r<5;r++)set(X+M,y+r,Z+M,B('birch_fence'),o);for(const[a,b]of DV)for(let r=0;r<5;r++){const e=Math.round(Math.sin((r+.6)/5*3.1)*2.4);add(X+M+a*e,y+3+r,Z+M+b*e,LEAF('birch'),o)}set(X+M,y+5,Z+M,B('sea_lantern'),o);for(const[a,b]of DV)over(X+M+a,y+5,Z+M+b,B('white_stained_glass'),o);over(X+M,y+6,Z+M,B('white_stained_glass'),o);finds.add('Star lantern')}
+        else if(m.t===10)soulBeacon(q,T);else if(m.t===11)voidSpire(q,T);
         else if(!m.look){ // clock faces below an open belfry
           const c=byKey.get(q.l+':'+q.x+','+(q.y-1)+','+q.z),R=S>5?2:1,cy=c.Y+2;
           for(let d=0;d<4;d++){
@@ -117,7 +118,7 @@
         for(let k=1;k<=S;k++){const[x,z]=at(q,d,M,k),h=rnd(x,y,z,171);
           if(t===3){for(const a of[-1,0,1]){const[p,r]=at(q,d,M+a,k);over(p,y+1,r,B(a?'white_wool':k&1?'orange_wool':'cyan_wool'),o)}}
           else if(t===5){over(x,y+1,z,B((k&1?m.neon:m.neon2)+'_stained_glass_pane'),o)}
-          else{over(x,y+1,z,B(t===1?'iron_bars':t===2?'spruce_fence':'dark_oak_fence'),o);if(t===2||t===1||t>5){if(k%2===0)over(x,y,z,B(t===1?'sea_lantern':'lantern',t===1?{}:{hanging:'true'}),o)}else if(k>1&&k<S&&h<.8)over(x,y,z,B(cols[Math.floor(h*7.4)%6]+'_stained_glass_pane'),o)}
+          else{over(x,y+1,z,B(t===1||t===11?'iron_bars':t===2?'spruce_fence':t===10?'nether_brick_fence':'dark_oak_fence'),o);if(t===2||t===1||t>5){if(k%2===0)over(x,y,z,B(t===1?'sea_lantern':'lantern',t===1?{}:{hanging:'true'}),o)}else if(k>1&&k<S&&h<.8)over(x,y,z,B(cols[Math.floor(h*7.4)%6]+'_stained_glass_pane'),o)}
         }
         finds.add(t===0||t===4?'Washing line':t===3?'Shaded lane':'Lights over the lane');
       }
@@ -131,11 +132,11 @@
     }
   }
   function treehouse(q){ // a single room high in the air grows a trunk instead of stilts
-    const {X,Y,Z,S,M,m,o}=q,r=S>5?1:0,tech=m.t===1||m.t===5,cx=X+M,cz=Z+M,g=ht(cx,cz),bark=tech?0:m.t===2?'cherry_log':m.t===3?'acacia_log':'oak_log',lf=m.t===2?'cherry':m.t===3?'acacia':'oak';
+    const {X,Y,Z,S,M,m,o}=q,r=S>5?1:0,tech=m.t===1||m.t===5,cx=X+M,cz=Z+M,g=ht(cx,cz),bark=tech?0:m.t===10?'crimson_stem':m.t===11?'purpur_pillar':m.t===2?'cherry_log':m.t===3?'acacia_log':'oak_log',lf=m.t===2?'cherry':m.t===3?'acacia':'oak';
     for(let i=-r;i<=r;i++)for(let k=-r;k<=r;k++)if(!r||Math.abs(i)+Math.abs(k)<2)down(cx+i,Y-1,cz+k,(a,y,b)=>tech?((y-g)%5===3?(m.t===5?neon(m.neon):B('sea_lantern')):B(m.wall)):log(bark),o);
     if(!tech){
       for(const[a,b]of DV){for(let e=r+1;e<=M+1;e++)add(cx+a*e,Y-1-(e<M?1:0),cz+b*e,log(bark,a?'x':'z'),o);for(let y=0;y<2+r;y++)add(cx+a*(r+1),g+y,cz+b*(r+1),log(bark),o);add(cx+a*(r+2),g,cz+b*(r+2),log(bark,a?'x':'z'),o)}
-      for(let i=-M-3;i<=M+3;i++)for(let k=-M-3;k<=M+3;k++)for(let y=-3;y<=3;y++){const e=Math.max(Math.abs(i),Math.abs(k)),h=rnd(cx+i,Y+y,cz+k,172);if(e<M&&y<-1&&h<.35||e>=M&&h<.62-(e-M)*.13-Math.abs(y+1)*.09)add(cx+i,Y+y-1,cz+k,LEAF(lf),o)}
+      for(let i=-M-3;i<=M+3;i++)for(let k=-M-3;k<=M+3;k++)for(let y=-3;y<=3;y++){const e=Math.max(Math.abs(i),Math.abs(k)),h=rnd(cx+i,Y+y,cz+k,172);if(e<M&&y<-1&&h<.35||e>=M&&h<.62-(e-M)*.13-Math.abs(y+1)*.09)add(cx+i,Y+y-1,cz+k,m.t===10?B(h<.06?'shroomlight':'nether_wart_block'):m.t===11?B(h<.3?'purple_stained_glass':'magenta_stained_glass'):LEAF(lf),o)}
     }else for(let i=-M;i<=M;i++)for(let k=-M;k<=M;k++)if(Math.abs(i)+Math.abs(k)<=M)add(cx+i,Y-1,cz+k,B(m.wall),o);
     const lx=cx+r+1;let y0=ht(lx,cz);for(let y=y0;y<=Y;y++){if(!isOp(get(lx-1,y,cz))&&y<Y)continue;if(y<Y)over(lx,y,cz,B('ladder',{facing:'east'}),o);else set(lx,y,cz,B('ladder',{facing:'east'}),o)}
     finds.add(tech?'Tower on a stem':'Tree house');
