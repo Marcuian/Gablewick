@@ -52,7 +52,7 @@ function generate(town,opt,prev,area){ // area: only this rectangle is built aga
   const add=(x,y,z,id,o)=>{if(inb(x,y,z)&&!vox[ix(x,y,z)]&&!cellAt(x,y,z))set(x,y,z,id,o)};
   const over=(x,y,z,id,o)=>{if(y>=-YB&&!cellAt(x,y,z))set(x,y,z,id,o)}; // replaces outdoor details, never rooms
   const mix=(t,x,y,z)=>{let r=rnd(x,y,z,9);if(y-ht(x,z)<3)r=1-(1-r)*(y-ht(x,z)<1?.5:.75);return B(t.find(m=>r<=m[0])[1])};
-  const worn=(m,x,y,z)=>{const w=WORN[m];return w&&rnd(x,y,z,13)<w[1]?w[0]:m};
+  const worn=(m,x,y,z)=>{const w=WORN[m];if(!w)return m;const c=rnd(x>>1,y,z>>1,13);let s=0;for(const[n,p]of w){s+=p*1.5;if(c<s)return rnd(x,y,z,14)<.67?n:m}return m}; // patches along the courses, not single specks
 
   const inWorld=(x,z)=>x>=0&&z>=0&&x<WS&&z<WS;
   // a post or pier: goes down through air and water until it meets something solid
@@ -65,7 +65,7 @@ function generate(town,opt,prev,area){ // area: only this rectangle is built aga
   for(const[k,c]of town.cells){
     const old=byKey.get(k);if(part&&old&&!inZone(old,0))continue;
     const[l,x,y,z]=old?[old.l,old.x,old.y,old.z]:parseKey(k),L=town.lats[l]; if(!L)continue; const b=boxOf(L,x,y,z);
-    const q={key:k,l,x,y,z,c,m:STYLES[c],...b,M:b.S>>1,o:0,g:false,cell:true,job:town.jobs.get(k)||'',f:formOf(town.forms.get(k))}; {const w=byKey.get(k);if(w&&w.furn){q.furn=w.furn;q.stuck=w.stuck;q.look=w.look}} q.o=idOf(k,q);byKey.set(k,q);rooms.push(q);
+    const q={key:k,l,x,y,z,c,m:STYLES[c],...b,M:b.S>>1,bal:null,o:0,g:false,cell:true,job:town.jobs.get(k)||'',f:formOf(town.forms.get(k))}; {const w=byKey.get(k);if(w&&w.furn){q.furn=w.furn;q.stuck=w.stuck;q.look=w.look}} q.o=idOf(k,q);byKey.set(k,q);rooms.push(q);
     if(!part||b.X+b.S>rx0&&b.X<=rx1&&b.Z+b.S>rz0&&b.Z<=rz1)for(let j=0;j<q.H;j++)for(let k2=0;k2<q.S;k2++)for(let i=0;i<q.S;i++)if(inR(q.X+i,q.Z+k2)&&inb(q.X+i,q.Y+j,q.Z+k2)){const n=ix(q.X+i,q.Y+j,q.Z+k2);occ[n]=q.o;if(own[n]===NONE){touched.push(n);own[n]=q.o}}
   }
   if(part){ // whole storeys, so that a long terrace agrees on its doors
@@ -166,6 +166,7 @@ function generate(town,opt,prev,area){ // area: only this rectangle is built aga
       const [wx,wz]=at(q,d,M,1), bury=ht(wx,wz)-Y, shore=g&&!!wet(wx,wz)&&!surf.has(wx+','+wz), base=a=>{const p=at(q,d,a,1);return wet(...p)&&!surf.has(p+'')?null:standAt(...p)-Y}; // where the ground meets this wall
       const deck=isF||(front&&(!foreign.includes(d)||d===foreign[0])), door=deck||doors.has(fk), openAir=!n&&(!low||front)&&bury<3;
       const balcony=openAir&&!low&&!door&&!g&&(q.f.b.has(d)||!q.f.w.has(d)&&!m.castle&&S>5&&R(x,y*3+d,z,14)<.17&&!nb(q,d,1)&&!surf.has(wx+','+wz)&&m.look!=='japanese');
+      if(balcony)(q.bal||(q.bal=new Set())).add(d);
       const v=R(x,y*7+d,z,1), f=opp(d); let win=[],stud=[],shut=false;
       if(openAir&&!door&&!balcony){
         if(m.castle)win=[M];
@@ -336,6 +337,7 @@ function generate(town,opt,prev,area){ // area: only this rectangle is built aga
       const wm=e.rake||white?mat:m.t===10?mat:worn(mat,bx,T+h,bz);if(e.steep&&h>=0){put(h,B(white?'snow_block':FULL[mat]));put(h+1,f<0?slab(wm):stairs(wm,f))}else put(h,f<0?(e.rake?B(FULL[mat]):slab(wm)):stairs(wm,f));
       if(f<0&&e.rake&&!e.inside&&e.steep&&m.t===6){const[ox,oz]=DV[e.out],top=T+h+1;if(!cellAt(bx,top,bz)&&!cellAt(bx+ox,top,bz+oz)){set(bx,top,bz,B(FULL[mat]),o);add(bx+ox,top,bz+oz,stairs(mat,opp(e.out),'top'),o);add(bx+ox,top+1,bz+oz,B('dark_oak_fence'),o)}if(h>2)put(h-1,B('lantern',{hanging:'true'}))}
       else if(f<0&&e.rake&&!e.inside){if(!cellAt(bx,T+h+1,bz))put(h+1,B(mat==='stone_brick'?'cobblestone_wall':'dark_oak_fence'));if(h>1&&rnd(bx,T,bz,24)<.5)put(h-1,B('lantern',{hanging:'true'}))}
+      if(e.rake&&!e.inside&&!e.steep&&f>=0&&h>0)put(h-1,stairs(mat,opp(f),'top')); // a second board under the edge
       if(!e.inside)continue;
       const cx=fx(bx),cz=fz(bz),i=bx-L.ox-cx*S,k=bz-L.oz-cz*S; let lowest=h;
       if((i===0&&!mask(cx-1,cz))||(i===S-1&&!mask(cx+1,cz))||(k===0&&!mask(cx,cz-1))||(k===S-1&&!mask(cx,cz+1)))lowest=-1;
@@ -536,6 +538,7 @@ function generate(town,opt,prev,area){ // area: only this rectangle is built aga
   nature();
   if(opt.furn!==false)interiors();
   if(town.jobs.size)shopFronts();
+  dressUp();
   // deep water, poured in last
   if(town.sea.size)for(const[k,v]of near(town.sea,0)){const[x,z]=num(k),L=v%100,lo=Math.floor(v/100),h=ht(x,z);if(!inWorld(x,z))continue;for(let y=Math.max(lo,h);y<L;y++)if(!get(x,y,z)&&!cellAt(x,y,z))set(x,y,z,B('water'),GR);if(!lo&&!cellAt(x,h-1,z)&&!town.paths.has(k)){const r=rnd(x>>2,2,z>>2,62);const n=REG[get(x,h-1,z)].name;if(n==='air'||n==='grass_block')set(x,h-1,z,B(r<.5?'sand':r<.72?'gravel':r<.85?'clay':'andesite'),GR)}}
   // coral dies when no water touches it, so the hearts of big clumps are plain stone

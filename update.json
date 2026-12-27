@@ -1,19 +1,21 @@
 {
- "version": "3.1.0",
+ "version": "3.2.0",
  "shell": 45,
  "notes": [
-  "New towns, cities and villages no longer look alike: outline, blocks, streets, squares, river and coast are different every time",
-  "New map has a Layout choice: grid, old town, round, along one road, two centres, star or free form. Surprise me never picks the same one twice in a row",
-  "Every town has its own favourite house styles and its own mix of parks, busy and quiet areas. Some have a castle inside, and most have fields outside",
-  "Villages can have a crossroads, a side lane, several lanes or a loop, and the green is no longer always in the middle"
+  "Houses have far more detail, in every theme: posts that stand out from the wall, window hoods, sills and shutters, corner stones and a ledge under the gable",
+  "Balconies are planted and lit, and many have a small roof on posts",
+  "Blank ground floor walls get a lean-to with barrels, logs and hay, or something green climbing up",
+  "Medium and large timber houses can have a gabled roof over the front door",
+  "Roofs mix two or three matching materials in patches, and gables have thicker edges",
+  "All of it uses survival blocks and makes way for doors, stairs, bridges, signs and canopies. Towns you saved earlier get the new look when you open them"
  ],
  "files": {
   "icon.png": "6ea6003e07f9d553e139c561e95424cbad984bbc500707c67e0bad20dfa7c0f9",
   "main.js": "69ab61123f9bbd80c395165365dadfaf500d4652759a66e9576bea8e7713e505",
   "preload.js": "b2a9c71acfa39de1635a79d96ff7d74acc0b48a5040898e303556c10e8d347ec",
   "ui/LICENSE-three.txt": "852e0e8699169bf9f6fdc6bda3e682d078dcbc738b5d33e74df594721bff271d",
-  "ui/app.js": "4a6b147f13bfb9c60d5a6427dc6bac53ff1045471bc07e30945adeb5322037ca",
-  "ui/core.js": "f0ddd94393253512b12ee39ab8a74227e1c1b18b3c7f9e797f189a3166802103",
+  "ui/app.js": "0db42a940799ca77c9710bd1dcef3fc67168158810ca69e4fcfffa7a912ad11a",
+  "ui/core.js": "6cecc47d2dda911f53aa532043b5674ae5e37f584710ff30960dee82e7026c9b",
   "ui/fonts/LICENSE-alegreya-sans.txt": "88e1533e966154efb4a5279bbbc919d94e85d2a0d864849ecd6e1506b74a38c2",
   "ui/fonts/LICENSE-grenze-gotisch.txt": "9cf7c9ed6ffce550b62663cf49e61869d288ccd218d4ff472a7b721c61c9456a",
   "ui/fonts/alegreya-sans-latin-500-normal.woff2": "55b61d22cc7afd0bca94d17a84f0e92963b8f5216dbfbde56b2f6cf530c9b2dd",

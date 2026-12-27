@@ -326,3 +326,8 @@ test('no two new towns are alike, and every layout hangs together',()=>{
 
 
 test('every new town and village has a bell',()=>{for(const kind of['town','village','large'])for(let n=1;n<25;n++){const t=T.newTown();let id=1;T.city(t,{R:dice(n*5),add:i=>{i.id=id++;t.items.push(i)}}).place(kind,[n%12],['none','river','coast','island'][n%4]);assert.ok(t.items.some(i=>i.k==='bellpost'),kind+' '+n)}});
+test('the finishing touches stand in every style: a post on the wall, no lantern on leaves, doors kept clear',()=>{
+  T.STYLES.forEach((s,c)=>{if(!s||s.mine)return;for(const size of[0,1,2]){const t=T.newTown();for(const[x,z,n]of[[20,20,3],[21,20,2],[21,21,1]])for(let y=0;y<n;y++)t.cells.set(`s${size}:${x},${y},${z}`,c);const g=T.generate(t,opt),LY=g.DX*g.DZ;
+    for(const i of g.touched){const b=T.REG[g.vox[i]];if(!b||!g.vox[i])continue;if(b.kind==='lantern'&&b.p.hanging==='false'){const u=T.REG[g.vox[i-LY]].name;assert.ok(u!=='air'&&!u.endsWith('_leaves'),s.name+' lantern on '+u)}
+      if(b.kind==='door'&&b.p.half==='lower'){const f=['north','south','east','west'].indexOf(b.p.facing),o=[g.DX,-g.DX,-1,1][f];const e=T.REG[g.vox[i+o+LY]];assert.ok(!g.vox[i+o+LY]||e.kind!=='cube',s.name+' door blocked by '+e.name)}}}});
+});

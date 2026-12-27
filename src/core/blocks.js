@@ -83,7 +83,7 @@ const STYLES=[null,
  {name:'Clay',wall:'orange_terracotta',frame:'spruce_log',base:COB,roof:'nether_brick',trim:'spruce',css:['#472027','#a95a2b']},
  {name:'Cobble',wall:'cobblestone',frame:'spruce_log',base:COB,roof:'spruce',trim:'dark_oak',css:['#7b5836','#8a8a88']}];
 // a roof gets a few tiles of a second, similar material so it looks repaired and weathered
-const WORN={brick:['acacia',.06],stone_brick:['cobblestone',.12],nether_brick:['dark_oak',.12],spruce:['dark_oak',.13],dark_oak:['spruce',.1]};
+const WORN={brick:[['granite',.08]],stone_brick:[['cobblestone',.14],['andesite',.12]],nether_brick:[['dark_oak',.12]],spruce:[['dark_oak',.12]],dark_oak:[['spruce',.1]],deepslate_tile:[['deepslate_brick',.16],['cobbled_deepslate',.12]],mossy_cobblestone:[['cobblestone',.15],['mossy_stone_brick',.15]],waxed_cut_copper:[['waxed_exposed_cut_copper',.16]],waxed_oxidized_cut_copper:[['waxed_weathered_cut_copper',.16]],polished_blackstone_brick:[['deepslate_tile',.18]],red_nether_brick:[['nether_brick',.12]]};
 const FULL={brick:'bricks',stone_brick:'stone_bricks',nether_brick:'nether_bricks',spruce:'spruce_planks',dark_oak:'dark_oak_planks'};
 function rnd(a,b,c,d=0){let h=Math.imul(a+101,374761393)^Math.imul(b+57,668265263)^Math.imul(c+31,2147483647-90)^Math.imul(d+7,1274126177);h=Math.imul(h^h>>>13,1274126177);h^=h>>>16;h=Math.imul(h,2246822519);return((h^h>>>15)>>>0)/4294967296}
 

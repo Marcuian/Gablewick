@@ -83,7 +83,7 @@ const STYLES=[null,
  {name:'Clay',wall:'orange_terracotta',frame:'spruce_log',base:COB,roof:'nether_brick',trim:'spruce',css:['#472027','#a95a2b']},
  {name:'Cobble',wall:'cobblestone',frame:'spruce_log',base:COB,roof:'spruce',trim:'dark_oak',css:['#7b5836','#8a8a88']}];
 // a roof gets a few tiles of a second, similar material so it looks repaired and weathered
-const WORN={brick:['acacia',.06],stone_brick:['cobblestone',.12],nether_brick:['dark_oak',.12],spruce:['dark_oak',.13],dark_oak:['spruce',.1]};
+const WORN={brick:[['granite',.08]],stone_brick:[['cobblestone',.14],['andesite',.12]],nether_brick:[['dark_oak',.12]],spruce:[['dark_oak',.12]],dark_oak:[['spruce',.1]],deepslate_tile:[['deepslate_brick',.16],['cobbled_deepslate',.12]],mossy_cobblestone:[['cobblestone',.15],['mossy_stone_brick',.15]],waxed_cut_copper:[['waxed_exposed_cut_copper',.16]],waxed_oxidized_cut_copper:[['waxed_weathered_cut_copper',.16]],polished_blackstone_brick:[['deepslate_tile',.18]],red_nether_brick:[['nether_brick',.12]]};
 const FULL={brick:'bricks',stone_brick:'stone_bricks',nether_brick:'nether_bricks',spruce:'spruce_planks',dark_oak:'dark_oak_planks'};
 function rnd(a,b,c,d=0){let h=Math.imul(a+101,374761393)^Math.imul(b+57,668265263)^Math.imul(c+31,2147483647-90)^Math.imul(d+7,1274126177);h=Math.imul(h^h>>>13,1274126177);h^=h>>>16;h=Math.imul(h,2246822519);return((h^h>>>15)>>>0)/4294967296}
 
@@ -98,7 +98,7 @@ since(2586,`brick_wall>cobblestone_wall mossy_cobblestone_stairs>cobblestone_sta
  crimson_planks>acacia_planks crimson_stem>acacia_log warped_planks>birch_planks warped_trapdoor>spruce_trapdoor shroomlight>glowstone bamboo>jungle_fence birch_trapdoor>spruce_trapdoor acacia_trapdoor>spruce_trapdoor
  red_sandstone_wall>cobblestone_wall stripped_spruce_log>spruce_log stripped_birch_log>birch_log warped_door>birch_door`);
 family(2586,'crimson','acacia',WOODS);family(2586,'warped','birch',['stairs','slab','fence','fence_gate']);since(2586,`soul_lantern>lantern soul_campfire>campfire blackstone>nether_bricks basalt>acacia_log polished_basalt>acacia_log quartz_bricks>quartz_block warped_wart_block>cyan_concrete warped_stem>birch_log end_stone_brick_stairs>sandstone_stairs end_stone_brick_slab>sandstone_slab end_stone_brick_wall>cobblestone_wall`);since(2724,`smooth_basalt>blackstone`);
-since(4325,`leaf_litter>air`);since(2586,`mossy_stone_brick_stairs>stone_brick_stairs mossy_stone_brick_slab>stone_brick_slab mossy_stone_brick_wall>cobblestone_wall cracked_polished_blackstone_bricks>polished_blackstone_bricks cracked_nether_bricks>nether_bricks birch_wall_sign>spruce_wall_sign dark_oak_wall_sign>spruce_wall_sign acacia_wall_sign>spruce_wall_sign jungle_wall_sign>spruce_wall_sign`);since(2724,`moss_block>grass_block moss_carpet>air cracked_deepslate_tiles>deepslate_tiles waxed_exposed_cut_copper>waxed_cut_copper waxed_exposed_cut_copper_stairs>waxed_cut_copper_stairs waxed_exposed_cut_copper_slab>waxed_cut_copper_slab waxed_weathered_cut_copper>waxed_oxidized_cut_copper waxed_weathered_cut_copper_stairs>waxed_oxidized_cut_copper_stairs waxed_weathered_cut_copper_slab>waxed_oxidized_cut_copper_slab`);since(2586,`bubble_column>water kelp>water kelp_plant>water tube_coral_block>blue_concrete brain_coral_block>pink_concrete bubble_coral_block>purple_concrete fire_coral_block>red_concrete horn_coral_block>yellow_concrete polished_diorite_stairs>quartz_stairs polished_diorite_slab>quartz_slab composter>cauldron lectern>bookshelf grindstone>iron_block stonecutter>crafting_table blast_furnace>furnace smoker>furnace cartography_table>crafting_table fletching_table>crafting_table smithing_table>crafting_table loom>crafting_table`);
+since(4325,`leaf_litter>air`);since(2586,`granite_stairs>brick_stairs granite_slab>brick_slab andesite_stairs>stone_brick_stairs andesite_slab>stone_brick_slab`);since(2724,`deepslate_brick_stairs>polished_blackstone_brick_stairs deepslate_brick_slab>polished_blackstone_brick_slab cobbled_deepslate_stairs>polished_blackstone_brick_stairs cobbled_deepslate_slab>polished_blackstone_brick_slab`);since(2586,`mossy_stone_brick_stairs>stone_brick_stairs mossy_stone_brick_slab>stone_brick_slab mossy_stone_brick_wall>cobblestone_wall cracked_polished_blackstone_bricks>polished_blackstone_bricks cracked_nether_bricks>nether_bricks birch_wall_sign>spruce_wall_sign dark_oak_wall_sign>spruce_wall_sign acacia_wall_sign>spruce_wall_sign jungle_wall_sign>spruce_wall_sign`);since(2724,`moss_block>grass_block moss_carpet>air cracked_deepslate_tiles>deepslate_tiles waxed_exposed_cut_copper>waxed_cut_copper waxed_exposed_cut_copper_stairs>waxed_cut_copper_stairs waxed_exposed_cut_copper_slab>waxed_cut_copper_slab waxed_weathered_cut_copper>waxed_oxidized_cut_copper waxed_weathered_cut_copper_stairs>waxed_oxidized_cut_copper_stairs waxed_weathered_cut_copper_slab>waxed_oxidized_cut_copper_slab`);since(2586,`bubble_column>water kelp>water kelp_plant>water tube_coral_block>blue_concrete brain_coral_block>pink_concrete bubble_coral_block>purple_concrete fire_coral_block>red_concrete horn_coral_block>yellow_concrete polished_diorite_stairs>quartz_stairs polished_diorite_slab>quartz_slab composter>cauldron lectern>bookshelf grindstone>iron_block stonecutter>crafting_table blast_furnace>furnace smoker>furnace cartography_table>crafting_table fletching_table>crafting_table smithing_table>crafting_table loom>crafting_table`);
 since(2724,`calcite>white_concrete deepslate_tiles>polished_blackstone_bricks deepslate_tile_stairs>polished_blackstone_brick_stairs deepslate_tile_slab>polished_blackstone_brick_slab deepslate_tile_wall>polished_blackstone_brick_wall
  waxed_cut_copper>orange_terracotta waxed_cut_copper_stairs>acacia_stairs waxed_cut_copper_slab>acacia_slab waxed_oxidized_cut_copper>cyan_terracotta waxed_oxidized_cut_copper_stairs>dark_prismarine_stairs waxed_oxidized_cut_copper_slab>dark_prismarine_slab lightning_rod>end_rod amethyst_block>purple_concrete`);
 since(3105,`pearlescent_froglight>shroomlight verdant_froglight>sea_lantern ochre_froglight>glowstone mud_bricks>brown_terracotta mud_brick_stairs>sandstone_stairs mud_brick_slab>sandstone_slab mud_brick_wall>sandstone_wall mangrove_planks>crimson_planks mangrove_log>crimson_stem`);
@@ -539,7 +539,7 @@ function generate(town,opt,prev,area){ // area: only this rectangle is built aga
   const add=(x,y,z,id,o)=>{if(inb(x,y,z)&&!vox[ix(x,y,z)]&&!cellAt(x,y,z))set(x,y,z,id,o)};
   const over=(x,y,z,id,o)=>{if(y>=-YB&&!cellAt(x,y,z))set(x,y,z,id,o)}; // replaces outdoor details, never rooms
   const mix=(t,x,y,z)=>{let r=rnd(x,y,z,9);if(y-ht(x,z)<3)r=1-(1-r)*(y-ht(x,z)<1?.5:.75);return B(t.find(m=>r<=m[0])[1])};
-  const worn=(m,x,y,z)=>{const w=WORN[m];return w&&rnd(x,y,z,13)<w[1]?w[0]:m};
+  const worn=(m,x,y,z)=>{const w=WORN[m];if(!w)return m;const c=rnd(x>>1,y,z>>1,13);let s=0;for(const[n,p]of w){s+=p*1.5;if(c<s)return rnd(x,y,z,14)<.67?n:m}return m}; // patches along the courses, not single specks
 
   const inWorld=(x,z)=>x>=0&&z>=0&&x<WS&&z<WS;
   // a post or pier: goes down through air and water until it meets something solid
@@ -552,7 +552,7 @@ function generate(town,opt,prev,area){ // area: only this rectangle is built aga
   for(const[k,c]of town.cells){
     const old=byKey.get(k);if(part&&old&&!inZone(old,0))continue;
     const[l,x,y,z]=old?[old.l,old.x,old.y,old.z]:parseKey(k),L=town.lats[l]; if(!L)continue; const b=boxOf(L,x,y,z);
-    const q={key:k,l,x,y,z,c,m:STYLES[c],...b,M:b.S>>1,o:0,g:false,cell:true,job:town.jobs.get(k)||'',f:formOf(town.forms.get(k))}; {const w=byKey.get(k);if(w&&w.furn){q.furn=w.furn;q.stuck=w.stuck;q.look=w.look}} q.o=idOf(k,q);byKey.set(k,q);rooms.push(q);
+    const q={key:k,l,x,y,z,c,m:STYLES[c],...b,M:b.S>>1,bal:null,o:0,g:false,cell:true,job:town.jobs.get(k)||'',f:formOf(town.forms.get(k))}; {const w=byKey.get(k);if(w&&w.furn){q.furn=w.furn;q.stuck=w.stuck;q.look=w.look}} q.o=idOf(k,q);byKey.set(k,q);rooms.push(q);
     if(!part||b.X+b.S>rx0&&b.X<=rx1&&b.Z+b.S>rz0&&b.Z<=rz1)for(let j=0;j<q.H;j++)for(let k2=0;k2<q.S;k2++)for(let i=0;i<q.S;i++)if(inR(q.X+i,q.Z+k2)&&inb(q.X+i,q.Y+j,q.Z+k2)){const n=ix(q.X+i,q.Y+j,q.Z+k2);occ[n]=q.o;if(own[n]===NONE){touched.push(n);own[n]=q.o}}
   }
   if(part){ // whole storeys, so that a long terrace agrees on its doors
@@ -653,6 +653,7 @@ function generate(town,opt,prev,area){ // area: only this rectangle is built aga
       const [wx,wz]=at(q,d,M,1), bury=ht(wx,wz)-Y, shore=g&&!!wet(wx,wz)&&!surf.has(wx+','+wz), base=a=>{const p=at(q,d,a,1);return wet(...p)&&!surf.has(p+'')?null:standAt(...p)-Y}; // where the ground meets this wall
       const deck=isF||(front&&(!foreign.includes(d)||d===foreign[0])), door=deck||doors.has(fk), openAir=!n&&(!low||front)&&bury<3;
       const balcony=openAir&&!low&&!door&&!g&&(q.f.b.has(d)||!q.f.w.has(d)&&!m.castle&&S>5&&R(x,y*3+d,z,14)<.17&&!nb(q,d,1)&&!surf.has(wx+','+wz)&&m.look!=='japanese');
+      if(balcony)(q.bal||(q.bal=new Set())).add(d);
       const v=R(x,y*7+d,z,1), f=opp(d); let win=[],stud=[],shut=false;
       if(openAir&&!door&&!balcony){
         if(m.castle)win=[M];
@@ -823,6 +824,7 @@ function generate(town,opt,prev,area){ // area: only this rectangle is built aga
       const wm=e.rake||white?mat:m.t===10?mat:worn(mat,bx,T+h,bz);if(e.steep&&h>=0){put(h,B(white?'snow_block':FULL[mat]));put(h+1,f<0?slab(wm):stairs(wm,f))}else put(h,f<0?(e.rake?B(FULL[mat]):slab(wm)):stairs(wm,f));
       if(f<0&&e.rake&&!e.inside&&e.steep&&m.t===6){const[ox,oz]=DV[e.out],top=T+h+1;if(!cellAt(bx,top,bz)&&!cellAt(bx+ox,top,bz+oz)){set(bx,top,bz,B(FULL[mat]),o);add(bx+ox,top,bz+oz,stairs(mat,opp(e.out),'top'),o);add(bx+ox,top+1,bz+oz,B('dark_oak_fence'),o)}if(h>2)put(h-1,B('lantern',{hanging:'true'}))}
       else if(f<0&&e.rake&&!e.inside){if(!cellAt(bx,T+h+1,bz))put(h+1,B(mat==='stone_brick'?'cobblestone_wall':'dark_oak_fence'));if(h>1&&rnd(bx,T,bz,24)<.5)put(h-1,B('lantern',{hanging:'true'}))}
+      if(e.rake&&!e.inside&&!e.steep&&f>=0&&h>0)put(h-1,stairs(mat,opp(f),'top')); // a second board under the edge
       if(!e.inside)continue;
       const cx=fx(bx),cz=fz(bz),i=bx-L.ox-cx*S,k=bz-L.oz-cz*S; let lowest=h;
       if((i===0&&!mask(cx-1,cz))||(i===S-1&&!mask(cx+1,cz))||(k===0&&!mask(cx,cz-1))||(k===S-1&&!mask(cx,cz+1)))lowest=-1;
@@ -1572,7 +1574,7 @@ function generate(town,opt,prev,area){ // area: only this rectangle is built aga
       if(t===-2){put(T-1,slab(m.roof,'top'));if(tip<=-3)put(T,slab(m.roof));if(tip===-4){put(T,B(FULL[m.roof]));put(T+1,slab(m.roof))}}
       else if(t===-1)put(T,slab(m.roof));
       else if(t===0)put(T,B(FULL[m.roof]));
-      else{put(T+t,flat?B(FULL[m.roof]):stairs(m.roof,f));if(flat)put(T+t+1,slab(m.trim))}
+      else{put(T+t,flat?B(FULL[m.roof]):stairs(worn(m.roof,x,T+t,z),f));if(flat)put(T+t+1,slab(m.trim))}
     }
     for(const q of tops){const M=S>>1,e=hm.get((q.X+M)+','+(q.Z+M));if(e&&e.flat&&[0,1,2,3].every(d=>!nb(q,d))){for(const r of[1,2])set(q.X+M,T+e.t+r,q.Z+M,r===1?B('gold_block'):B('lightning_rod',{facing:'up'}),q.o)}}
   }
@@ -2506,6 +2508,81 @@ function generate(town,opt,prev,area){ // area: only this rectangle is built aga
       for(let i=0;i<S;i++)for(let k=0;k<S;k++)for(let y=T+S*2+4;y>peak;y--)if(get(q.X+i,y,q.Z+k)&&REG[get(q.X+i,y,q.Z+k)].kind!=='fence'){peak=y;break}
       for(const n of q.f.c){const e=S>7?2:1,x=q.X+(n&1?S-1-e:e),z=q.Z+(n&2?S-1-e:e);let y=T+S*2+4;while(y>=T-1&&!get(x,y,z))y--;if(y<T-1||cellAt(x,T,z))continue;const from=Math.max(T,y),hi=Math.max(from+2,Math.min(peak+1,from+4));let ok=true;for(let r=from;r<=hi+1;r++)if(cellAt(x,r,z))ok=false;if(!ok)continue;for(let r=from;r<=hi;r++)set(x,r,z,B(stack),o);set(x,hi+1,z,B('flower_pot'),o)}}
   }
+  // ---- the last hand on every house: posts that stand out from the wall, window frames, porches, planted balconies, lean-tos.
+  // Runs when everything else stands, and only uses the air that is left, so that no stairs, bridge, sign or canopy loses its place
+  function dressUp(){
+    const WAY=new Set(['stairs','bridge','deck','wall']),SOFT=new Set(['button','stairs','slab']),SHUT={dark_oak:'dark_oak',spruce:'spruce'};
+    const way=(x,y,z)=>{for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)for(let r=-3;r<2;r++){const v=get(x+a,y+r,z+b);if(!v)continue;if(REG[v].kind==='door'&&(!a||!b))return true;const it=ents[own[ix(x+a,y+r,z+b)]]?.item;if(it&&(WAY.has(it.t)||it.pts))return true}return false};
+    for(const q of rooms){
+      const {x,y,z,m,o,Y,S,H,M,g,sd}=q;if(q.f.round||q.f.p&&!g)continue;
+      const T=m.look||'',R=(a,b,c,k)=>rnd(a+sd,b,c,k),wood=!T&&!m.castle,stone=!!m.castle||!T&&g&&!!q.up,trim=m.castle?'stone_brick':m.trim,ground=m.castle?SB:m.base,green=!['cyber','nether','end'].includes(T),wall=B(m.wall);
+      for(let d=0;d<4;d++){
+        if(nb(q,d)!==0)continue;const f=opp(d),[wx,wz]=at(q,d,M,1);if(!inWorld(wx,wz)||ht(wx,wz)-Y>=3||!g&&nb(q,d,-1))continue;
+        const door=doors.has(o*4+d)||forced.has(o*4+d),bal=q.bal&&q.bal.has(d),end=[0,1].map(e=>nb(q,(d&1)?(e?2:0):(e?1:3))!==q.c),v=R(x,y*9+d,z,801),v2=R(x,y*5+d,z,802),low=a=>{const p=at(q,d,a,1);return wet(...p)?null:standAt(...p)-Y};
+        const free=(a,r,k=1)=>{const[bx,bz]=at(q,d,a,k);return inWorld(bx,bz)&&inb(bx,Y+r,bz)&&!get(bx,Y+r,bz)&&!cellAt(bx,Y+r,bz)&&Y+r>=ht(bx,bz)},out=(a,r,id,k=1)=>{const[bx,bz]=at(q,d,a,k);if(!inWorld(bx,bz)||Y+r<ht(bx,bz))return false;if(get(bx,Y+r,bz)||cellAt(bx,Y+r,bz))return false;set(bx,Y+r,bz,id,o);return true};
+        const mine=(a,r,k=1)=>{const[bx,bz]=at(q,d,a,k);return inb(bx,Y+r,bz)&&!!get(bx,Y+r,bz)&&own[ix(bx,Y+r,bz)]===o&&!cellAt(bx,Y+r,bz)},swap=(a,r,id,k=1)=>{const[bx,bz]=at(q,d,a,k);set(bx,Y+r,bz,id,o)},back=(a,r)=>get(...((p)=>[p[0],Y+r,p[1]])(at(q,d,a,0)));
+        const lo=d&1?2:1,hi=d&1?0:3; // the way up along the wall, from either end
+        // ---- posts at the corners, and between the houses of a terrace
+        if(!stone&&(S>7&&wood||(d&1)===(q.c&1)))for(const a of[0,S-1]){ // on small houses only the two long sides, so that the wall between stays wide
+          if(!end[a?1:0]&&a)continue;const[px,pz]=at(q,d,a,1);if(!inWorld(px,pz)||cellAt(px,Y,pz)||cellAt(px,Y+H-1,pz)||surf.has(px+','+pz)||way(px,Y+1,pz)||way(px,Y+H-1,pz))continue;
+          const b0=g?low(a):0;if(b0===null||b0>1)continue;if(T==='modern'&&(a?1:0)!==(rnd(q.X,d,q.Z,803)<.5?1:0))continue;if(T==='desert'&&!g||T==='modern'&&!g&&!get(px,Y-1,pz))continue; // a fin runs up from the ground
+          let top=b0;while(top<H&&(free(a,top)||mine(a,top)&&(SOFT.has(kindAt(px,Y+top,pz))||REG[get(px,Y+top,pz)].name.endsWith('_leaves'))&&!(top>=H-(q.up?1:2)&&kindAt(px,Y+top,pz)==='stairs')))top++;if(top-b0<2)continue;
+          for(let r=b0;r<top;r++){let id;
+            if(T==='desert'){if(r>2)break;id=r===2?stairs(m.trim,f):mixAt(m.mix,px,Y+r,pz)}
+            else if(T==='modern')id=B(m.accent);
+            else if(T==='steam')id=r===top-1||r===b0&&!g?B(m.metal):g&&r<=0?B('polished_andesite'):log(m.frame);
+            else if(T==='cyber')id=B(r===1?m.panel:m.frame);
+            else id=g&&r<=(wood?0:-1)?mix(ground,px,Y+r,pz):beam(m);
+            swap(a,r,id)}
+          if(wood&&g&&v2<.4&&top>3&&(a===0)===(v<.5)&&free(a,3,2)&&free(a,2,2)&&!way(...((p)=>[p[0],Y+2,p[1]])(at(q,d,a,2)))&&(low(a)??9)<=0){out(a,3,B('dark_oak_fence'),2);out(a,2,B('lantern',{hanging:'true'}),2)}
+        }
+        // ---- corner stones in the grass
+        if(g&&(wood||m.castle)&&end[1]&&d%2===0)for(const a of[-1,S]){if(!end[a<0?0:1])continue;const[bx,bz]=at(q,d,a,1),h=standAt(bx,bz);if(!inWorld(bx,bz)||wet(bx,bz)||surf.has(bx+','+bz)||town.paths.has(bx+','+bz)||h>Y+1||h<Y-3||way(bx,h+1,bz)||R(bx,1,bz,804)>.72)continue;if(!get(bx,h,bz)&&!cellAt(bx,h,bz))set(bx,h,bz,R(bx,2,bz,804)<.45?slab('cobblestone'):mix(ground,bx,h,bz),o)}
+        // ---- windows get a hood, a sill and sometimes shutters
+        const pane=(a,r)=>{const b=REG[back(a,r)];return b.kind==='pane'||b.name.endsWith('_stained_glass')||b.name==='glass'},cols=[];
+        for(let a=1;a<S-1;a++){let lo2=-1,hi2=-1;for(let r=1;r<H;r++)if(pane(a,r)){if(lo2<0)lo2=r;hi2=r}if(lo2>0)cols.push([a,lo2,hi2])}
+        const lit=new Set(cols.map(c=>c[0]));
+        if(!door&&!bal)for(const[a,r0,r1]of cols){
+          if(r1+1<H&&!m.glazed&&T!=='end'&&T!=='steam')out(a,r1+1,T==='modern'||T==='cyber'?slab(trim,'top'):T==='japanese'?slab(m.roof):stairs(trim,f,'top'));
+          const pots=(!T||T==='modern')&&v2<.35&&free(a,r0),low1=r0<2||T==='end'||T==='steam'?false:out(a,r0-1,slab(trim==='stone_brick'&&wood?'spruce':trim,pots?'top':'bottom')); // a flat sill, so that nothing can stand on it
+          if(low1&&pots&&(!T||(a-M)%2===0))out(a,r0,B(['potted_azure_bluet','potted_poppy','potted_allium','potted_dandelion'][Math.floor(R(x+a,y,z+d,805)*4)]));
+          if((wood||T==='steam')&&!m.castle&&v<.55&&(low1&&!pots||mine(a,r0))&&!lit.has(a-1)&&!lit.has(a+1)&&r1-r0>0)for(const e of[a-1,a+1])if(e>0&&e<S-1)for(let r=r0;r<=r1;r++)if(isOp(back(e,r)))out(e,r,B((T==='steam'?'dark_oak':m.shutter||'spruce')+'_trapdoor',{facing:DIRN[d],half:'bottom',open:'true'}));
+        }
+        // ---- a balcony is lived on: green at the corners, a lantern, and often a little roof on posts
+        if(bal){
+          const rail=REG[get(...((p)=>[p[0],Y+1,p[1]])(at(q,d,M,2)))],roofed=v<.6&&S>5&&T!=='modern'&&T!=='cyber',top=H-2;
+          let ok=roofed;if(ok)for(let a=M-3;a<=M+3&&ok;a++)if(!free(a,top,2)||Math.abs(a-M)===2&&!free(a,2,2))ok=false;
+          if(ok&&rail.kind!=='air'){const rf=m.roof&&m.look!=='desert'?m.roof:trim;for(const a of[M-2,M+2])for(let r=2;r<top;r++)out(a,r,B(T==='nether'?'nether_brick_fence':T==='steam'||T==='end'?'iron_bars':'dark_oak_fence'),2);
+            for(let a=M-3;a<=M+3;a++){out(a,top,stairs(rf,f),2);out(a,H-1,stairs(rf,f))}if(top>2)out(M-1,top-1,B(T==='nether'?'soul_lantern':'lantern',{hanging:'true'}),2)}
+          if(green)for(const a of[M-2,M+2]){if(!ok&&mine(a,1,2)&&free(a,2,2))swap(a,1,LEAF(),2);else if(ok)out(a+(a<M?-1:1),1,LEAF(),2)&&swap(a+(a<M?-1:1),0,slab(trim==='stone_brick'?'spruce':trim,'top'),2);if(R(x+a,y,z+d,806)<.45&&free(a,0,3)){out(a,0,LEAF(),3);if(R(x+a,y,z+d,807)<.3)out(a,-1,LEAF(),3)}}
+          if(!ok&&rail.kind!=='air'&&rail.kind!=='pane'&&mine(M+1,1,2))out(M+1,2,B(T==='nether'?'soul_lantern':'lantern',{hanging:'false'}),2);
+        }
+        // ---- a gable over the front door
+        if(door&&g&&wood&&S>5&&H>4&&!forced.has(o*4+d)&&mine(M,3,1)&&mine(M,3,2)&&[M-1,M,M+1].every(a=>free(a,4,2)&&(free(a,4)||mine(a,4)))){
+          for(const k of[1,2]){if(free(M-1,4,k))out(M-1,4,stairs(m.roof,lo),k);if(free(M+1,4,k))out(M+1,4,stairs(m.roof,hi),k);if(free(M,4,k))out(M,4,B(FULL[m.roof]||FULL[trim]||'stone_bricks'),k);out(M-2,3,stairs(m.roof,lo),k);out(M+2,3,stairs(m.roof,hi),k)}
+          if(free(M,5,2)&&!q.up)out(M,5,slab(m.roof),2)}
+        // ---- a blank wall is a place to lean things against
+        if(!door&&!bal&&!cols.length&&S>5){
+          const a0=1,a1=S-2;let flat=g&&H>4;
+          for(let a=a0;a<=a1&&flat;a++)for(const k of[1,2,3]){const[bx,bz]=at(q,d,a,k),key=bx+','+bz;if(!inWorld(bx,bz)||wet(bx,bz)||surf.has(key)||town.paths.has(key)||town.lines.has(key)||standAt(bx,bz)!==Y||cellAt(bx,Y,bz)||cellAt(bx,Y+3,bz)){flat=false;break}if(k===3)continue;for(let r=0;r<4;r++)if(!free(a,r,k)&&!(k===1&&mine(a,r)&&['stairs','cube','slab'].includes(kindAt(bx,Y+r,bz)))){flat=false;break}}
+          if(flat&&!way(...((p)=>[p[0],Y+1,p[1]])(at(q,d,M,2)))&&T!=='cyber'&&T!=='end'&&T!=='modern'){ // a lean-to with the winter's wood
+            const post=T==='steam'||T==='nether'||T==='japanese'?beam(m):m.castle?log('spruce_log'):beam(m),rf=T==='desert'?'acacia':m.castle?'spruce':m.roof||trim,ax=d&1?'z':'x',KEGU=B('barrel',{facing:'up',open:'false'}),KEGD=B('barrel',{facing:DIRN[d],open:'false'});
+            for(let a=a0;a<=a1;a++)for(let r=0;r<4;r++)if(mine(a,r))swap(a,r,0);
+            for(const a of[a0,a1])for(const r of[0,1])out(a,r,post,2);
+            for(let a=a0-1;a<=a1+1;a++){out(a,3,stairs(rf,f));out(a,2,stairs(rf,f),2)}
+            out(M,2,B(T==='nether'?'soul_lantern':'lantern',{hanging:'true'})); // under the high side of the roof
+            const goods=[KEGU,KEGD,log('spruce_log',ax),log('spruce_log',ax),B('hay_block',{axis:'y'}),B('crafting_table')];
+            for(let a=a0;a<=a1;a++){const e=R(x*S+a,d,z*S,808);if(e<.16)continue;out(a,0,goods[Math.floor(e*7.1)%6]);if(R(x*S+a,d,z*S,809)<.5)out(a,1,goods[Math.floor(e*13)%4])}
+          }else if(green&&T!=='desert'&&v2<.6){ // or something climbs up it
+            const c=v<.5?M-1:M+1,h=Math.min(H-1,3+Math.floor(v*2));for(const a of[c-1,c,c+1]){const n=a===c?h:h-1-Math.floor(R(x+a,y,z+d,810)*2),b0=g?low(a):1;if(b0===null)continue;for(let r=Math.max(b0,g?-3:1);r<n;r++)if(isOp(back(a,r)))out(a,r,LEAF())}
+            if(!g)for(const a of[c-1,c,c+1])out(a,0,slab(trim==='stone_brick'?'spruce':trim,'top'))
+          }
+        }
+        // ---- a ledge where the gable starts
+        if(!q.up&&!q.flat&&(wood||T==='nether')&&S>4)for(let a=0;a<S;a++){const[bx,bz]=at(q,d,a,0),[cx,cz]=at(q,d,a,1);if(isOp(get(bx,Y+H,bz))&&!cellAt(cx,Y+H,cz)&&!cellAt(cx,Y+H-1,cz)&&!get(cx,Y+H,cz)&&own[ix(bx,Y+H,bz)]===o&&kindAt(bx,Y+H,bz)==='cube'){out(a,H,slab(trim));if(a===M&&S>5&&pane(M,H+1)&&green&&v<.4)out(a,H+1,B(v<.2?'potted_poppy':'potted_azure_bluet'))}}
+      }
+    }
+  }
   // ---- tunnels: where a street runs under a hill it gets walls, a ceiling and a gate of stone
   function tunnels(){
     if(!town.rock.size)return;const RD=k=>{const t=town.paths.get(k);return!!t&&t%100>10&&t%100<15};
@@ -3066,6 +3143,7 @@ function generate(town,opt,prev,area){ // area: only this rectangle is built aga
   nature();
   if(opt.furn!==false)interiors();
   if(town.jobs.size)shopFronts();
+  dressUp();
   // deep water, poured in last
   if(town.sea.size)for(const[k,v]of near(town.sea,0)){const[x,z]=num(k),L=v%100,lo=Math.floor(v/100),h=ht(x,z);if(!inWorld(x,z))continue;for(let y=Math.max(lo,h);y<L;y++)if(!get(x,y,z)&&!cellAt(x,y,z))set(x,y,z,B('water'),GR);if(!lo&&!cellAt(x,h-1,z)&&!town.paths.has(k)){const r=rnd(x>>2,2,z>>2,62);const n=REG[get(x,h-1,z)].name;if(n==='air'||n==='grass_block')set(x,h-1,z,B(r<.5?'sand':r<.72?'gravel':r<.85?'clay':'andesite'),GR)}}
   // coral dies when no water touches it, so the hearts of big clumps are plain stone

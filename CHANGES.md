@@ -2,6 +2,15 @@
 
 The app shows the top list when it offers an update.
 
+## 3.2.0
+
+- Houses have far more detail, in every theme: posts that stand out from the wall, window hoods, sills and shutters, corner stones and a ledge under the gable
+- Balconies are planted and lit, and many have a small roof on posts
+- Blank ground floor walls get a lean-to with barrels, logs and hay, or something green climbing up
+- Medium and large timber houses can have a gabled roof over the front door
+- Roofs mix two or three matching materials in patches, and gables have thicker edges
+- All of it uses survival blocks and makes way for doors, stairs, bridges, signs and canopies. Towns you saved earlier get the new look when you open them
+
 ## 3.1.0
 
 - New towns, cities and villages no longer look alike: outline, blocks, streets, squares, river and coast are different every time

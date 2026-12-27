@@ -184,7 +184,7 @@
       if(t===-2){put(T-1,slab(m.roof,'top'));if(tip<=-3)put(T,slab(m.roof));if(tip===-4){put(T,B(FULL[m.roof]));put(T+1,slab(m.roof))}}
       else if(t===-1)put(T,slab(m.roof));
       else if(t===0)put(T,B(FULL[m.roof]));
-      else{put(T+t,flat?B(FULL[m.roof]):stairs(m.roof,f));if(flat)put(T+t+1,slab(m.trim))}
+      else{put(T+t,flat?B(FULL[m.roof]):stairs(worn(m.roof,x,T+t,z),f));if(flat)put(T+t+1,slab(m.trim))}
     }
     for(const q of tops){const M=S>>1,e=hm.get((q.X+M)+','+(q.Z+M));if(e&&e.flat&&[0,1,2,3].every(d=>!nb(q,d))){for(const r of[1,2])set(q.X+M,T+e.t+r,q.Z+M,r===1?B('gold_block'):B('lightning_rod',{facing:'up'}),q.o)}}
   }
