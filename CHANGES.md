@@ -2,6 +2,13 @@
 
 The app shows the top list when it offers an update.
 
+## 3.3.0
+
+- Shape has three new tools: Upper floor out (upper floors that stick out over the street), Side wing (a low wing with its own roof, open to the room behind it) and Passage (a way right through the ground floor)
+- New towns use these shapes by themselves, so more houses differ from each other
+- Castles have corbels under the battlements, buttresses and timber galleries. Churches, barns, abbeys, clock towers, stave churches and more have porches, bands, corner posts, window hoods and plants
+- A new switch under the age: Plain, Normal or Rich detail for the next piece. Paint gives it to a house or landmark that is there
+
 ## 3.2.0
 
 - Houses have far more detail, in every theme: posts that stand out from the wall, window hoods, sills and shutters, corner stones and a ledge under the gable

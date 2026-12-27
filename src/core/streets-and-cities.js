@@ -47,6 +47,12 @@ function city(town,{R=Math.random,add,solid=()=>false,mine=false}){
     for(const[x,z,f,c]of cells){let y=0,ok=true;const bx=X+x*S,bz=Z+z*S;for(let i=0;i<S&&ok;i++)for(let k=0;k<S;k++){const a=bx+i,b=bz+k;if(!on(a,b)||wet(a,b)||solid(a,b)||taken.has(a+','+b)||isRoad(at(a,b))){ok=false;break}y=Math.max(y,land(a,b))}if(ok)by.set(x+','+z,[x,z,f,c,y])}
     if(!by.size)return 0;const Y=Math.max(...[...by.values()].map(q=>q[4])),id=l+Y+'_'+Z;town.lats[id]={s,ox:X,oy:Y,oz:Z};
     for(const[x,z,f,c]of by.values()){for(let y=0;y<f&&Y+(y+1)*H<=TOP-8;y++){town.cells.set(`${id}:${x},${y},${z}`,c);n++}for(let i=0;i<S;i++)for(let k=0;k<S;k++){const q=(X+x*S+i)+','+(Z+z*S+k);taken.add(q);if(P2.has(q))P2.delete(q)}}
+    // timber houses may have upper floors that stick out, a wing beside them or a passage through; what does not fit is left out when it is drawn
+    {const l2=[...by.values()].filter(q=>!STYLES[q[3]].castle),done=new Set(),form=(k,w)=>{if(town.cells.has(k)){const f=copyForm(formOf(town.forms.get(k)));w(f);town.forms.set(k,formText(f))}};
+      for(const q of l2){if(done.has(q))continue;const g=[q];done.add(q);for(const a of g)for(const b of l2)if(!done.has(b)&&b[3]===q[3]&&Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1])===1){done.add(b);g.push(b)}
+        const u=n=>rnd(X+q[0],n+s,Z+q[1],646),th=STYLES[q[3]].t,wood=th===0||th===6||th===8;if(wood&&u(1)<.45){const d=Math.floor(u(2)*4),both=u(3)<.3;for(const[x,z,f]of g)for(let y=1;y<f;y++)form(`${id}:${x},${y},${z}`,o=>{o.j.add(d);if(both)o.j.add(d+2&3)})}
+        if(th!==1&&th!==5&&u(4)<.4){const a=g[Math.floor(u(5)*g.length)],d=Math.floor(u(6)*4);form(`${id}:${a[0]},0,${a[1]}`,o=>o.g.add(d))}
+        if(s&&g.length>2&&u(7)<.35){const a=g[1+Math.floor(u(8)*(g.length-1))],x=u(9)<.5;for(const b of g)if(x?b[1]===a[1]:b[0]===a[0])form(`${id}:${b[0]},0,${b[1]}`,o=>{o.t=x?'x':'z'})}}}
     // some of the houses are shops: a different trade each time, until all have had a turn
     if(s){const done=new Set(),l2=[...by.values()].filter(q=>!STYLES[q[3]].castle);for(const q of l2){if(done.has(q))continue;const g=[q];done.add(q);for(const a of g)for(const b of l2)if(!done.has(b)&&b[3]===q[3]&&Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1])===1){done.add(b);g.push(b)}if(rnd(X+q[0],s,Z+q[1],645)>.45||Math.max(...g.map(a=>a[2]))>5)continue;const j=JOBKEYS[(trades++*5)%JOBKEYS.length];for(const[x,z,f]of g)for(let y=0;y<f;y++){const k=`${id}:${x},${y},${z}`;if(town.cells.has(k))town.jobs.set(k,j)}}}
     return n;

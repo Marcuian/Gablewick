@@ -19,6 +19,7 @@
     for(const q of rooms){
       if(part&&q.furn&&!(kept(q.X,q.Z)&&kept(q.X+q.S-1,q.Z+q.S-1)))edge.push([q,q.furn,q.stuck,q.look]);
       q.furn=[];q.stuck=[];
+      if(q.pass)continue;
       const {S,H,M,m,X,Y,Z,o,c}=q,t=m.t,pal=PAL[t],pick=(a,k)=>a[Math.floor(rnd(X,Y,Z,k)*a.length)%a.length],scheme=(a,k)=>a[Math.floor(house.get(q)*997+k)%a.length],spec=roomSpec(town.rooms.get(q.key)),lay=(x,y,z,id)=>{set(x,y,z,id,o);q.furn.push(x-X,y-Y,z-Z,get(x,y,z))},stop=(i,k)=>q.stuck.push(i+','+k),inner=(i,k)=>i>0&&k>0&&i<S-1&&k<S-1,keep=new Set([M+','+M]);
       q.look={wood:pal.wood,fence:pal.fence,rug:scheme(pal.rug,0),bed:scheme(pal.bed,1),top:pal.top,stone:pal.stone,plant:pal.plant[0]};
       const path=(i,k)=>{const si=Math.sign(M-i),sk=Math.sign(M-k),K=[];for(let a=i;a!==M;a+=si)K.push([a,k]);for(let b=k;b!==M;b+=sk)K.push([M,b]);for(const[a,b]of K)keep.add(a+','+b)}; // leaves a way to the middle

@@ -331,3 +331,16 @@ test('the finishing touches stand in every style: a post on the wall, no lantern
     for(const i of g.touched){const b=T.REG[g.vox[i]];if(!b||!g.vox[i])continue;if(b.kind==='lantern'&&b.p.hanging==='false'){const u=T.REG[g.vox[i-LY]].name;assert.ok(u!=='air'&&!u.endsWith('_leaves'),s.name+' lantern on '+u)}
       if(b.kind==='door'&&b.p.half==='lower'){const f=['north','south','east','west'].indexOf(b.p.facing),o=[g.DX,-g.DX,-1,1][f];const e=T.REG[g.vox[i+o+LY]];assert.ok(!g.vox[i+o+LY]||e.kind!=='cube',s.name+' door blocked by '+e.name)}}}});
 });
+test('wings, floors that stick out and passages work in every theme and size',()=>{
+  for(const f of['j0','j0 j1','g0','g1','tx','tz'])for(const S of[0,1,2])for(const th of T.THEMES.keys()){
+    const c=styleOf(th),t=T.newTown(),K=(x,y,z)=>`s${S}:${x},${y},${z}`,n=20,name=T.THEMES[th]+' '+f+' '+S;for(const[x,z,h]of[[n,n,3],[n+1,n,2],[n,n+1,2]])for(let y=0;y<h;y++)t.cells.set(K(x,y,z),c);
+    const k=f[0]==='j'?[K(n+1,1,n)]:f[0]==='g'?[K(n+1,0,n),K(n,0,n)]:[K(n+1,0,n),K(n,0,n+1)];for(const q of k)t.forms.set(q,f);const g=T.generate(t,opt),done=k.map(q=>g.byKey.get(q)).filter(q=>q.pass||q.built&&q.built.size);assert.ok(done.length,name+' was not built');
+    let doors=0,up=0;for(const i of g.touched){const b=T.REG[g.vox[i]];if(b.kind==='door')doors++;if(b.kind==='ladder')up++}assert.ok(doors,name+' has no door');assert.ok(up||g.flights.size,name+' has no way up');
+    if(f[0]==='t')for(const q of done)for(let e=0;e<q.S;e++)for(let r=0;r<2;r++){const d=f==='tx'?1:2,[x,z]=g.at(q,d,q.M,-e),b=T.REG[g.get(x,q.Y+r,z)];assert.ok(b.name==='air',name+' blocked by '+b.name)}
+    if(f[0]==='g')for(const q of done){const d=+f[1];for(const e of[0,1])for(const r of[1,2]){const[x,z]=g.at(q,d,q.M,e),b=T.REG[g.get(x,q.Y+r,z)];assert.ok(b.name==='air'||r===2&&b.kind==='lantern',name+': no way into the wing, '+b.name)}}
+  }
+});
+test('plain houses have less on them than normal ones, and rich ones more',()=>{
+  const n=d=>{let k=0;for(const th of[0,2,6])for(let i=0;i<4;i++){const t=T.newTown();for(const[x,z,h]of[[20,20,3],[21,20,2],[21,21,1]])for(let y=0;y<h;y++){const key=`s1:${x+i*5},${y},${z}`;t.cells.set(key,styleOf(th));if(d)t.forms.set(key,d)}k+=T.generate(t,opt).touched.length}return k};
+  const a=n('dp'),b=n(''),c=n('dr');assert.ok(a<b&&b<c,[a,b,c].join(' '));let s='j0 g1 tx dr';for(let i=0;i<4;i++)s=T.turnForm(s);assert.equal(s,'j0 g1 tx dr');assert.ok(!T.goodForm('j4')&&!T.goodForm('dq'));
+});

@@ -65,7 +65,7 @@ function generate(town,opt,prev,area){ // area: only this rectangle is built aga
   for(const[k,c]of town.cells){
     const old=byKey.get(k);if(part&&old&&!inZone(old,0))continue;
     const[l,x,y,z]=old?[old.l,old.x,old.y,old.z]:parseKey(k),L=town.lats[l]; if(!L)continue; const b=boxOf(L,x,y,z);
-    const q={key:k,l,x,y,z,c,m:STYLES[c],...b,M:b.S>>1,bal:null,o:0,g:false,cell:true,job:town.jobs.get(k)||'',f:formOf(town.forms.get(k))}; {const w=byKey.get(k);if(w&&w.furn){q.furn=w.furn;q.stuck=w.stuck;q.look=w.look}} q.o=idOf(k,q);byKey.set(k,q);rooms.push(q);
+    const q={key:k,l,x,y,z,c,m:STYLES[c],...b,M:b.S>>1,bal:null,pass:false,built:null,o:0,g:false,cell:true,job:town.jobs.get(k)||'',f:formOf(town.forms.get(k))}; {const w=byKey.get(k);if(w&&w.furn){q.furn=w.furn;q.stuck=w.stuck;q.look=w.look}} q.o=idOf(k,q);byKey.set(k,q);rooms.push(q);
     if(!part||b.X+b.S>rx0&&b.X<=rx1&&b.Z+b.S>rz0&&b.Z<=rz1)for(let j=0;j<q.H;j++)for(let k2=0;k2<q.S;k2++)for(let i=0;i<q.S;i++)if(inR(q.X+i,q.Z+k2)&&inb(q.X+i,q.Y+j,q.Z+k2)){const n=ix(q.X+i,q.Y+j,q.Z+k2);occ[n]=q.o;if(own[n]===NONE){touched.push(n);own[n]=q.o}}
   }
   if(part){ // whole storeys, so that a long terrace agrees on its doors
@@ -132,10 +132,11 @@ function generate(town,opt,prev,area){ // area: only this rectangle is built aga
   const FLIGHT=[['spruce','spruce_fence'],['smooth_quartz','iron_bars'],['spruce','dark_oak_fence'],['acacia','acacia_fence'],['birch','birch_fence'],['polished_blackstone_brick','iron_bars'],['spruce','spruce_fence'],['dark_oak','iron_bars'],['dark_oak','dark_oak_fence'],['birch','birch_fence'],['crimson','nether_brick_fence'],['purpur','iron_bars']];
   const doors=new Set(), forced=new Map(), groups=[], seen=new Set();
   for(const q of rooms)if(!seen.has(q.key)){const g=[q];seen.add(q.key);for(let i=0;i<g.length;i++)for(let d=0;d<4;d++){const e=g[i],k=e.l+':'+(e.x+DV[d][0])+','+e.y+','+(e.z+DV[d][1]),r=byKey.get(k);if(r&&r.c===q.c&&!seen.has(k)){seen.add(k);g.push(r)}}groups.push(g)}
+  planPassages();
   for(const g of groups)if(g.some(q=>q.g)){
-    const cand=[];for(const q of g)if(q.g)for(let d=0;d<4;d++)if(!nb(q,d)&&inWorld(...at(q,d,q.M,3))){
+    const cand=[];for(const q of g)if(q.g&&!q.pass)for(let d=0;d<4;d++)if(!nb(q,d)&&inWorld(...at(q,d,q.M,3))){
       const p=at(q,d,q.M,1),p2=at(q,d,q.M,2),drop=q.Y-standAt(...p),deck=surf.has(p+''),w=!deck&&(wet(...p)||wet(...p2)); if(drop<0||standAt(...p2)>q.Y+1||drop>7)continue; // buried, or too high up
-      cand.push([rnd(q.x+q.sd,d,q.z,3)-(d===2||d===1?.35:0)-(deck&&drop<2?2:0)+drop*.3+(w?6:0),q.o*4+d,w])}
+      cand.push([rnd(q.x+q.sd,d,q.z,3)-(d===2||d===1?.35:0)-(deck&&drop<2?2:0)+drop*.3+(w?6:0)+(q.f.g.has(d)?9:0),q.o*4+d,w])}
     cand.sort((a,b)=>a[0]-b[0]);for(let i=0;i<Math.min(cand.length,1+(g.length>>2));i++)if(!i||!cand[i][2])doors.add(cand[i][1]);
   }
   for(const it of items)for(const e of it.doors||[]){const q=byKey.get(e.k);if(!q)continue;const a=Math.max(1,Math.min(q.S-2,e.a??q.M)),[fx,fz]=at(q,e.d,a,1);if(!cellAt(fx,q.Y+1,fz))forced.set(q.o*4+e.d,a)}
@@ -165,7 +166,7 @@ function generate(town,opt,prev,area){ // area: only this rectangle is built aga
       const fk=o*4+d, isF=forced.has(fk), M=isF?forced.get(fk):M0, ax=d&1?'z':'x', low=!g?nb(q,d,-1):0, front=onto.includes(d);
       const [wx,wz]=at(q,d,M,1), bury=ht(wx,wz)-Y, shore=g&&!!wet(wx,wz)&&!surf.has(wx+','+wz), base=a=>{const p=at(q,d,a,1);return wet(...p)&&!surf.has(p+'')?null:standAt(...p)-Y}; // where the ground meets this wall
       const deck=isF||(front&&(!foreign.includes(d)||d===foreign[0])), door=deck||doors.has(fk), openAir=!n&&(!low||front)&&bury<3;
-      const balcony=openAir&&!low&&!door&&!g&&(q.f.b.has(d)||!q.f.w.has(d)&&!m.castle&&S>5&&R(x,y*3+d,z,14)<.17&&!nb(q,d,1)&&!surf.has(wx+','+wz)&&m.look!=='japanese');
+      const balcony=openAir&&!low&&!door&&!g&&(q.f.b.has(d)||!q.f.w.has(d)&&!m.castle&&S>5&&R(x,y*3+d,z,14)<(q.f.d==='p'?0:q.f.d==='r'?.5:.17)&&!q.f.j.has(d)&&!nb(q,d,1)&&!surf.has(wx+','+wz)&&m.look!=='japanese');
       if(balcony)(q.bal||(q.bal=new Set())).add(d);
       const v=R(x,y*7+d,z,1), f=opp(d); let win=[],stud=[],shut=false;
       if(openAir&&!door&&!balcony){
@@ -192,8 +193,8 @@ function generate(town,opt,prev,area){ // area: only this rectangle is built aga
         set(bx,by,bz,id,o);
       }
       const out=(a,r,id,k=1)=>{const[bx,bz]=at(q,d,a,k);add(bx,Y+r,bz,id,o)};
+      const plain=q.f.d==='p',boxed=win.length&&!m.castle&&!plain?R(x,y*5+d,z,2)*(q.f.d==='r'?.62:1):1;if(plain)shut=false;
       if(shut)for(const a of[M-1,M+1])for(let r=2;r<=H-2;r++)out(a,r,B((m.shutter||'spruce')+'_trapdoor',{facing:DIRN[d],half:'bottom',open:'true'}));
-      const boxed=win.length&&!m.castle?R(x,y*5+d,z,2):1;
       if(shop)for(const a of win){out(a,1,B('barrel',{facing:DIRN[d],open:'false'}));if(a!==M)out(a,2,B(a<M?'potted_poppy':'potted_dandelion'))}
       else if(roofed&&kind===3)for(const a of win){out(a,1,B('grass_block'));out(a,2,B(PLANTS[Math.floor(R(x+a,y,z+d,94)*6)]))}
       else if(boxed<.34&&H>4)for(const a of win){out(a,1,B('grass_block'));out(a,1,B('spruce_trapdoor',{facing:DIRN[d],half:'bottom',open:'true'}),2);out(a,2,B(PLANTS[Math.floor(R(x+a,y,z+d,4)*6)]))}
@@ -240,12 +241,12 @@ function generate(town,opt,prev,area){ // area: only this rectangle is built aga
         if(g){
           const pr=R(x,d,z,17), sa=R(x,d,z,18)<.5?1:S-2, dn=sa===1?1:-1, bar=B('barrel',{facing:'up',open:'false'});
           const b1=base(sa),b2=base(sa+dn);
-          if(!m.castle&&!door&&b1!==null&&b1===b2&&b1<=0){
+          if(!m.castle&&!plain&&!door&&b1!==null&&b1===b2&&b1<=0){
             if(pr<.16){out(sa,b1,bar);out(sa,b1+1,bar);out(sa+dn,b1,bar)}
             else if(pr<.32){for(const i of[0,1])out(sa+dn*i,b1,log('spruce_log',d&1?'x':'z'));out(sa,b1+1,log('spruce_log',d&1?'x':'z'))}
             else if(pr<.44){out(sa,b1,B('hay_block',{axis:'y'}));out(sa+dn,b1,B('hay_block',{axis:ax}))}
           }
-          if(!door&&R(x,d,z,19)<(Y-q.lo>1?.75:.42)){const c0=1+Math.floor(R(x,d,z,20)*(S-2)),tall=2+Math.floor(R(x,d,z,21)*(above?H+1:H-2));
+          if(!door&&!plain&&R(x,d,z,19)<(Y-q.lo>1?.75:.42)){const c0=1+Math.floor(R(x,d,z,20)*(S-2)),tall=2+Math.floor(R(x,d,z,21)*(above?H+1:H-2));
             for(let a=Math.max(0,c0-1);a<=Math.min(S-1,c0+1);a++){const b=base(a);if(b===null)continue;const t=a===c0?tall:Math.floor(tall*rnd(a,d,c0,22)*.8)+1;for(let r=b;r<t;r++)if(!(win.includes(a)&&r>=2&&r<=H-2))out(a,r,LEAF())}}
           for(let a=end[0]?-1:0;a<S+(end[1]?1:0);a++){if(door&&Math.abs(a-M)<2)continue;const b=base(a);if(b===null||b>0||surf.has(at(q,d,a,1)+''))continue;const v2=R(x*S+a,d,z*S,23),mt=m.castle||m.base===SB?'stone_brick':'cobblestone';out(a,b,v2<.1?LEAF():stairs(mt,f))}
           // on the waterfront: a mill wheel, or mooring posts
@@ -263,7 +264,7 @@ function generate(town,opt,prev,area){ // area: only this rectangle is built aga
       }
     }
   }
-  bayWindows();roundRooms();
+  bayWindows();roundRooms();wings();passages();
   joinRooms();
   // ---- ladders and lights
   const shaft=q=>q.f.round&&q.S>5?(q.S>>1)-1:1; // where a ladder stands along its wall
@@ -272,7 +273,7 @@ function generate(town,opt,prev,area){ // area: only this rectangle is built aga
     for(const g of groups){
       const fl=g.find(q=>flights.has(q.key));if(fl){buildFlight(fl,flights.get(fl.key));if(!g.some(q=>q.flat&&q.up===0))continue}
       const c=g[0].c; let best=null;
-      for(const q of g){const roof=q.flat&&q.up===0;if(!(q.up===c&&!fl||roof))continue;for(let d=0;d<4&&!best;d++)if(nb(q,d)!==c&&(q.up!==c||nb(q,d,1)!==c)&&(q.f.round?!['door','air'].includes(kindAt(...((p)=>[p[0],q.Y+1,p[1]])(at(q,d,shaft(q),0)))):cube(get(...((p)=>[p[0],q.Y+1,p[1]])(at(q,d,1,0))))))best=[q,d];if(best)break}
+      for(const q of g){const roof=q.flat&&q.up===0;if(q.pass||!(q.up===c&&!fl||roof))continue;for(let d=0;d<4&&!best;d++)if(nb(q,d)!==c&&(q.up!==c||nb(q,d,1)!==c)&&(q.f.round?!['door','air'].includes(kindAt(...((p)=>[p[0],q.Y+1,p[1]])(at(q,d,shaft(q),0)))):cube(get(...((p)=>[p[0],q.Y+1,p[1]])(at(q,d,1,0))))))best=[q,d];if(best)break}
       if(best){const[q,d]=best,[bx,bz]=at(q,d,shaft(q),-1),[wx,wz]=at(q,d,shaft(q),0);for(let r=1;r<=q.H;r++){if(q.f.round&&r<q.H&&!isOp(get(wx,q.Y+r,wz)))set(wx,q.Y+r,wz,B(q.m.castle?'stone_bricks':q.m.wall),q.o);set(bx,q.Y+r,bz,B('ladder',{facing:DIRN[opp(d)]}),q.o)}}
     }
     for(const q of rooms){if((q.up||q.flat)&&q.m.lamp)set(q.X+q.M,q.Y+q.H-1,q.Z+q.M,B(q.m.lamp,q.m.lamp.endsWith('_froglight')?{axis:'y'}:{}),q.o);else if(q.up||q.flat)set(q.X+q.M,q.Y+q.H-1,q.Z+q.M,B('lantern',{hanging:'true'}),q.o);else{const e=q.f.round&&q.S>5?3:2;set(q.X+q.S-e,q.Y+1,q.Z+q.S-e,B('lantern',{hanging:'false'}),q.o)}}
@@ -351,7 +352,7 @@ function generate(town,opt,prev,area){ // area: only this rectangle is built aga
       if(!done&&cr<.4&&T-q.lo<26)for(let d=0;d<4&&!done;d++){ // chimney breast up the outside of a gable end
         const e=H0(...at(q,d,M,1)); if(!e||!e.rake)continue; const a=S-2,[bx,bz]=at(q,d,a,1),hi=T+peak()+2;
         let clear=true;let low=q;while(byKey.has(low.l+':'+low.x+','+(low.y-1)+','+low.z))low=byKey.get(low.l+':'+low.x+','+(low.y-1)+','+low.z);
-        const grounded=low.g&&low.Y-ht(bx,bz)<=3&&!wet(bx,bz),foot=grounded?ht(bx,bz):low.Y;for(let by=foot;by<=hi;by++)if(cellAt(bx,by,bz))clear=false;for(let v=0;v<=q.y;v++){const w=byKey.get(l+':'+q.x+','+v+','+q.z);if(w&&(doors.has(w.o*4+d)||forced.has(w.o*4+d)))clear=false}
+        const grounded=low.g&&low.Y-ht(bx,bz)<=3&&!wet(bx,bz),foot=grounded?ht(bx,bz):low.Y;for(let by=foot;by<=hi;by++)if(cellAt(bx,by,bz))clear=false;for(let v=0;v<=q.y;v++){const w=byKey.get(l+':'+q.x+','+v+','+q.z);if(w&&(doors.has(w.o*4+d)||forced.has(w.o*4+d)||w.pass||w.f.g.has(d)||w.f.j.has(d)||w.f.w.has(d)))clear=false}
         if(!clear)continue;
         for(let by=foot;by<=hi;by++)set(bx,by,bz,grounded&&by<foot+2?mix(m.base,bx,by,bz):B(stack),q.o);
         if(!grounded){over(bx,foot-1,bz,stairs(stack==='bricks'?'brick':stack==='cobblestone'?stack:'polished_blackstone_brick',opp(d),'top'),q.o)} // an overhanging floor carries its chimney on a bracket
@@ -375,7 +376,7 @@ function generate(town,opt,prev,area){ // area: only this rectangle is built aga
       }
     }
   }
-  roundTops();handChimneys();
+  jetties();roundTops();handChimneys();
   const NEONCLOTH={red_wool:'magenta',blue_wool:'cyan',green_wool:'lime'};
   // ---- supports under rooms that hang in the air
   const hang=(l,x,y,z)=>{const q=byKey.get(l+':'+x+','+y+','+z);return!!q&&!q.g&&!C(l,x,y-1,z)}, walled=(l,x,y,z)=>DV.some(([a,b])=>C(l,x+a,y-1,z+b));
@@ -539,6 +540,7 @@ function generate(town,opt,prev,area){ // area: only this rectangle is built aga
   if(opt.furn!==false)interiors();
   if(town.jobs.size)shopFronts();
   dressUp();
+  dressMarks();
   // deep water, poured in last
   if(town.sea.size)for(const[k,v]of near(town.sea,0)){const[x,z]=num(k),L=v%100,lo=Math.floor(v/100),h=ht(x,z);if(!inWorld(x,z))continue;for(let y=Math.max(lo,h);y<L;y++)if(!get(x,y,z)&&!cellAt(x,y,z))set(x,y,z,B('water'),GR);if(!lo&&!cellAt(x,h-1,z)&&!town.paths.has(k)){const r=rnd(x>>2,2,z>>2,62);const n=REG[get(x,h-1,z)].name;if(n==='air'||n==='grass_block')set(x,h-1,z,B(r<.5?'sand':r<.72?'gravel':r<.85?'clay':'andesite'),GR)}}
   // coral dies when no water touches it, so the hearts of big clumps are plain stone
@@ -566,7 +568,7 @@ function generate(town,opt,prev,area){ // area: only this rectangle is built aga
   }
   for(let n=0;n<byHand.length;n+=2)if(byHand[n+1]!==vox[byHand[n]]&&!(CARE(byHand[n+1])&1))vox[byHand[n]]=byHand[n+1];
   const firm=v=>isOp(v)||!!v&&isOp(inVersion(v,opt.dv||5141));if(town.lights.size)for(const[k,v]of near(town.lights,0)){const[x,z]=num(k);for(const e of v.split(' ')){const y=parseInt(e),t=e.slice(-1),up=get(x,y+1,z),lo=get(x,y-1,z);if(!inWorld(x,z)||!bareId(get(x,y,z)))continue;if(!lo&&y===ht(x,z)&&t!=='h')set(x,y-1,z,B('grass_block'),GR);
-    if(t==='h'){if(firm(up))set(x,y,z,B('lantern',{hanging:'true'}),GR)}else if(!firm(lo)&&!(REG[lo].kind==='slab'&&REG[lo].p.type==='top')&&y!==ht(x,z))continue;else if(t==='p'&&bareId(up)){set(x,y,z,B('dark_oak_fence'),GR);set(x,y+1,z,B('lantern',{hanging:'false'}),GR)}else set(x,y,z,B('lantern',{hanging:'false'}),GR)}}
+    if(t==='h'){if(firm(up))set(x,y,z,B('lantern',{hanging:'true'}),GR)}else if(!firm(lo)&&!(REG[lo].kind==='slab'&&REG[lo].p.type==='top'||REG[lo].kind==='stairs'&&REG[lo].p.half==='top')&&y!==ht(x,z))continue;else if(t==='p'&&bareId(up)){set(x,y,z,B('dark_oak_fence'),GR);set(x,y+1,z,B('lantern',{hanging:'false'}),GR)}else set(x,y,z,B('lantern',{hanging:'false'}),GR)}}
   if(town.selflit)nightLamps();
   // keep to the blocks of the chosen Minecraft version, and to cheap ones if asked
   const dv=opt.dv||5141,older=[];joins=[];for(const i of touched){const v=vox[i];if(v){const n=vox[i]=older[v]??(older[v]=opt.cheap?cheapIn(v,dv):inVersion(v,dv));if(CARE(n)&2)joins.push(i)}}

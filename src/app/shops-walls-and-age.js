@@ -8,16 +8,21 @@ function openShop(q){
   if(j==='home'){notice('A home again.');return}const f=l.filter(r=>r.g).sort((a,b)=>a.x-b.x||a.z-b.z)[0]||q,n=signOf({...f,job:j});notice(`${JOBS[j].n} opened: “${n.join(' ')}”.${$('o-furn').checked?` Work for a ${JOBS[j].who.toLowerCase()}.`:''}`);
 }
 // a new room joins the shop it is built on to, and gets the age that is chosen
-function settleRooms(keys){for(const k of keys){{const[l,x,y,z]=parseKey(k),b=l+':'+x+','+(y-1)+','+z;if(town.cells.get(b)===town.cells.get(k)&&formOf(town.forms.get(b)).round&&!town.forms.has(k))town.forms.set(k,'r')}if(age)town.age.set(k,age);else town.age.delete(k);if(!town.jobs.has(k)){const[l,x,y,z]=parseKey(k),c=town.cells.get(k);for(const[a,b,d]of[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]){const n=l+':'+(x+a)+','+(y+b)+','+(z+d);if(town.jobs.has(n)&&town.cells.get(n)===c){town.jobs.set(k,town.jobs.get(n));break}}}}}
-function ageNew(cells,id0){if(!age)return;for(const k of town.cells.keys())if(!cells.has(k))town.age.set(k,age);for(const i of town.items)if(i.id>=id0&&!GREENKINDS.has(i.k))i.age=age}
+function settleRooms(keys){for(const k of keys){{const[l,x,y,z]=parseKey(k),b=l+':'+x+','+(y-1)+','+z;if(town.cells.get(b)===town.cells.get(k)&&formOf(town.forms.get(b)).round){const f=copyForm(formOf(town.forms.get(k)));f.round=true;town.forms.set(k,formText(f))}else if(town.cells.get(b)===town.cells.get(k)&&y>1&&formOf(town.forms.get(b)).j.size){const f=copyForm(formOf(town.forms.get(k)));f.j=new Set(formOf(town.forms.get(b)).j);town.forms.set(k,formText(f))}setDet(k)}if(age)town.age.set(k,age);else town.age.delete(k);if(!town.jobs.has(k)){const[l,x,y,z]=parseKey(k),c=town.cells.get(k);for(const[a,b,d]of[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]){const n=l+':'+(x+a)+','+(y+b)+','+(z+d);if(town.jobs.has(n)&&town.cells.get(n)===c){town.jobs.set(k,town.jobs.get(n));break}}}}}
+let det=0; // detail of the next piece: 0 normal, 1 plain, 2 rich
+const setDet=k=>{const f=copyForm(formOf(town.forms.get(k)));f.d=['','p','r'][det];const s=formText(f);if(s)town.forms.set(k,s);else town.forms.delete(k)};
+function ageNew(cells,id0){if(det){for(const k of town.cells.keys())if(!cells.has(k))setDet(k);for(const i of town.items)if(i.id>=id0&&MARKLOOK[i.k])i.dt=det}if(!age)return;for(const k of town.cells.keys())if(!cells.has(k))town.age.set(k,age);for(const i of town.items)if(i.id>=id0&&!GREENKINDS.has(i.k))i.age=age}
 const GREENKINDS=new Set(['tree','pine','palm','cactus','bamboo','glowtree','mushroom','rails','boat','rocks','garden']);
 const tidyKeys=()=>{for(const m of[town.jobs,town.age,town.rooms,town.forms])for(const k of m.keys())if(!town.cells.has(k))m.delete(k)};
 function setAge(a){age=a;document.querySelectorAll('#ages button').forEach((b,i)=>b.setAttribute('aria-checked',i===a));store()}
 $('ages').innerHTML=AGES.map((n,i)=>`<button role="radio" aria-checked="${i===age}" data-v="${i}">${n}</button>`).join('');
 $('ages').onclick=e=>{const b=e.target.closest('button');if(!b)return;setAge(+b.dataset.v);notice(['The next piece is new.','The next piece is old: worn stone and patched roofs. Paint gives it to a house that is there.','The next piece is overgrown, with moss and vines. Paint gives it to a house that is there.','The next piece is a ruin. Paint turns a house that is there into one.'][age])};
+const DETSAY=['The next piece gets the usual detail.','The next piece is plain: clean walls, without posts, porches and pots. Paint gives it to a house that is there.','The next piece is rich: more balconies, plants, shutters, lamps and porches. Paint gives it to a house that is there.'];
+$('dets').innerHTML=[1,0,2].map(v=>`<button type="button" role="radio" aria-checked="${!v}" data-v="${v}">${['Normal','Plain','Rich'][v]}</button>`).join('');
+$('dets').onclick=e=>{const b=e.target.closest('button');if(!b)return;det=+b.dataset.v;for(const o of $('dets').children)o.setAttribute('aria-checked',o===b);notice(DETSAY[det])};
 function paintOn(h){ // colour and age together
-  const e=h.ent;if(e?.cell){const same=town.cells.get(e.key)===paint,old=town.age.get(e.key)||0;if(same&&old===age)return;mark();town.cells.set(e.key,paint);if(age)town.age.set(e.key,age);else town.age.delete(e.key);rebuild();plop(true)}
-  else if(e?.item&&!GREENKINDS.has(e.item.k)&&(e.item.age||0)!==age){mark();const i=town.items.find(i=>i.id===e.item.id);if(!i){undo.pop();return}if(age)i.age=age;else delete i.age;rebuild();plop(true)}
+  const e=h.ent;if(e?.cell){const same=town.cells.get(e.key)===paint,old=town.age.get(e.key)||0;if(same&&old===age&&formOf(town.forms.get(e.key)).d===['','p','r'][det])return;mark();town.cells.set(e.key,paint);if(age)town.age.set(e.key,age);else town.age.delete(e.key);setDet(e.key);rebuild();plop(true)}
+  else if(e?.item&&!GREENKINDS.has(e.item.k)&&((e.item.age||0)!==age||MARKLOOK[e.item.k]&&(e.item.dt||0)!==det)){mark();const i=town.items.find(i=>i.id===e.item.id);if(!i){undo.pop();return}if(age)i.age=age;else delete i.age;if(det&&MARKLOOK[i.k])i.dt=det;else delete i.dt;rebuild();plop(true)}
 }
 // ---- walls
 const WALLMAX=1200;

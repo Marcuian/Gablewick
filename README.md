@@ -15,6 +15,7 @@ Place a single room and the walls, roofs, doors and furniture sort themselves ou
 | ![A ski village with a chair lift](docs/ski-village.png) | ![A vineyard](docs/vineyard.png) |
 | ![A village railway station](docs/railway.png) | ![A town on land from a Minecraft world](docs/own-land.png) |
 | ![Making a style](docs/own-style.png) | ![A caravan stop](docs/caravan.png) |
+| ![Side wings, a passage and upper floors that stick out](docs/wings.png) | ![A castle with buttresses and a timber gallery](docs/castle-close.png) |
 | ![Houses with porches, balconies and lean-tos](docs/houses.png) | ![A medieval town square](docs/town-streets.png) |
 | ![Natural land round a village](docs/nature.png) | ![A street through a hill](docs/tunnel.png) |
 | ![Round towers and hipped roofs](docs/shapes.png) | ![Machines that work](docs/machines.png) |
@@ -76,6 +77,8 @@ Place a single room and the walls, roofs, doors and furniture sort themselves ou
 - **Old, overgrown or ruined**: weather any house, wall or bridge, piece by piece
 - **Four seasons** for the whole town, with coloured trees, snow or blossom, exported with it
 - **Redstone on its own tab**: a drawbridge, a secret library and hidden stairs with real levers, a tower that lifts minecarts, water lifts, and lamp posts that switch on at night
+- **House shapes**: round towers, hipped roofs, balconies, bay windows, side wings, passages and upper floors that stick out
+- **Plain, normal or rich detail** for the next piece you place
 - **Detailed houses**: posts, window hoods, planted balconies, porches, lean-tos and mixed roofs, in the materials of each theme
 - **Furnished rooms**, with a cutaway to look inside houses and mountains and a mode for walking around on foot
 - **Any time of day**, from sunrise to a starry night, with chimney smoke and moving water
