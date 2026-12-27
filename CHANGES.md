@@ -2,6 +2,13 @@
 
 The app shows the top list when it offers an update.
 
+## 3.1.0
+
+- New towns, cities and villages no longer look alike: outline, blocks, streets, squares, river and coast are different every time
+- New map has a Layout choice: grid, old town, round, along one road, two centres, star or free form. Surprise me never picks the same one twice in a row
+- Every town has its own favourite house styles and its own mix of parks, busy and quiet areas. Some have a castle inside, and most have fields outside
+- Villages can have a crossroads, a side lane, several lanes or a loop, and the green is no longer always in the middle
+
 ## 3.0.0
 
 - Nature: paint forest, birch wood, flower meadow, desert, snow, swamp, beach, jungle, savanna or stony hills, with their own ground, trees and plants. New map can put natural land round a whole place

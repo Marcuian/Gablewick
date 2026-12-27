@@ -14,15 +14,17 @@ const DISTRICT=[['houses','Houses'],['town','Town'],['centre','City centre'],['h
 const OPEN=new Set(['village','farm','castle','harbour','camp','mine','hold','elven','sky','lair','burrows','monastery','cove','sunken','funfair','railway','vineyard','ruins','caravan','ski']), LEGEND=new Set(['mine','hold','elven','sky','lair','burrows','monastery','cove','sunken','railway','vineyard','ruins','ski']); // these stand on their own, without streets round them
 // what a new map can start with: [name, blocks across]; the last ones are single places
 const PLACES={village:['Village',110],town:['Town',150],large:['Large town',210],city:['City',330],metropolis:['Metropolis',450],castle:['Castle',84],farm:['Farm',84],harbour:['Harbour',96],camp:['Camp',52],mine:['Mine',104],hold:['Dwarf city',176],elven:['Elven forest',132],sky:['Sky islands',140],lair:['Dragon mountain',140],burrows:['Burrow hills',96],monastery:['Monastery',108],cove:['Pirate cove',124],sunken:['Sunken city',136],funfair:['Theme park',116],railway:['Railway and two villages',206],vineyard:['Vineyard',96],ruins:['Ancient ruins',96],caravan:['Caravan stop',84],ski:['Ski village',116]};
+// how the streets of a town are laid out; a new map picks one by itself unless it is told which
+const LAYOUTS={grid:'Grid',old:'Old town',round:'Round',long:'Along one road',twin:'Two centres',star:'Star',free:'Free form'};
 /* city(town,{R,theme,add,solid}) returns the tools that draw on a town.
    R: random numbers, add: puts an item in the town, solid(x,z): is something already standing here? */
 function city(town,{R=Math.random,add,solid=()=>false,mine=false}){
   const P2=town.paths,at=(x,z)=>P2.get(x+','+z),put=(x,z,v)=>P2.set(x+','+z,v),pick=a=>a[Math.floor(R()*a.length)],ri=(a,b)=>a+Math.floor(R()*(b-a+1)),land=(x,z)=>town.height.get(x+','+z)||0,on=(x,z)=>x>=0&&z>=0&&x<WS&&z<WS,wet=(x,z)=>at(x,z)===4;
-  const ofTheme=[];const styles=t=>ofTheme[t]??=(all=>{const own=mine?all.filter(i=>STYLES[i].mine):[];return own.length?own:all.filter(i=>!STYLES[i].mine)})(STYLES.map((q,i)=>q&&q.t===t?i:0).filter(Boolean));
+  let taste=false,side=2,last='';const ofTheme=[];const styles=t=>ofTheme[t]??=(all=>{const own=mine?all.filter(i=>STYLES[i].mine):[];const l=own.length?own:all.filter(i=>!STYLES[i].mine);if(!taste||l.length<4)return l;const mix=l.slice();for(let i=mix.length-1;i>0;i--){const j=ri(0,i);[mix[i],mix[j]]=[mix[j],mix[i]]}const keep=mix.slice(0,Math.max(3,Math.round(l.length*(.5+R()*.4)))),keepC=l.find(i=>STYLES[i].castle);if(keepC&&!keep.includes(keepC))keep.push(keepC);return[...keep,keep[0],keep[0],keep[1]]})(STYLES.map((q,i)=>q&&q.t===t?i:0).filter(Boolean));
   const things=[]; // [x,z,r] of what was put down, so that nothing stands on top of anything else
   const thing=(th,k,x,z,s=0,r=0,rad=2)=>{x=Math.round(x);z=Math.round(z);if(!on(x-rad,z-rad)||!on(x+rad,z+rad))return false;for(const[a,b,c]of things)if(Math.max(Math.abs(a-x),Math.abs(b-z))<=c+rad)return false;
     const y=land(x,z);for(let i=-rad;i<=rad;i++)for(let j=-rad;j<=rad;j++)if(solid(x+i,z+j)||taken.has((x+i)+','+(z+j))||wet(x+i,z+j)||Math.abs(land(x+i,z+j)-y)>1||rad>0&&isRoad(at(x+i,z+j)))return false;things.push([x,z,rad]);add({t:'deco',k,g:1,x,y:0,z,s,r,th});return true};
-  let trades=0;const taken=new Set(); // columns under new buildings
+  let trades=ri(0,11);const taken=new Set(); // columns under new buildings
   function street(x0,z0,x1,z1,w,th,lamps=true){ // a straight street with pavements; where it meets another the lines stop and crossings appear
     const ax=Math.abs(x1-x0)>=Math.abs(z1-z0),a0=Math.min(ax?x0:z0,ax?x1:z1),a1=Math.max(ax?x0:z0,ax?x1:z1),c=ax?z0:x0,pw=WALKW[Math.min(2,w-1)],T=th*100,W=w+pw,Q=(a,u)=>ax?[a,c+u]:[c+u,a];
     const old=new Map();for(let a=a0-W;a<=a1+W;a++)for(let u=-W;u<=W;u++){const[x,z]=Q(a,u),t=at(x,z);if(t)old.set(a+','+u,t%100===4?4:t%100)}
@@ -37,7 +39,7 @@ function city(town,{R=Math.random,add,solid=()=>false,mine=false}){
     // over water the street becomes a bridge
     const mid=a=>{const[x,z]=Q(a,0);return was(a,0)===4&&on(x,z)};
     for(let a=a0;a<=a1;a++)if(mid(a)){let b=a;while(b+1<=a1&&mid(b+1))b++;if(b===a1||a===a0)break;const s=a-4,e=b+4,n=e-s+1,[x,z]=Q(s,0);
-      if(s>=a0-W&&e<=a1+W&&n<140){const s2=Math.min(2,w-1),v=n<16?pick([0,0,1]):pick([0,0,0,7]),it={t:'bridge',v,x,z,d:ax?1:2,n,y0:land(x,z)-1,y1:land(...Q(e,0))-1,g0:1,g1:1,hw:[1,2,3][s2],s:s2,doors:[],th};if(on(...Q(e,0))&&bridgeProfile(it))add(it)}a=b}
+      if(s>=a0-W&&e<=a1+W&&n<(taste?50:140)){const s2=Math.min(2,w-1),v=n<16?pick([0,0,1]):pick([0,0,0,7]),it={t:'bridge',v,x,z,d:ax?1:2,n,y0:land(x,z)-1,y1:land(...Q(e,0))-1,g0:1,g1:1,hw:[1,2,3][s2],s:s2,doors:[],th};if(on(...Q(e,0))&&bridgeProfile(it))add(it)}a=b}
     if(lamps)for(let a=a0+w+pw+3,n=0;a<a1-w-pw-2;a+=w>2?11:13,n++)for(const u of w>1?[-w-pw,w+pw]:[n&1?-w-1:w+1]){const[x,z]=Q(a,u);if(at(x,z)%100===12)thing(th,LAMPS[th],x,z,0,ax?0:1,0)}
   }
   function rooms(s,X,Z,cells){ // cells: [x, z, floors, style]; leaves out what does not fit
@@ -100,11 +102,16 @@ function city(town,{R=Math.random,add,solid=()=>false,mine=false}){
     const[a,b]=DV[d],[p,q]=DV[(d+1)&3],c=[[x-a*2-p*w,z-b*2-q*w],[x+a*len+p*w,z+b*len+q*w]],r={x0:Math.min(c[0][0],c[1][0]),x1:Math.max(c[0][0],c[1][0]),z0:Math.min(c[0][1],c[1][1]),z1:Math.max(c[0][1],c[1][1])};if(!on(r.x0,r.z0)||!on(r.x1,r.z1))return;
     add({t:'deck',v:pick([0,1,1,6]),s:0,y:land(x-a*2,z-b*2),...r,doors:[],th});for(let k=5;k<len-2;k+=9)for(const s of[-1,1])if(R()<.7){const X=x+a*k+p*s*(w+4),Z=z+b*k+q*s*(w+4);let ok=true;for(let i=-3;i<4&&ok;i++)for(let j=-3;j<4;j++)if(!wet(X+i,Z+j)){ok=false;break}if(ok)add({t:'deco',k:'boat',s:ri(0,1),r:d&1?1:0,g:1,x:X,y:0,z:Z,th})}
   }
-  BLOCK.village=(b,th)=>{ // two winding lanes, a green where they meet, houses along them and fields behind
-    const w=b[2]-b[0]+1,d=b[3]-b[1]+1,cx=(b[0]+b[2])>>1,cz=(b[1]+b[3])>>1,T=th*100+(th===2||th===0||th===6?3:1),pal=styles(th),p1=R()*6,p2=R()*6,spots=[],f=(t,p)=>(Math.sin(t*5+p)-Math.sin(2.5+p));
+  BLOCK.village=(b,th)=>{ // winding lanes, a green where they meet, houses along them and fields behind
+    const w=b[2]-b[0]+1,d=b[3]-b[1]+1,cx=((b[0]+b[2])>>1)+Math.round((R()-.5)*w*.3),cz=((b[1]+b[3])>>1)+Math.round((R()-.5)*d*.3),T=th*100+(th===2||th===0||th===6?3:1),pal=styles(th),p1=R()*6,p2=R()*6,spots=[],f=(t,p)=>(Math.sin(t*5+p)-Math.sin(2.5+p));
     const lane=(n,pos,d0)=>{for(let i=0;i<n;i++){const[x,z]=pos(i/(n-1));spots.push([x,z]);for(let u=-1;u<=1;u++)for(let v=-1;v<=1;v++){const X=x+u,Z=z+v;if(on(X,Z)&&!wet(X,Z)&&!solid(X,Z)&&!isRoad(at(X,Z)))put(X,Z,T)}}
       for(let i=0;i<n;i++){let[x,z]=pos(i/(n-1));if(!wet(x,z))continue;let j=i;while(j+1<n&&wet(...pos((j+1)/(n-1))))j++;const[X,Z]=pos((i+j)/2/(n-1)),L=j-i+9,s=[X-(d0===1?L>>1:0),Z-(d0===2?L>>1:0)],e=[s[0]+(d0===1?L-1:0),s[1]+(d0===2?L-1:0)],it={t:'bridge',v:pick([0,1,7]),x:s[0],z:s[1],d:d0,n:L,y0:land(...s)-1,y1:land(...e)-1,g0:1,g1:1,hw:1,s:0,doors:[],th};if(i&&j<n-1&&L<60&&!wet(...s)&&!wet(...e)&&bridgeProfile(it))add(it);i=j}};
-    lane(w,t=>[b[0]+Math.round(t*(w-1)),Math.round(cz+f(t,p1)*d*.13)],1);lane(d,t=>[Math.round(cx+f(t,p2)*w*.13),b[1]+Math.round(t*(d-1))],2);
+    // a lane from edge to edge, or from the green to one edge; it passes the green wherever that lies
+    const bend=.05+R()*.1,g1=(t,c,p)=>{const u=t<c?t/c*.5:.5+(t-c)/(1-c)*.5;return f(u,p)},tx=(cx-b[0])/(w-1),tz=(cz-b[1])/(d-1),ew=(l,h)=>lane(Math.max(2,Math.round((h-l)*(w-1))+1),t=>{const q=l+t*(h-l);return[b[0]+Math.round(q*(w-1)),Math.round(cz+g1(q,tx,p1)*d*bend)]},1),ns=(l,h)=>lane(Math.max(2,Math.round((h-l)*(d-1))+1),t=>{const q=l+t*(h-l);return[Math.round(cx+g1(q,tz,p2)*w*bend),b[1]+Math.round(q*(d-1))]},2);
+    const way=ri(0,5),dry=(()=>{for(let x=b[0];x<=b[2];x+=3)for(let z=b[1];z<=b[3];z+=3)if(wet(x,z))return false;return true})();
+    if(way<2){ew(0,1);ns(0,1)}else if(way===2){ew(0,1);R()<.5?ns(0,tz):ns(tz,1)}else if(way===3){ns(0,1);R()<.5?ew(0,tx):ew(tx,1)}else{const a=R()<.5;a?ew(0,1):ns(0,1);
+      if(way===4||!dry)for(const at1 of[.2+R()*.12,.68+R()*.12]){const up=R()<.5;if(a){const X=b[0]+Math.round(at1*(w-1)),Z=Math.round(cz+g1(at1,tx,p1)*d*bend),E=up?b[1]+4:b[3]-4;lane(Math.abs(E-Z)+1,t=>[Math.round(X+Math.sin(t*3+p2)*4-Math.sin(p2)*4),Math.round(Z+(E-Z)*t)],2)}else{const Z=b[1]+Math.round(at1*(d-1)),X=Math.round(cx+g1(at1,tz,p2)*w*bend),E=up?b[0]+4:b[2]-4;lane(Math.abs(E-X)+1,t=>[Math.round(X+(E-X)*t),Math.round(Z+Math.sin(t*3+p1)*4-Math.sin(p1)*4)],1)}}
+      else{const rx=Math.min(cx-b[0],b[2]-cx,w*.34)-3,rz=Math.min(cz-b[1],b[3]-cz,d*.34)-3;lane(Math.round((rx+rz)*4),t=>[Math.round(cx+Math.cos(t*6.2832)*rx),Math.round(cz+Math.sin(t*6.2832)*rz)],1)}}
     const r=Math.min(8,Math.floor(Math.min(w,d)/7));for(let x=-r-1;x<=r+1;x++)for(let z=-r-1;z<=r+1;z++)if(Math.hypot(x,z)<r+.5&&on(cx+x,cz+z)&&!wet(cx+x,cz+z)&&!solid(cx+x,cz+z))put(cx+x,cz+z,T);
     thing(th,th===3?'oasis':th===2?'koi':th===0||th===4||th===6?'well':'fountain',cx,cz,0,0,2);for(let t=0;t<40;t++)if(thing(th,'bellpost',cx+ri(-r-3,r+3),cz+ri(-r-3,r+3),0,0,2))break;for(let n=3;n--;)thing(th,pick(SQUARE[th]),cx+ri(-r,r),cz+ri(-r,r),0,ri(0,3),2);
     if(w>70&&d>70){const m=pick(MARKS[th]),q=REACH[m][0];for(let n=60;n--;){const[x,z]=pick(spots),X=x+ri(-q-6,q+6),Z=z+ri(-q-6,q+6);if(free(X-q,Z-q,2*q+1,2*q+1,1,b)&&thing(th,m,X,Z,0,ri(0,3),q))break}}
@@ -152,6 +159,8 @@ function city(town,{R=Math.random,add,solid=()=>false,mine=false}){
     for(const f of[.56,.34]){const n=f>.5?9:0;for(let i=0;i<n;i++){const a=i/n*6.283+1.57+.35,x=cx+Math.cos(a)*rx*.68,z=cz+Math.sin(a)*rz*.68;thing(th,'tent',x,z,rx>17?1:0,Math.abs(Math.cos(a))>Math.abs(Math.sin(a))?(Math.cos(a)>0?3:1):(Math.sin(a)>0?0:2),rx>17?3:2)}}
     scatter([cx-rx+4,cz-rz+4,cx+rx-4,cz+rz-4],th,['crates','woodpile','cart','banner','bench'],6,1);scatter(b,th,TREES[th],Math.round(w*d/300),2)};
   legends({town,put,at,pick,ri,R,on,land,wet,solid,taken,things,thing,rooms,styles,scatter,street,add,BLOCK,free,field,pier});smallPlaces({town,put,at,pick,ri,R,on,land,wet,solid,taken,things,thing,rooms,styles,scatter,add,BLOCK,free});
+  // villagers need a bell: when the square was too full for one, it stands somewhere near
+  const bell=(b,th)=>{const has=()=>town.items.some(i=>i.k==='bellpost');for(const rad of[2,1,0])for(let t=0;t<250;t++){if(has())return;thing(th,'bellpost',ri(b[0]+2,b[2]-2),ri(b[1]+2,b[3]-2),0,0,rad)}};
   const TARGET={mine:[999,999],hold:[999,999],elven:[999,999],sky:[999,999],lair:[999,999],burrows:[999,999],monastery:[999,999],cove:[999,999],sunken:[999,999],funfair:[999,999],railway:[999,999],vineyard:[999,999],ruins:[999,999],caravan:[999,999],ski:[999,999],village:[999,999],farm:[999,999],castle:[999,999],harbour:[999,999],camp:[999,999],houses:[40,30],town:[34,28],centre:[40,34],high:[44,36],works:[60,40],square:[999,999],park:[999,999]};
   // splits a piece of land into blocks with streets between them, then fills every block
   function district(b,kind,th,w=1){if(OPEN.has(kind)){BLOCK[kind](b,th);return 1} // b: the land inside the surrounding streets
@@ -163,45 +172,77 @@ function city(town,{R=Math.random,add,solid=()=>false,mine=false}){
   // a river through the middle, the sea on one side, or water all round; span: the land that has to stay dry
   function waters(kind,span,aside=false,shore=0){
     const mid=WS/2,h=span/2;
-    if(kind==='river'){const ax=R()<.5,small=span<190,off=aside?(R()<.5?-1:1)*(h+16):(R()-.5)*span*(small?.5:.4),wob=aside?5:small?ri(6,12):ri(16,30),ph=R()*6,wd=span<130?4:span<250?6:span<400?7:9;for(let a=0;a<WS;a++){if(small&&Math.abs(a-mid)>h+70)continue;const c=mid+off+Math.sin(a/WS*7+ph)*wob+Math.sin(a/WS*17+ph)*5;for(let u=-wd-1;u<=wd+1;u++){const k=Math.round(c+u),x=ax?a:k,z=ax?k:a;if(on(x,z)&&Math.abs(u)<=wd+rnd(a>>2,1,u>0?1:0,88)*1.5)put(x,z,4)}}}
-    else if(kind==='coast'){const lo=Math.max(0,Math.floor(mid-h-60)),hi=Math.min(WS-1,Math.ceil(mid+h+60)),z0=shore||mid+h+5;for(let x=lo;x<=hi;x++){const e=Math.min(x-lo,hi-x),f=z0+Math.sin(x/19)*2.4+rnd(x>>2,1,0,88)*1.5,g=Math.min(WS-1,z0+44,z0+6+e*1.6);for(let z=Math.round(f);z<=g;z++)put(x,z,4)}}
+    if(kind==='river'){const ax=R()<.5,small=span<190,off=aside?(R()<.5?-1:1)*(h+16):(R()-.5)*span*(small?.5:.4),wob=aside?ri(3,8):small?ri(4,16):ri(10,38),ph=R()*6,wd=span<130?4:span<250?6:span<400?7:9;for(let a=0;a<WS;a++){if(small&&Math.abs(a-mid)>h+70)continue;const c=mid+off+Math.sin(a/WS*7+ph)*wob+Math.sin(a/WS*17+ph)*5;for(let u=-wd-1;u<=wd+1;u++){const k=Math.round(c+u),x=ax?a:k,z=ax?k:a;if(on(x,z)&&Math.abs(u)<=wd+rnd(a>>2,1,u>0?1:0,88)*1.5)put(x,z,4)}}}
+    else if(kind==='coast'){const put2=(x,z)=>side===2?put(x,z,4):side===0?put(x,WS-1-z,4):side===1?put(z,x,4):put(WS-1-z,x,4),lo=Math.max(0,Math.floor(mid-h-60)),hi=Math.min(WS-1,Math.ceil(mid+h+60)),z0=shore||mid+h+5;for(let x=lo;x<=hi;x++){const e=Math.min(x-lo,hi-x),f=z0+Math.sin(x/19)*2.4+rnd(x>>2,1,0,88)*1.5,g=Math.min(WS-1,z0+44,z0+6+e*1.6);for(let z=Math.round(f);z<=g;z++)put2(x,z)}}
     else if(kind==='island'){const r=h+7,o=h+42;for(let x=0;x<WS;x++)for(let z=0;z<WS;z++){const u=Math.abs(x-mid),v=Math.abs(z-mid),q=Math.pow(u**5+v**5,.2)+Math.sin(Math.atan2(z-mid,x-mid)*9)*2+rnd(x>>2,1,z>>2,88)*1.6;if(q>r&&q<o){const e=q<r+1.8;if(!e)put(x,z,4);else put(x,z,8)}}}
   }
   function shoreline(kind,span,th,moat=false){ // piers where the land meets the sea
     const mid=WS/2,go=(x,z,d)=>{const[a,b]=DV[d];for(let n=0;n<WS/2;n++,x+=a,z+=b){if(!on(x+a*30,z+b*30))return;if(wet(x,z)&&wet(x+a*12,z+b*12)){pier(x,z,d,20,1,th);return}}},h=Math.round(moat?span/2+2:span*.44);
-    if(kind==='coast'){for(let x=mid-h;x<=mid+h;x+=ri(22,30))go(Math.round(x),Math.round(mid+span/2+(moat?2:-6)),2);if(th!==1&&th!==5)thing(th,'lighthouse',mid+h+4,Math.round(mid+span/2),1,0,3)}
+    if(kind==='coast'){const spot=(a,k)=>side===2?[a,mid+k]:side===0?[a,mid-1-k]:side===1?[mid+k,a]:[mid-1-k,a],from=Math.round(span/2+(moat?2:-6));for(let x=mid-h;x<=mid+h;x+=ri(22,30))go(...spot(Math.round(x),from),side);if(th!==1&&th!==5)thing(th,'lighthouse',...spot(mid+(R()<.5?-1:1)*(h+4),Math.round(span/2)),1,0,3)}
     if(kind==='island'){for(const[d,x,z]of[[2,mid,mid+h],[1,mid+h,mid],[0,mid,mid-h],[3,mid-h,mid]])for(const o of[-16,16])go(Math.round(x+(d&1?0:o)),Math.round(z+(d&1?o:0)),d)}
   }
-  function place(kind,themes,water){ // anything a new map can start with
+  function place(kind,themes,water,layout){ // anything a new map can start with
+    taste=true;ofTheme.length=0;side=kind==='harbour'||kind==='castle'?2:ri(0,3);
     let span=PLACES[kind][1];const mid=WS/2,th=themes[0];
-    if(!OPEN.has(kind))return whole({span,themes,water});
+    if(!OPEN.has(kind))return whole({span,themes,water,layout});
     const h=span>>1,b=[mid-h,mid-h,mid+h,mid+h];waters(water,span,kind!=='village',kind==='harbour'?Math.round(mid-h+span*.46):0);if(kind==='harbour'&&water==='island')for(let x=b[0]+4;x<=b[2]-4;x++)for(let z=b[3];z<b[3]+13;z++)put(x,z,4);
-    BLOCK[kind](b,th);if(kind!=='harbour')shoreline(water,span,th,kind==='castle');
+    BLOCK[kind](b,th);if(kind==='village')bell(b,th);if(kind!=='harbour')shoreline(water,span,th,kind==='castle');
     for(let n=water==='island'?0:h>60?56:34,t=0;n>0&&t<300;t++){const x=ri(mid-h-50,mid+h+50),z=ri(mid-h-50,mid+h+50);if((x<b[0]-3||x>b[2]+3||z<b[1]-3||z>b[3]+3)&&!at(x,z)&&land(x,z)===0&&thing(th,pick(TREES[th]),x,z,ri(0,2),0,4))n--}return 1;
   }
   /* a whole town or city: avenues first, then what lies between them, dense in the middle and thinning out */
-  function whole({span=330,themes=[0],water='river'}){
-    if(water==='coast'||water==='island')span=Math.min(span,WS-94);const size=span<250?0:span<390?1:2,little=span<190,o=(WS-span)>>1,e=o+span-1,mid=WS/2,cuts=()=>{const l=[o+4],step=little?46:[64,74,82][size];while(l[l.length-1]+step*1.4<e-4)l.push(l[l.length-1]+step+ri(-8,8)*(little?.4:1)|0);l.push(e-4);return l},xs=cuts(),zs=cuts(),mixed=themes.length>1;
+  function whole({span=330,themes=[0],water='river',layout=''}){
+    if(water==='coast'||water==='island')span=Math.min(span,WS-94);const size=span<250?0:span<390?1:2,little=span<190,mid=WS/2,mixed=themes.length>1,names=Object.keys(LAYOUTS),L=last=LAYOUTS[layout]?layout:pick(names);
+    // how long and wide it is, and where: a town by the sea reaches its shore
+    const thin=L==='long'?[.4,.58]:L==='twin'?[.62,.82]:L==='round'||L==='star'?[.92,1]:[.74,1],turn=R()<.5,e1=span*(L==='long'||L==='twin'?1:.84+R()*.16),e2=Math.max(little?92:118,span*(thin[0]+R()*(thin[1]-thin[0]))),ext=turn?[e2,e1]:[e1,e2],c0=[mid,mid];
+    if(water==='coast'){const a=side&1?0:1,to=side===1||side===2?1:-1;c0[a]+=to*(span-ext[a])/2}else for(const a of[0,1])c0[a]+=(R()-.5)*(span-ext[a])*.8;
+    // the streets: blocks as wide as this town likes them, even in a grid, uneven in an old town
+    const big=little?ri(38,56):[ri(52,74),ri(58,86),ri(64,92)][size]*(L==='old'?.8:1),wild=L==='grid'?0:L==='old'?.3:.16;
+    const cuts=a=>{const from=Math.round(c0[a]-ext[a]/2)+4,to=Math.round(c0[a]+ext[a]/2)-5,n=Math.max(2,Math.round((to-from)/(big*(L==='grid'?1:.88+R()*.24)))),w=[];for(let i=0;i<n;i++)w.push(1+(R()-.5)*2*wild);const sum=w.reduce((p,q)=>p+q,0),l=[from];let at0=from;for(let i=0;i<n-1;i++){at0+=w[i]/sum*(to-from);l.push(Math.round(at0))}l.push(to);
+      for(let i=1;i<l.length-1;)if(l[i]-l[i-1]<32||l[i+1]-l[i]<32&&i===l.length-2)l.splice(i,1);else i++;return l},xs=cuts(0),zs=cuts(1),nx=xs.length-1,nz=zs.length-1;
     waters(water,span);
-    const nx=xs.length-1,nz=zs.length-1,far=(i,j)=>Math.hypot((xs[i]+xs[i+1])/2-mid,(zs[j]+zs[j+1])/2-mid)/(span/2),live=(i,j)=>i>=0&&j>=0&&i<nx&&j<nz&&far(i,j)<1.12;
-    const main=Math.round(nx/2),mainZ=Math.round(nz/2),wide=(i,m,n)=>little?(i===m?2:1):i===m?3:i===0||i===n?1:2;
-    let d0=0;const zone=[],ts=themes.slice().sort(()=>R()-.5);for(let i=0;i<nx;i++)for(let j=0;j<nz;j++)if(live(i,j)){const th=mixed?ts[(Math.floor(i/Math.max(1,nx/2.6))+3*Math.floor(j/Math.max(1,nz/2.6)))%ts.length]:themes[0];zone.push({i,j,e:far(i,j),th})}
-    zone.sort((a,b)=>a.e-b.e);const thAt=(i,j)=>zone.find(q=>q.i===i&&q.j===j)?.th;
+    const mx=i=>(xs[i]+xs[i+1])/2,mz=j=>(zs[j]+zs[j+1])/2,off=()=>L==='grid'||L==='round'?(R()-.5)*.24:(R()-.5)*.5,hearts=L==='twin'?(turn?[[c0[0],c0[1]-e1*.29],[c0[0],c0[1]+e1*.29]]:[[c0[0]-e1*.29,c0[1]],[c0[0]+e1*.29,c0[1]]]):[[c0[0]+off()*ext[0]*.6,c0[1]+off()*ext[1]*.6]];if(R()<.5)hearts.reverse();
+    const near=([x,z])=>{let b=null,d=1e9;for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){const e=Math.hypot(mx(i)-x,mz(j)-z);if(e<d){d=e;b=[i,j]}}return b},heart=hearts.map(near),[hi,hj]=heart[0],p1=R()*6.3,p2=R()*6.3;
+    const ring=(i,j)=>Math.hypot((mx(i)-c0[0])/(ext[0]/2),(mz(j)-c0[1])/(ext[1]/2)),ang=(i,j)=>Math.atan2(mz(j)-c0[1],mx(i)-c0[0]);
+    const shape={grid:()=>true,long:(i,j)=>nx*nz<7||rnd(i,31,j,Math.floor(p1*999))>.14,round:(i,j)=>ring(i,j)<1.06&&!((i===0||i===nx-1)&&(j===0||j===nz-1)&&nx>2&&nz>2),old:(i,j)=>ring(i,j)<1.02+.16*Math.sin(ang(i,j)*3+p1),free:(i,j)=>ring(i,j)<.92+.3*Math.sin(ang(i,j)*2+p1)+.2*Math.sin(ang(i,j)*3+p2),
+      star:(i,j)=>i===hi||j===hj||ring(i,j)<(little?.5:.66),twin:(i,j)=>(turn?i===hi:j===hj)||hearts.some(h=>Math.hypot((mx(i)-h[0])/(ext[0]*(turn?.52:.27)),(mz(j)-h[1])/(ext[1]*(turn?.27:.52)))<1)}[L];
+    // only what hangs together with the middle; too small a town falls back on the whole of its land
+    const reach=ok=>{const seen=new Set([hi+','+hj]),q=[[hi,hj]];for(const[i,j]of q)for(const[a,b]of DV){const I=i+a,J=j+b,k=I+','+J;if(I<0||J<0||I>=nx||J>=nz||seen.has(k)||!ok(I,J))continue;seen.add(k);q.push([I,J])}return seen};
+    let alive=reach(shape);if(alive.size<Math.min(nx*nz,little?6:size?10:7))alive=reach((i,j)=>ring(i,j)<1.2);if(alive.size<Math.min(nx*nz,4))alive=reach(()=>true);const live=(i,j)=>alive.has(i+','+j);
+    const main=Math.max(1,Math.min(nx-1,hi+ri(0,1)))||1,mainZ=Math.max(1,Math.min(nz-1,hj+ri(0,1)))||1,wide=(i,m,n)=>little?(i===m?2:1):i===m?3:i===0||i===n?1:2;
+    // here and there two blocks grow together, and the street between them is left out
+    const joined=new Map(),shutX=new Set(),shutZ=new Set(),grown=L==='grid'?.06:L==='old'?.34:.2;
+    for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){const k=i+','+j;if(!live(i,j)||joined.has(k)||heart.some(h=>h[0]===i&&h[1]===j)||R()>grown)continue;const[a,b]=R()<.5?[1,0]:[0,1],I=i+a,J=j+b,k2=I+','+J;if(!live(I,J)||joined.has(k2)||heart.some(h=>h[0]===I&&h[1]===J)||a&&I===main||b&&J===mainZ)continue;joined.set(k,[I,J]);joined.set(k2,null);(a?shutX:shutZ).add(a?I+','+j:i+','+J)}
+    // no avenue lies in the river: the blocks on both sides simply end at its banks
+    const drowned=(x0,z0,x1,z1)=>{let n=0,w=0;for(let t=0;t<=1;t+=.04){n++;const x=Math.round(x0+(x1-x0)*t),z=Math.round(z0+(z1-z0)*t);if([-3,0,3].some(e=>wet(x0===x1?x+e:x,x0===x1?z:z+e)))w++}return w>n*.42};
+    for(let i=0;i<=nx;i++)for(let j=0;j<nz;j++)if(drowned(xs[i],zs[j],xs[i],zs[j+1]))shutX.add(i+','+j);for(let i=0;i<nx;i++)for(let j=0;j<=nz;j++)if(drowned(xs[i],zs[j],xs[i+1],zs[j]))shutZ.add(i+','+j);
+    const zone=[],ts=themes.slice();for(let i=ts.length-1;i>0;i--){const j=ri(0,i);[ts[i],ts[j]]=[ts[j],ts[i]]}const u=ri(0,2),v=ri(0,2),far=(i,j)=>Math.min(...hearts.map(h=>Math.hypot((mx(i)-h[0])/(span/2),(mz(j)-h[1])/(span/2)))),themeOf=(i,j)=>mixed?ts[(Math.floor((i+u)/Math.max(1,nx/2.6))+3*Math.floor((j+v)/Math.max(1,nz/2.6)))%ts.length]:themes[0];
+    for(let i=0;i<nx;i++)for(let j=0;j<nz;j++)if(live(i,j)&&joined.get(i+','+j)!==null){const[I,J]=joined.get(i+','+j)||[i,j];zone.push({i,j,I,J,e:far(i,j),th:themeOf(i,j),heart:heart.findIndex(h=>h[0]===i&&h[1]===j)})}
+    zone.sort((a,b)=>(b.heart>=0)-(a.heart>=0)||a.e-b.e);const thAt=(i,j)=>live(i,j)?themeOf(i,j):undefined;
     // avenues, in whole runs, along every side of a piece that is lived in
-    for(let i=0;i<=nx;i++)for(let j=0;j<nz;j++)if(live(i-1,j)||live(i,j)){let k=j;while(k+1<nz&&(live(i-1,k+1)||live(i,k+1)))k++;street(xs[i],zs[j],xs[i],zs[k+1],wide(i,main,nx),thAt(i,(j+k)>>1)??thAt(i-1,(j+k)>>1)??themes[0]);j=k}
-    for(let j=0;j<=nz;j++)for(let i=0;i<nx;i++)if(live(i,j-1)||live(i,j)){let k=i;while(k+1<nx&&(live(k+1,j-1)||live(k+1,j)))k++;street(xs[i],zs[j],xs[k+1],zs[j],wide(j,mainZ,nz),thAt((i+k)>>1,j)??thAt((i+k)>>1,j-1)??themes[0]);i=k}
-    const G2=w=>w+WALKW[Math.min(2,w-1)]+1;
-    zone.forEach((q,n)=>{const b=[xs[q.i]+G2(wide(q.i,main,nx)),zs[q.j]+G2(wide(q.j,mainZ,nz)),xs[q.i+1]-G2(wide(q.i+1,main,nx)),zs[q.j+1]-G2(wide(q.j+1,mainZ,nz))],r=R(),tallTown=q.th===1||q.th===5||q.th===7;
-      const kind=n===0?'square':little?(n===3?'park':q.e<.62?'town':r<.6?'houses':'town'):n===2?'park':q.e<.4?(tallTown?'high':'centre'):q.e<.66?(r<.1?'park':r<.55?'centre':tallTown&&r<.75?'high':'town'):q.e<.92?(r<.12?'works':r<.2?'park':r<.8?'town':'houses'):r<.1?'park':r<.2?'works':'houses';
-      if(n===0){ // the square is the middle of the first piece, with proud buildings round it
-        const w=b[2]-b[0]+1,d=b[3]-b[1]+1,m=[b[0]+Math.round(w*.27),b[1]+Math.round(d*.27),b[2]-Math.round(w*.27),b[3]-Math.round(d*.27)],g=4;
-        street(m[0]-3,b[1]-1,m[0]-3,b[3]+1,1,q.th,false);street(m[2]+3,b[1]-1,m[2]+3,b[3]+1,1,q.th,false);street(m[0]-3,m[1]-3,m[2]+3,m[1]-3,1,q.th,false);street(m[0]-3,m[3]+3,m[2]+3,m[3]+3,1,q.th,false);BLOCK.square(m,q.th);
-        const k=little?'town':tallTown?'high':'centre';for(const c of[[b[0],b[1],m[0]-g-2,b[3]],[m[2]+g+2,b[1],b[2],b[3]],[m[0]-1,b[1],m[2]+1,m[1]-g-2],[m[0]-1,m[3]+g+2,m[2]+1,b[3]]])BLOCK[k](c,q.th)}
-      else district(b,kind,q.th,1)});
+    const upright=(i,j)=>(live(i-1,j)||live(i,j))&&!shutX.has(i+','+j),flat=(i,j)=>(live(i,j-1)||live(i,j))&&!shutZ.has(i+','+j);
+    for(let i=0;i<=nx;i++)for(let j=0;j<nz;j++)if(upright(i,j)){let k=j;while(k+1<nz&&upright(i,k+1))k++;street(xs[i],zs[j],xs[i],zs[k+1],wide(i,main,nx),thAt(i,(j+k)>>1)??thAt(i-1,(j+k)>>1)??themes[0]);j=k}
+    for(let j=0;j<=nz;j++)for(let i=0;i<nx;i++)if(flat(i,j)){let k=i;while(k+1<nx&&flat(k+1,j))k++;street(xs[i],zs[j],xs[k+1],zs[j],wide(j,mainZ,nz),thAt((i+k)>>1,j)??thAt((i+k)>>1,j-1)??themes[0]);i=k}
+    // what kind of town it is: green or built up, busy or quiet
+    const G2=w=>w+WALKW[Math.min(2,w-1)]+1,green=.05+R()*.15,busy=R()*.12,tight=.82+R()*.4,parkAt=ri(1,4),keep=!little&&R()<.4?ri(1,3):-1;
+    const middle=(q,b)=>{ // a square in the middle of the piece, with proud buildings round it
+      const w=b[2]-b[0]+1,d=b[3]-b[1]+1,a=.24+R()*.06,a2=.24+R()*.06,m=[b[0]+Math.round(w*a),b[1]+Math.round(d*a2),b[2]-Math.round(w*a),b[3]-Math.round(d*a2)],g=4,tall=[1,5,7].includes(q.th);
+      street(m[0]-3,b[1]-1,m[0]-3,b[3]+1,1,q.th,false);street(m[2]+3,b[1]-1,m[2]+3,b[3]+1,1,q.th,false);street(m[0]-3,m[1]-3,m[2]+3,m[1]-3,1,q.th,false);street(m[0]-3,m[3]+3,m[2]+3,m[3]+3,1,q.th,false);BLOCK.square(m,q.th);
+      const k=little?'town':tall?'high':'centre';for(const c of[[b[0],b[1],m[0]-g-2,b[3]],[m[2]+g+2,b[1],b[2],b[3]],[m[0]-1,b[1],m[2]+1,m[1]-g-2],[m[0]-1,m[3]+g+2,m[2]+1,b[3]]])BLOCK[k](c,q.th)};
+    let castle=false,parks=0;const pieces=[],most=Math.max(1,Math.round(zone.length*.16));
+    zone.forEach((q,n)=>{const b=[xs[q.i]+G2(wide(q.i,main,nx)),zs[q.j]+G2(wide(q.j,mainZ,nz)),xs[q.I+1]-G2(wide(q.I+1,main,nx)),zs[q.J+1]-G2(wide(q.J+1,mainZ,nz))],r=R(),tall=[1,5,7].includes(q.th),e=q.e*tight,w=b[2]-b[0]+1,d=b[3]-b[1]+1;pieces.push(b);
+      if(q.heart>=0){middle(q,b);bell(b,q.th);return}
+      if(n>=keep&&keep>0&&!castle&&Math.min(w,d)>=48&&Math.max(w,d)<100&&![1,5].includes(q.th)&&styles(q.th).some(i=>STYLES[i].castle)){castle=true;BLOCK.castle(b,q.th);return}
+      let kind=little?(n===parkAt&&zone.length>3?'park':e<.6?(r<green*.5?'park':'town'):r<green?'park':r<.34+tight*.3?'houses':'town'):n===parkAt?'park':e<.4?(tall?'high':'centre'):e<.66?(r<green?'park':r<.55?'centre':tall&&r<.75?'high':'town'):e<.92?(r<busy?'works':r<busy+green?'park':r<.8?'town':'houses'):r<green?'park':r<green+busy?'works':'houses';
+      if(kind==='park'&&(parks>=most||Math.max(w,d)>100))kind=little||e>.8?'houses':'town';if(little&&zone.length<7&&(kind==='houses'||kind==='park'&&zone.length<5))kind='town';if(kind==='park')parks++;
+      district(b,kind,q.th,1)});
     shoreline(water,span,themes[0]);
-    // countryside round about
-    for(let n=water==='island'?0:[60,90,70][size];n--;){const x=ri(6,WS-7),z=ri(6,WS-7),e2=Math.hypot(x-mid,z-mid)/(span/2);if(e2>1.02&&!at(x,z)){const th=themes[0];thing(th,pick(TREES[th]),x,z,ri(0,2),0,4)}}
+    // countryside: fields and orchards on some sides, and trees wherever nothing else is
+    const box=[Math.min(...pieces.map(b=>b[0])),Math.min(...pieces.map(b=>b[1])),Math.max(...pieces.map(b=>b[2])),Math.max(...pieces.map(b=>b[3]))],out=(x0,z0,x1,z1,m)=>x1<box[0]-m||x0>box[2]+m||z1<box[1]-m||z0>box[3]+m,th=themes[0];
+    if(water!=='island'&&![1,5,11].includes(th)&&R()<.7){const a=R()*6.3;for(let n=ri(4,[9,14,16][size]),t=0;n>0&&t<500;t++){const g=a+(R()-.5)*2.6,k=1+R()*.3,W=ri(10,20),D=ri(10,18),x=Math.round((box[0]+box[2])/2+Math.cos(g)*((box[2]-box[0])/2+34)*k-W/2),z=Math.round((box[1]+box[3])/2+Math.sin(g)*((box[3]-box[1])/2+34)*k-D/2);
+      if(!on(x-3,z-3)||!on(x+W+3,z+D+3)||!out(x,z,x+W,z+D,20))continue;if(R()<.22){let ok=0;for(let i=2;i<W;i+=6)for(let j=2;j<D;j+=6)if(thing(th,TREES[th][0],x+i,z+j,0,0,2))ok++;if(ok)n--}else if(field(x,z,x+W,z+D,th))n--}}
+    const inside=(x,z)=>pieces.some(b=>x>b[0]-6&&x<b[2]+6&&z>b[1]-6&&z<b[3]+6);
+    for(let n=water==='island'?0:[70,110,90][size];n--;){const x=ri(6,WS-7),z=ri(6,WS-7);if(!inside(x,z)&&!at(x,z)&&Math.hypot(x-mid,z-mid)<span/2+95)thing(th,pick(TREES[th]),x,z,ri(0,2),0,4)}
     return zone.length;
   }
-  return{street,district,whole,place,block:BLOCK,rooms,taken};
+  return{get layout(){return last},street,district,whole,place,block:BLOCK,rooms,taken};
 }

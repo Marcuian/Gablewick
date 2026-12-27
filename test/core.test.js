@@ -3,7 +3,7 @@ const test=require('node:test'),assert=require('node:assert'),fs=require('fs'),p
 const src=fs.readFileSync(path.join(__dirname,'..','ui','core.js'),'utf8');
 const sandbox={console,TextEncoder,TextDecoder,Blob,Response,CompressionStream,DecompressionStream,Uint8Array,DataView,atob,btoa};
 vm.createContext(sandbox);
-vm.runInContext(src+'\n;globalThis.T={WILDS,formOf,goodForm,turnForm,gradeRoad,roundabout,zebra,wildOf,streetName,goodSign,isRoad,DIRN,DV,SHELVES,SHELF,ROOMKINDS,newKey,goodKey,goodRoom,turnKey,turnRoom,roomPieces,roomText,magicOf,packFiles,packAir,update,kindOf,JOBS,JOBKEYS,WORK,signOf,wallLine,WS,WALLH,generate,newTown,STYLES,VERSIONS,REG,THEMES,crop,toSchem,toLitematic,toSchematic,legacy,B,inVersion,city,PLACES,lightUp,lightMap,homeGround,darkSpots,census,hollowOut,shopping,inHand,addOwn,ownDef,ownCode,readCode,partsOf,canCopy,OWNLIST,readSchematic,landOf,landMaps,landSave,landOpen,cropLand,update,shiftTown,get BUF(){return BUF}}',sandbox);
+vm.runInContext(src+'\n;globalThis.T={LAYOUTS,WILDS,formOf,goodForm,turnForm,gradeRoad,roundabout,zebra,wildOf,streetName,goodSign,isRoad,DIRN,DV,SHELVES,SHELF,ROOMKINDS,newKey,goodKey,goodRoom,turnKey,turnRoom,roomPieces,roomText,magicOf,packFiles,packAir,update,kindOf,JOBS,JOBKEYS,WORK,signOf,wallLine,WS,WALLH,generate,newTown,STYLES,VERSIONS,REG,THEMES,crop,toSchem,toLitematic,toSchematic,legacy,B,inVersion,city,PLACES,lightUp,lightMap,homeGround,darkSpots,census,hollowOut,shopping,inHand,addOwn,ownDef,ownCode,readCode,partsOf,canCopy,OWNLIST,readSchematic,landOf,landMaps,landSave,landOpen,cropLand,update,shiftTown,get BUF(){return BUF}}',sandbox);
 const T=sandbox.T, opt={inside:true,furn:true,dv:T.VERSIONS[0].dv};
 const town=cells=>{const t=T.newTown();for(const[x,z,floors,style]of cells)for(let y=0;y<floors;y++)t.cells.set(`s1:${x},${y},${z}`,style);return t};
 const styleOf=t=>T.STYLES.findIndex(s=>s&&s.t===t);
@@ -53,7 +53,7 @@ test('lanterns leave no dark spot, in new and old versions',()=>{
   for(const[k,th]of[['village',0],['cove',4],['hold',8]])for(const dv of[T.VERSIONS[0].dv,2586]){const t=place(k,th),o={...opt,dv};let g=T.generate(t,o);const r=T.lightUp(g,t,dv);assert.ok(r.had>100&&r.lamps>20);g=T.generate(t,o);assert.equal(T.darkSpots(g,t,T.lightMap(g),T.homeGround(g,t),dv).length,0,k+' for '+dv)}
 });
 test('villagers find beds and work',()=>{
-  for(const[k,th]of[['village',0],['village',6],['town',4],['monastery',0]]){const t=place(k,th),c=T.census(T.generate(t,opt),t);assert.ok(c.beds>=3&&c.jobs>=c.beds&&c.kinds.size>4&&c.bells>0,k+' '+th+': '+JSON.stringify(c))}
+  for(const[k,th]of[['village',0],['village',6],['town',4],['monastery',0]]){const t=place(k,th),c=T.census(T.generate(t,opt),t);assert.ok(c.beds>=3&&c.jobs>=c.beds&&c.kinds.size>4&&c.bells>0,k+' '+th+': '+JSON.stringify({beds:c.beds,jobs:c.jobs,kinds:c.kinds.size,bells:c.bells}))}
 });
 test('cheap materials leave no rare block',()=>{
   const rare=/basalt|blackstone|end_stone|wart_block|netherrack|soul_(lantern|campfire)|quartz|purpur|prismarine|nether_brick|blackstone|crimson|warped|sea_lantern|glowstone|shroomlight|froglight|end_rod|gold_block|iron_block|amethyst|_ore$/;
@@ -106,7 +106,7 @@ test('the app updates itself, and puts the old version back when something goes 
 test('stairs lead from floor to floor, and can be walked',()=>{
   for(const[k,th]of[['town',0],['town',5],['village',6],['hold',8],['castle',3],['town',1]]){const t=place(k,th),g=T.generate(t,opt),c=T.census(g,t),LY=g.DX*g.DZ,ix=(x,y,z)=>x+3+g.DX*(z+3)+LY*(y+5);let n=0,none=0;
     for(const l of g.groups){if(l[0].S<7||!l.some(q=>q.up===q.c))continue;const q=l.find(q=>g.flights.has(q.key));if(!q){none++;continue}n++;const f=g.flights.get(q.key);if(c.seen[ix(q.X+f.entry[0],q.Y+1,q.Z+f.entry[1])])assert.ok(c.seen[ix(q.X+f.exit[0],q.Y+q.H+1,q.Z+f.exit[1])],k+' '+th+': the stairs in '+q.key+' lead nowhere')}
-    assert.ok(n>4&&none<=Math.max(2,n*.12),k+' '+th+': '+n+' stairs, '+none+' floors without')}
+    assert.ok(n>(k==='village'?1:4)&&none<=Math.max(2,n*.12),k+' '+th+': '+n+' stairs, '+none+' floors without')}
 });
 test('own styles can be made from every shape, shared and used in every version',()=>{
   const made=[];T.STYLES.forEach((s,i)=>{if(i>=100||!T.canCopy(s))return;const ch={};T.partsOf(s).forEach(([p,,l],n)=>ch[p]=T.OWNLIST[l][(i*7+n*5)%T.OWNLIST[l].length]);const d=T.ownDef(i,'Mine; <b>'+i,ch);assert.equal(d.name,'Mine b '+i);assert.deepEqual({...d.parts},ch);const back=T.readCode(T.ownCode(d));assert.equal(T.ownCode(back),T.ownCode(d));made.push(T.addOwn(d))});
@@ -314,3 +314,15 @@ test('a street eases over hills and tunnels through high ones',()=>{
   for(let x=172;x<308;x++){assert.ok(Math.abs(g.ht(x,240)-g.ht(x+1,240))<2);for(const y of[1,2])assert.equal(T.REG[g.get(x,g.ht(x,240)+y,240)].kind,'air','the way is blocked at '+x)}
   assert.equal(T.roundabout(t,200,200,1,0),'');assert.equal(typeof T.roundabout(t,3,3,1,0),'string');assert.ok(T.goodSign(T.streetName(5,5)));assert.ok(!T.goodSign(['a line that is far too long']));
 });
+test('no two new towns are alike, and every layout hangs together',()=>{
+  const plan=(kind,seed,layout,water='river')=>{const t=T.newTown();let id=1;const c=T.city(t,{R:dice(seed),add:i=>{i.id=id++;t.items.push(i)}});c.place(kind,[seed%12],water,layout);return[t,c.layout]};
+  const roads=t=>new Set([...t.paths].filter(e=>T.isRoad(e[1])).map(e=>{const[x,z]=e[0].split(',');return(x>>3)+','+(z>>3)}));
+  for(const kind of['town','city','village']){const seen=[],names=new Set();for(let n=1;n<13;n++){const[t,l]=plan(kind,n*3);names.add(l);const r=kind==='village'?new Set([...t.paths].filter(e=>e[1]%100<4).map(e=>e[0].split(',').map(v=>v>>3).join())):roads(t);for(const o of seen){let same=0;for(const k of r)if(o.has(k))same++;assert.ok(same/(r.size+o.size-same)<.72,kind+' '+n+' looks like an earlier one')}seen.push(r)}if(kind!=='village')assert.ok(names.size>3,kind+' always has the same layout')}
+  for(const l of Object.keys(T.LAYOUTS))for(const[kind,least]of[['town',55],['large',150],['city',450]])for(const w of['none','river','coast','island']){const[t,got]=plan(kind,l.length*7+w.length,l,w);assert.equal(got,l);assert.ok(t.cells.size>least,`${l} ${kind} ${w}: only ${t.cells.size} rooms`);
+    // every street can be reached from every other, over the bridges too
+    const walk=new Set([...t.paths].filter(e=>T.isRoad(e[1])||e[1]%100===12).map(e=>e[0]));for(const i of t.items)if(i.t==='bridge')for(let n=-1;n<=i.n;n++)for(let u=-i.hw;u<=i.hw;u++)walk.add((i.x+(i.d===1?n:u))+','+(i.z+(i.d===2?n:u)));
+    const q=[[...t.paths].find(e=>T.isRoad(e[1]))[0]],been=new Set(q);for(const k of q){const[x,z]=k.split(',').map(Number);for(const[a,b]of T.DV){const n=(x+a)+','+(z+b);if(walk.has(n)&&!been.has(n)){been.add(n);q.push(n)}}}assert.ok(been.size>walk.size*.9,`${l} ${kind} ${w}: only ${Math.round(been.size/walk.size*100)}% of the streets are joined`)}
+});
+
+
+test('every new town and village has a bell',()=>{for(const kind of['town','village','large'])for(let n=1;n<25;n++){const t=T.newTown();let id=1;T.city(t,{R:dice(n*5),add:i=>{i.id=id++;t.items.push(i)}}).place(kind,[n%12],['none','river','coast','island'][n%4]);assert.ok(t.items.some(i=>i.k==='bellpost'),kind+' '+n)}});

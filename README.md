@@ -60,6 +60,7 @@ Place a single room and the walls, roofs, doors and furniture sort themselves ou
 - **90 discoveries**: designs that appear only when you build in certain shapes, such as a town gate between two towers. Some need two themes side by side, and some are hidden rooms with a story
 - **Nether and End themes**, made only of blocks you can collect and place in survival
 - **Farms and machines that work**: a sugar cane farm, a wheat farm, an egg coop, a furnace house and an item sorter
+- **Never the same town twice**: seven layouts, from a strict grid to an old town, each with its own outline, centre, river and favourite houses
 - **Natural land**: paint forest, meadow, desert, snow, swamp, beach, jungle, savanna or stony hills. It keeps clear of houses and streets
 - **Shapes**: round towers, hipped roofs, roof terraces, balconies, bay windows and chimneys, wherever you want them
 - **Streets that fit the land**: gentle slopes, tunnels through hills, roundabouts, crossings and named street signs

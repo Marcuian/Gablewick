@@ -40,10 +40,13 @@ const AREA={
 };
 const CAVES=new Set(['mine','hold','lair','cove']);
 const picked=id=>document.querySelector('#'+id+' [aria-checked=true]').dataset.v;
+let lastLayout='',lastSaid='';
+const nextLayout=()=>{const v=picked('clay');if(v)return v;const l=Object.keys(LAYOUTS).filter(k=>k!==lastLayout);return l[Math.floor(Math.random()*l.length)]}; // never the same one twice in a row
 function newPlace(){
-  const kind=picked('cplace'),many=!OPEN.has(kind);planner().place(kind,$('cmix').checked&&many?THEMES.map((_,i)=>i).sort((a,b)=>(a===theme?-1:b===theme?1:0)):[theme],picked('cwater'));
+  const kind=picked('cplace'),many=!OPEN.has(kind);const c=planner();c.place(kind,$('cmix').checked&&many?THEMES.map((_,i)=>i).sort((a,b)=>(a===theme?-1:b===theme?1:0)):[theme],picked('cwater'),nextLayout());if(many){lastLayout=c.layout;lastSaid=LAYOUTS[c.layout]}else lastSaid='';
   Object.assign(view,{t:.7,p:.6,d:Math.max(120,PLACES[kind][1]*1.28),x:0,y:6,z:0});
 }
 $('cplace').innerHTML=Object.entries(PLACES).map(([k,v])=>`<button type="button" role="radio" aria-checked="${k==='town'}" data-v="${k}">${v[0]}</button>`).join('');
-const placeText=()=>{const k=picked('cplace');$('cminebox').hidden=!STYLES.some((s,i)=>i>=OWN0&&s);$('csay').textContent=`About ${PLACES[k][1]} by ${PLACES[k][1]} blocks.`;{const w=!OPEN.has(k)||['village','farm','harbour','camp','vineyard','caravan','ski'].includes(k);$('cwall').disabled=!w;$('cwall').closest('label').style.opacity=w?1:.45}$('cmix').disabled=OPEN.has(k);$('cmix').closest('label').style.opacity=OPEN.has(k)?.45:1;$('scity').textContent='Build a '+PLACES[k][0].toLowerCase()};
-$('setup').addEventListener('toggle',()=>{placeText();$('clibbox').hidden=!library.length});for(const id of['cplace','cwater'])$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;for(const o of $(id).children)o.setAttribute('aria-checked',o===b);placeText()};placeText();
+$('clay').innerHTML=[['','Surprise me'],...Object.entries(LAYOUTS)].map(([k,n])=>`<button type="button" role="radio" aria-checked="${!k}" data-v="${k}">${n}</button>`).join('');
+const placeText=()=>{const k=picked('cplace');$('cminebox').hidden=!STYLES.some((s,i)=>i>=OWN0&&s);$('csay').textContent=`${OPEN.has(k)?'About':'Up to'} ${PLACES[k][1]} by ${PLACES[k][1]} blocks.`;{const w=!OPEN.has(k)||['village','farm','harbour','camp','vineyard','caravan','ski'].includes(k);$('cwall').disabled=!w;$('cwall').closest('label').style.opacity=w?1:.45}$('claybox').hidden=OPEN.has(k);$('cmix').disabled=OPEN.has(k);$('cmix').closest('label').style.opacity=OPEN.has(k)?.45:1;$('scity').textContent='Build a '+PLACES[k][0].toLowerCase()};
+$('setup').addEventListener('toggle',()=>{placeText();$('clibbox').hidden=!library.length});for(const id of['cplace','cwater','clay'])$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;for(const o of $(id).children)o.setAttribute('aria-checked',o===b);placeText()};placeText();
