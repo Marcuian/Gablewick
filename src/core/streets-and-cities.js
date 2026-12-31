@@ -255,5 +255,5 @@ function city(town,{R=Math.random,add,solid=()=>false,mine=false}){
   }
   // rivers and ponds of a new place get banks to suit it. Open sea keeps its own shore
   const placeAll=(kind,themes,water,layout)=>{const n=place(kind,themes,water,layout),th=themes[0],size=OPEN.has(kind)?0:PLACES[kind][1];if(water!=='coast'&&water!=='island'&&kind!=='harbour'){let c=0;for(const t of P2.values())if(t===4)c++;if(c&&c<16000)dressBanks(town,size>150?[1,10,8,4,4,10,6,11,3,2,3,3][th]:[1,1,8,4,4,10,6,3,3,2,3,3][th])}return n};
-  return{get layout(){return last},street,district,whole,place:placeAll,block:BLOCK,rooms,taken};
+  return{get layout(){return last},street,district,whole,place:placeAll,block:BLOCK,rooms,taken,thing,field,scatter};
 }

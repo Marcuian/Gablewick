@@ -23,7 +23,7 @@
           for(const d of[0,1,2,3])if(nb(q,d)===q.c){const e=byKey.get(q.l+':'+(q.x+DV[d][0])+','+q.y+','+(q.z+DV[d][1]));if(e&&!(e.rise>=4))for(let a=0;a<S;a++){const[x,z]=at(q,d,a,0);if(!get(x,T+1,z)&&get(x,T+2,z)!==undefined)set(x,T+1,z,B(m.t===10?'nether_brick_fence':'spruce_fence'),o)}}
           for(const[x,z,h]of cells){const far=Math.abs(x-lx)+Math.abs(z-lz),e=rnd(x,T,z,860);if(far<2||get(x,T+1,z))continue;if(h<=3&&e<.5)set(x,T+1,z,e<.12?KEG:e<.2?CHEST(DIRN[opp(ld)]):e<.28?B('bookshelf'):e<.36?B('hay_block',{axis:'y'}):e<.42?B('crafting_table'):B('barrel',{facing:DIRN[ld],open:'false'}),o);else if(h>3&&e<.12)set(x,T+1,z,B('brown_carpet'),o)}
           let best=null;for(const[x,z,h]of cells)if(Math.abs(x-lx)+Math.abs(z-lz)>1&&(!best||h>best[2]))best=[x,z,h];if(best&&best[2]>3&&isOp(get(best[0],T+best[2],best[1]))){set(best[0],T+best[2]-1,best[1],B(m.t===10?'soul_lantern':'lantern',{hanging:'true'}),o)}q.loft=true;continue}}
-      if(S>5&&q.rise>1&&(!m.look||m.t===10)){const ax=q.ridge||'x';for(let i=1;i<S-1;i++){const x=ax==='x'?X+M:X+i,z=ax==='x'?Z+i:Z+M;add0(x,T,z,log(m.t===10?'crimson_stem':m.frame&&m.frame.endsWith('_log')?m.frame:'dark_oak_log',ax==='x'?'z':'x'),o)}}
+      if(S>5&&q.rise>1&&(!m.look||m.t===10)){const ends=v=>[0,S-1].every(i=>get(v==='x'?X+M:X+i,T,v==='x'?Z+i:Z+M)),first=q.ridge||'x',ax=ends(first)?first:ends(first==='x'?'z':'x')?(first==='x'?'z':'x'):'';if(ax)for(let i=1;i<S-1;i++){const x=ax==='x'?X+M:X+i,z=ax==='x'?Z+i:Z+M;add0(x,T,z,log(m.t===10?'crimson_stem':m.frame&&m.frame.endsWith('_log')?m.frame:'dark_oak_log',ax==='x'?'z':'x'),o)}}
     }
   }
   function add0(x,y,z,id,o){if(inb(x,y,z)&&!get(x,y,z))set(x,y,z,id,o)}

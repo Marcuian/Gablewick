@@ -111,9 +111,14 @@ const spotOf=h=>!h?null:h.ground?{x:h.x,z:h.z,y:G.standAt(h.x,h.z)}:h.ax===1&&h.
 const heading=(p,q)=>{const u=q.x-p.x,v=q.z-p.z;return Math.abs(u)>Math.abs(v)?(u>0?1:3):(v>0?2:0)};
 const dragged=(A,B)=>B&&Math.hypot(B.h[0]-A.h[0],B.h[2]-A.h[2])>=3;
 const facing=(a,d)=>a.q?(()=>{const[x,z]=G.at(a.q,d,a.q.M,1);return{...a,d,x,z,link:a.deck?a.link:{doors:[{k:a.q.key,d}]}}})():a;
+function spanWater(A){ // a click on the water: the shortest bridge across it
+  const p=spotOf(A);if(!nearWater(G.wet,p.x,p.z,G.wet(p.x,p.z)?1:3))return null;const l=crossing(G.wet,G.standAt,(x,z)=>onMap(x,z)&&!G.cellAt(x,G.ht(x,z),z)&&!G.cellAt(x,G.ht(x,z)+2,z),p.x,p.z);if(!l||!l.length)return{why:'The far bank is too far away, or something stands on it.'};
+  for(const[,a,b,d]of l){const y0=G.standAt(...a)-1,y1=G.standAt(...b)-1,t=d?bridgeItem(a[0],a[1],d,Math.abs(d===1?b[0]-a[0]:b[1]-a[1])+1,y0,y1,{doors:[]},1,1):checkTrack(lineItem({t:'bridge',v:variant.bridge,doors:[],decks:[],needs:[]},[a,b],y0,y1,{g0:1,g1:1,f0:0,f1:0,w:bridgeW(variant.bridge)}));if(t.item)return{...t,say:'Bridge built. Click it again for another kind.'}}
+  return{why:'No bridge of this kind fits here. Try a smaller size, or another kind.'};
+}
 function bridgeTarget(A,B){
   if(!A)return{why:'Start on the ground, a wall or a deck.'}; const drag=dragged(A,B), a=anchor(A);
-  if(!drag){if(A.ent?.item?.t==='bridge')return restyle(A.ent.item);return a?bridgeFrom(a):{why:A.ground?'Drag across the ground or water, or click a wall upstairs.':'Point at an upper floor, a castle roof or a deck.'}}
+  if(!drag){if(A.ent?.item?.t==='bridge')return restyle(A.ent.item);if(!a&&A.ground){const t=spanWater(A);if(t)return t}return a?bridgeFrom(a):{why:A.ground?'Drag across the ground or water, or click a wall upstairs.':'Point at an upper floor, a castle roof or a deck.'}}
   if(A.ent?.cell&&!a)return{why:'This house has no upper floor to start from.'};
   const p=spotOf(A),q=spotOf(B);
   let b=B.ent!==A.ent?anchor(B):null; const mid=a=>({x:a.q.X+a.q.M,z:a.q.Z+a.q.M});

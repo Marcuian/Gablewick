@@ -15,6 +15,7 @@ Place a single room and the walls, roofs, doors and furniture sort themselves ou
 | ![A ski village with a chair lift](docs/ski-village.png) | ![A vineyard](docs/vineyard.png) |
 | ![A village railway station](docs/railway.png) | ![A town on land from a Minecraft world](docs/own-land.png) |
 | ![Making a style](docs/own-style.png) | ![A caravan stop](docs/caravan.png) |
+| ![A mountain range with a waterfall and a water mill](docs/mountains.png) | ![A street of surprise houses](docs/surprise-street.png) |
 | ![A river that falls down a hill, and a lake](docs/river.png) | ![A house with a corner tower and gardens](docs/garden.png) |
 | ![Side wings, a passage and upper floors that stick out](docs/wings.png) | ![A castle with buttresses and a timber gallery](docs/castle-close.png) |
 | ![Houses with porches, balconies and lean-tos](docs/houses.png) | ![A medieval town square](docs/town-streets.png) |
@@ -79,6 +80,9 @@ Place a single room and the walls, roofs, doors and furniture sort themselves ou
 - **Four seasons** for the whole town, with coloured trees, snow or blossom, exported with it
 - **Redstone on its own tab**: a drawbridge, a secret library and hidden stairs with real levers, a tower that lifts minecarts, water lifts, and lamp posts that switch on at night
 - **Rivers and lakes**: draw one with the mouse. 11 looks, with waterfalls, rocks, reeds and flowers
+- **Mountains**: draw a range or click for a peak. 10 looks, from snowy Alps to a mesa and a volcano with lava in the crater
+- **At the water**: bridges, water mills and fishing docks that find their own place on a river
+- **Surprise street and farm**: a whole street or farm with one click, different every time
 - **Surprise me**: a different detailed house with every click
 - **House shapes**: gardens, corner towers, curved and half-hipped roofs, round towers, hipped roofs, balconies, bay windows, side wings, passages and upper floors that stick out
 - **Plain, normal or rich detail** for the next piece you place

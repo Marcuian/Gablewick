@@ -36,8 +36,37 @@ function digLake(town,x0,z0,R,look,solid=()=>false){
   for(let x=Math.floor(x0-D);x<=x0+D;x++)for(let z=Math.floor(z0-D);z<=z0+D;z++){const d=W.wall?Math.max(Math.abs(x-x0),Math.abs(z-z0)*1.35):Math.hypot(x-x0,z-z0);let e=d-edge(Math.atan2(z-z0,x-x0));if(isle)e=Math.max(e,ir+waterRand(x,z,3,8)*1.5-Math.hypot(x-ix0,z-iz0));if(e<13)cells.set(x+','+z,[e,L])}
   return{...layShore(town,cells,look,solid),falls:0};
 }
+// where the water nearest to a spot is, and the shortest way across it
+function nearWater(wet,x,z,r=14){let b=null;for(let a=-r;a<=r;a++)for(let c=-r;c<=r;c++){const d=Math.hypot(a,c);if(d<=r&&(!b||d<b[2])&&wet(x+a,z+c))b=[x+a,z+c,d]}return b}
+function crossing(wet,top,ok,x,z){ // -> the two ends on dry land, straight along the grid when that is not much longer
+  const w=nearWater(wet,x,z,9);if(!w)return null;const [cx,cz]=w,all=[];
+  for(let n=0;n<16;n++){const t=n*Math.PI/16,dx=Math.cos(t),dz=Math.sin(t),run=s=>{let i=1;for(;i<110;i++)if(!wet(Math.round(cx+dx*i*s),Math.round(cz+dz*i*s)))break;return i},a=run(-1),b=run(1);if(a>=110||b>=110)continue;const axis=n%8===0,k=axis?3:2.5,A=[Math.round(cx-dx*(a+k)),Math.round(cz-dz*(a+k))],B=[Math.round(cx+dx*(b+k)),Math.round(cz+dz*(b+k))];if(!ok(...A)||!ok(...B)||wet(...A)||wet(...B))continue;const L=a+b;if(Math.abs(top(...A)-top(...B))>L*.6+2)continue;all.push([L*(axis?.74:1)+Math.abs(top(...A)-top(...B))*1.5,A,B,axis?(n?2:1):0,L])}
+  return all.sort((p,q)=>p[0]-q[0]);
+}
+// a house beside the water with a wheel in it. Finds the wall that fits best, and digs the last bit of the race
+function millSpot(town,x,z,S,free,back=1){
+  const wet=(a,b)=>town.paths.get(a+','+b)===4,H=(a,b)=>town.height.get(a+','+b)||0,w=nearWater(wet,x,z);if(!w)return null;const M=S>>1,wr=S>5?3:2;let best=null;
+  for(let a=-9;a<=9;a++)for(let b=-9;b<=9;b++){const X=w[0]+a,Z=w[1]+b;if(!wet(X,Z))continue;for(let d=0;d<4;d++){const[dx,dz]=DV[d];if(wet(X-dx,Z-dz))continue;const L=H(X,Z),far=Math.hypot(X-x,Z-z); // the wheel hangs at X,Z; the house lies behind it
+      const at=(u,k)=>[X+(d&1?0:u)+dx*(k-1),Z+(d&1?u:0)+dz*(k-1)];let sc=far*.6,ok=wet(...at(0,2));
+      for(let u=-M;u<=S-1-M&&ok;u++)for(let k=1-S*(1+back);k<=0;k++){const[p,q]=at(u,k);if(p<3||q<3||p>=WS-3||q>=WS-3||!free(p,q)){ok=false;break}if(wet(p,q))sc+=k===0?.8:2.5;sc+=Math.abs(H(p,q)-L)*.3}
+      for(let u=-wr;u<=wr&&ok;u++)for(let k=1;k<3;k++){const[p,q]=at(u,k);if(!free(p,q)){ok=false;break}if(!wet(p,q))sc+=1.2;else if(H(p,q)!==L)sc+=4}
+      if(ok&&sc<36&&(!best||sc<best.sc))best={sc,d,L,at,M,wr}}}
+  return best&&{...best,back};
+}
+function digRace(town,s,S){ // level ground for the house, water for the wheel
+  const look=[...Array(5)].map((_,i)=>town.banks.get(s.at(i-2,2)+'')).find(v=>v>0&&v<100)||1,put=(k,h)=>{if(h)town.height.set(k,h);else town.height.delete(k)};
+  for(let u=-s.M-1;u<=S-s.M;u++)for(let k=1-S*(1+s.back)-1;k<=0;k++){const q=s.at(u,k)+'';if((u<-s.M||u>S-1-s.M||k<1-S*(1+s.back))&&(town.paths.has(q)||Math.abs((town.height.get(q)||0)-s.L)<2))continue;town.paths.delete(q);town.banks.delete(q);town.lines.delete(q);put(q,s.L)}
+  for(let u=-s.wr;u<=s.wr;u++)for(let k=1;k<3;k++){const q=s.at(u,k)+'';if(town.paths.get(q)===4)continue;town.paths.set(q,4);town.banks.set(q,look);town.lines.delete(q);put(q,s.L);for(const[a,b]of DV){const p=s.at(u,k),n=(p[0]+a)+','+(p[1]+b);if(town.paths.get(n)!==4&&(town.height.get(n)||0)<s.L)put(n,s.L)}}
+}
+function dockSpot(town,x,z,size,free){ // -> decks from the bank out over the water, and a place for a boat
+  const wet=(a,b)=>town.paths.get(a+','+b)===4,H=(a,b)=>town.height.get(a+','+b)||0,w=nearWater(wet,x,z);if(!w)return null;let best=null;const want=[6,9,13][size],hw=1;
+  for(let a=-7;a<=7;a++)for(let b=-7;b<=7;b++){const X=w[0]+a,Z=w[1]+b;if(!wet(X,Z))continue;for(let d=0;d<4;d++){const[dx,dz]=DV[d],bx=X-dx,bz=Z-dz;if(wet(bx,bz)||!free(bx,bz)||town.paths.has(bx+','+bz)&&town.paths.get(bx+','+bz)%100===6)continue;const L=H(X,Z);if(Math.abs(H(bx,bz)-L)>1)continue;let n=0;while(n<want+5&&wet(X+dx*n,Z+dz*n)&&H(X+dx*n,Z+dz*n)===L&&[-hw,hw].every(u=>free(X+dx*n+(d&1?0:u),Z+dz*n+(d&1?u:0))))n++;const len=Math.min(want,Math.floor(n*.62));if(len<3)continue;const sc=Math.hypot(X-x,Z-z)-len*1.1;if(!best||sc<best.sc)best={sc,d,X,Z,len,L}}}
+  if(!best)return null;const{d,X,Z,len,L}=best,[dx,dz]=DV[d],R=(k0,k1,u)=>{const xs=[X+dx*k0-(d&1?0:u),X+dx*k1+(d&1?0:u),X+dx*k0+(d&1?0:u),X+dx*k1-(d&1?0:u)],zs=[Z+dz*k0-(d&1?u:0),Z+dz*k1+(d&1?u:0),Z+dz*k0+(d&1?u:0),Z+dz*k1-(d&1?u:0)];return{x0:Math.min(...xs),x1:Math.max(...xs),z0:Math.min(...zs),z1:Math.max(...zs)}},y=L,decks=[R(-2,len-1,hw)];
+  const head=R(Math.max(1,len-3),len-1,hw+2);let ok=true;for(let i=head.x0;i<=head.x1;i++)for(let j=head.z0;j<=head.z1;j++)if(!wet(i,j)||H(i,j)!==L||!free(i,j))ok=false;if(ok&&len>4)decks.push(head);
+  return{decks,y,d};
+}
 function dryOut(town,x,z){ // fills in the water that was clicked, with its banks
-  const seen=new Set([x+','+z]),l=[[x,z]];if(!town.banks.has(x+','+z))return 0;for(const[a,b]of l)for(const[c,d]of[[1,0],[-1,0],[0,1],[0,-1]]){const k=(a+c)+','+(b+d);if(!seen.has(k)&&town.banks.has(k)){seen.add(k);l.push([a+c,b+d])}}
+  const seen=new Set([x+','+z]),l=[[x,z]];if(!(town.banks.get(x+','+z)<100))return 0;for(const[a,b]of l)for(const[c,d]of[[1,0],[-1,0],[0,1],[0,-1]]){const k=(a+c)+','+(b+d);if(!seen.has(k)&&town.banks.get(k)<100){seen.add(k);l.push([a+c,b+d])}}
   for(const k of seen){if(town.paths.get(k)===4)town.paths.delete(k);town.banks.delete(k)}return seen.size;
 }
 // water that a new town made for itself gets banks as well

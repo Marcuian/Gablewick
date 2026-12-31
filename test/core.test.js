@@ -3,7 +3,7 @@ const test=require('node:test'),assert=require('node:assert'),fs=require('fs'),p
 const src=fs.readFileSync(path.join(__dirname,'..','ui','core.js'),'utf8');
 const sandbox={console,TextEncoder,TextDecoder,Blob,Response,CompressionStream,DecompressionStream,Uint8Array,DataView,atob,btoa};
 vm.createContext(sandbox);
-vm.runInContext(src+'\n;globalThis.T={RIVERS,carveRiver,digLake,dryOut,P,YB,LAYOUTS,WILDS,formOf,goodForm,turnForm,gradeRoad,roundabout,zebra,wildOf,streetName,goodSign,isRoad,DIRN,DV,SHELVES,SHELF,ROOMKINDS,newKey,goodKey,goodRoom,turnKey,turnRoom,roomPieces,roomText,magicOf,packFiles,packAir,update,kindOf,JOBS,JOBKEYS,WORK,signOf,wallLine,WS,WALLH,generate,newTown,STYLES,VERSIONS,REG,THEMES,crop,toSchem,toLitematic,toSchematic,legacy,B,inVersion,city,PLACES,lightUp,lightMap,homeGround,darkSpots,census,hollowOut,shopping,inHand,addOwn,ownDef,ownCode,readCode,partsOf,canCopy,OWNLIST,readSchematic,landOf,landMaps,landSave,landOpen,cropLand,update,shiftTown,get BUF(){return BUF}}',sandbox);
+vm.runInContext(src+'\n;globalThis.T={SIZES,HMAX,digRace,millSpot,dockSpot,crossing,levelMountain,raisePeak,raiseRidge,CRAGS,RIVERS,carveRiver,digLake,dryOut,P,YB,LAYOUTS,WILDS,formOf,goodForm,turnForm,gradeRoad,roundabout,zebra,wildOf,streetName,goodSign,isRoad,DIRN,DV,SHELVES,SHELF,ROOMKINDS,newKey,goodKey,goodRoom,turnKey,turnRoom,roomPieces,roomText,magicOf,packFiles,packAir,update,kindOf,JOBS,JOBKEYS,WORK,signOf,wallLine,WS,WALLH,generate,newTown,STYLES,VERSIONS,REG,THEMES,crop,toSchem,toLitematic,toSchematic,legacy,B,inVersion,city,PLACES,lightUp,lightMap,homeGround,darkSpots,census,hollowOut,shopping,inHand,addOwn,ownDef,ownCode,readCode,partsOf,canCopy,OWNLIST,readSchematic,landOf,landMaps,landSave,landOpen,cropLand,update,shiftTown,get BUF(){return BUF}}',sandbox);
 const T=sandbox.T, opt={inside:true,furn:true,dv:T.VERSIONS[0].dv};
 const town=cells=>{const t=T.newTown();for(const[x,z,floors,style]of cells)for(let y=0;y<floors;y++)t.cells.set(`s1:${x},${y},${z}`,style);return t};
 const styleOf=t=>T.STYLES.findIndex(s=>s&&s.t===t);
@@ -355,4 +355,22 @@ test('curved roofs, corner towers, gardens, attics and fires in every style',()=
     for(const q of g.byKey.values()){loft+=!!q.loft;fire+=!!q.fire;yard+=!!q.yards;tower+=q.towers||0}
     for(const i of g.touched){const b=T.REG[g.vox[i]];if(b.kind==='ladder'){const d={north:2,south:0,east:3,west:1}[b.p.facing],o=[-g.DX,1,g.DX,-1][d];assert.ok(g.vox[i+o],s.name+' '+f+' ladder without a wall')}if(b.kind==='lantern'){const u=T.REG[g.vox[i+(b.p.hanging==='true'?LY:-LY)]].name;assert.ok(u!=='air'&&!u.endsWith('_leaves'),s.name+' '+f+' loose lantern at '+u)}}}});
   assert.ok(loft>50&&fire>50&&yard>200&&tower>100,[loft,fire,yard,tower].join());
+});
+test('mountains of every look rise where they are drawn, spare houses and roads, and nothing on them is loose',()=>{
+  for(let v=1;v<T.CRAGS.length;v++){const C=T.CRAGS[v],t=T.newTown();for(let x=140;x<320;x++)for(let u=-3;u<4;u++)t.paths.set(x+','+(232+u),11);for(let y=0;y<2;y++)t.cells.set(`s1:30,${y},29`,1);const solid=(x,z)=>x>207&&x<219&&z>201&&z<212;
+    const r=T.raiseRidge(t,[[165,200],[215,207],[262,196]],19,30,v,solid),p=T.raisePeak(t,200,285,19,30,v,solid);assert.ok(r.n>1200&&p.n>500,C.n+' '+r.n+' '+p.n);assert.ok(r.most>8&&r.most<=T.HMAX);assert.equal(!!p.lava,!!C.crater);
+    for(const[k,h]of t.height)if(h){const[x,z]=k.split(',').map(Number);assert.ok(t.paths.get(k)!==11,C.n+' lifted a road');assert.ok(!solid(x,z),C.n+' lifted a house')}
+    const g=T.generate(t,opt),LY=g.DX*g.DZ;assert.ok(g.byKey.get('s1:30,0,29'));let falls=0;for(const i of g.touched){const b=T.REG[g.vox[i]],y=Math.floor(i/LY)-T.YB;if(!g.vox[i])continue;const u=T.REG[g.vox[i-LY]];
+      if(/^(sand|red_sand|gravel)$/.test(b.name)&&y>0){const x=i%g.DX-T.P,z=Math.floor(i/g.DX)%g.DZ-T.P;if(u.name==='air'&&y>=g.ht(x,z))falls++}
+      if(b.name==='cactus'){assert.ok(/sand|cactus/.test(u.name),C.n+' cactus on '+u.name);for(const o of[1,-1,g.DX,-g.DX])assert.ok(!g.vox[i+o]||T.REG[g.vox[i+o]].kind==='air','cactus touches '+T.REG[g.vox[i+o]].name)}
+      if(b.name==='fern')assert.ok(/grass_block|moss|dirt|podzol/.test(u.name),'fern on '+u.name);if(b.name==='lava'){for(const o of[1,-1,g.DX,-g.DX])assert.ok(g.vox[i+o],C.n+' lava can run out')}}
+    assert.equal(falls,0);const n=t.banks.size;let k=[...t.banks.keys()].find(q=>+q.split(',')[1]>265).split(',').map(Number);assert.ok(T.levelMountain(t,...k)>300);assert.ok(t.banks.size<n)}
+});
+test('bridges, mills and docks find their own place beside a river',()=>{
+  let mills=0,docks=0,spans=0;for(const w of[2,4,7])for(const line of[[[190,250],[225,242],[262,252],[305,236]],[[250,190],[242,225],[256,262],[240,305]],[[190,190],[230,232],[262,250],[310,300]]])for(const S of[0,1,2]){const t=T.newTown();T.carveRiver(t,line,w,1+(S+w)%5);const[mx,mz]=line[1],wet=(a,b)=>t.paths.get(a+','+b)===4,free=()=>true;
+    const c=T.crossing(wet,()=>0,()=>true,mx,mz);assert.ok(c.length,'no way across');const[,a,b]=c[0];assert.ok(!wet(...a)&&!wet(...b));assert.ok(c[0][4]<w*2+16,'long way across: '+c[0][4]);spans++;
+    const d=T.dockSpot(t,mx,mz,S,free);if(d){docks++;const r=d.decks[0];let n=0;for(let x=r.x0;x<=r.x1;x++)for(let z=r.z0;z<=r.z1;z++)n+=wet(x,z);assert.ok(n>=9)}
+    const s=T.SIZES[S].S,m=T.millSpot(t,mx,mz,s,free,1);assert.ok(m,'no place for a mill '+w+' '+S);T.digRace(t,m,s);const at=m.at(-m.M,0),e=m.at(s-1-m.M,1-s),X=Math.min(at[0],e[0]),Z=Math.min(at[1],e[1]);t.lats.q={s:S,ox:X,oy:m.L,oz:Z};for(let y=0;y<2;y++)t.cells.set(`q:0,${y},0`,1+S*3);t.forms.set('q:0,0,0','m'+m.d);
+    const g=T.generate(t,opt),q=g.byKey.get('q:0,0,0');assert.ok(q&&q.wheel,'no wheel '+w+' '+S);mills++;let door=0;for(const i of g.touched)if(T.REG[g.vox[i]].kind==='door')door++;assert.ok(door,'mill without a door')}
+  assert.ok(mills===27&&spans===27&&docks>15,docks+' docks');assert.equal(T.turnForm('m1'),'m2');
 });

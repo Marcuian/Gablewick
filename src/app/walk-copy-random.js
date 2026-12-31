@@ -54,7 +54,7 @@ function copyBox(h){
 /* ---------- Landmarks ---------- */
 function planCells(k){let l=(k==='surprise'?dreamHouse().l:PLANS[k][1]).map(c=>[...c]);for(let n=0;n<turn;n++){const d=Math.max(...l.map(c=>c[1]));l=l.map(([x,z,f])=>[d-z,x,f])}return l}
 function markTarget(h,k=variant.landmark){
-  if(!h)return null;
+  if(!h)return null;if(k==='dreamstreet'||k==='dreamfarm')return dreamArea(h,k);
   if(PLANS[k]){const {S,H}=SIZES[size],l=planCells(k),w=Math.max(...l.map(c=>c[0]))+1,d=Math.max(...l.map(c=>c[1]))+1,X=Math.round((h.h[0]-w*S/2)/S)*S,Z=Math.round((h.h[2]-d*S/2)/S)*S,hs=[];let wet=0;
     for(const[x,z]of l)for(let a=0;a<S;a++)for(let b=0;b<S;b++){hs.push(G.ht(X+x*S+a,Z+z*S+b));wet+=G.wet(X+x*S+a,Z+z*S+b)}hs.sort((a,b)=>a-b);const Y=hs[Math.floor(hs.length*.75)]+(wet>hs.length*.4?2:0),f=Math.max(...l.map(c=>c[2]));
     return{l,X,Y,Z,ok:l.every(([x,z,n])=>{for(let y=0;y<n;y++)if(!roomFree(X+x*S,Y+y*H,Z+z*S,size))return false;return true}),box:[X,Y,Z,w*S,f*H,d*S]}}
@@ -63,8 +63,8 @@ function markTarget(h,k=variant.landmark){
   return{item:{t:'deco',k,s:size,r:turn,g:1,x,y,z},ok,box:[x-r,y,z-r,2*r+1,Math.round(r*1.4),2*r+1]};
 }
 function markAct(h){
-  const t=markTarget(h);if(!t)return;if(!t.ok){notice('Not enough room there.');return}
-  if(t.item){place(t);return}
+  const t=markTarget(h);if(!t)return;if(!t.ok){notice(t.why||'Not enough room there.');return}
+  if(t.item){place(t);return}if(t.dream){dreamPlace(t);return}
   mark();const {S,H}=SIZES[size],g=gridFor(size,t.X,t.Y,t.Z),ks=[];if(g.lat)town.lats[g.l]=g.lat;for(const[x,z,n]of t.l)for(let y=0;y<n;y++){const k=`${g.l}:${g.x+x},${g.y+y},${g.z+z}`;town.cells.set(k,variant.landmark==='surprise'?dreamHouse().c:paint);ks.push(k)}settleRooms(ks);if(variant.landmark==='surprise')dreamForms(g.l,g.x,g.y,g.z,t.l);rebuild();pop(...ks);plop(true);if(variant.landmark==='surprise'){dream=null;if(!justFound)notice('Click again for a different house. Undo takes this one away.')}
 }
 

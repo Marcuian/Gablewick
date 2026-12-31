@@ -2,6 +2,15 @@
 
 The app shows the top list when it offers an update.
 
+## 3.5.0
+
+- Mountain: a new tool. Drag to draw a mountain range, click for a single mountain. Ten looks: Alpine, Rocky cliffs, Green hills, Snowy peaks, Mesa, Desert rock, Volcano, Jungle rocks, White cliffs and Dark spires. Houses, streets and water keep their place. Right-click a mountain to take it away
+- River has three helpers that find their own place at the water: Bridge across (the shortest way over), Water mill and Fishing dock. The Bridge tool does the same when you click water
+- Shape has a Mill wheel, for any house with a wall beside water
+- Landmarks has Surprise street and Surprise farm: a whole street of different houses, or a farmhouse with a barn, animals, fields and an orchard, with one click
+- Fixed: a roof beam that hung loose inside some long houses, and bits of canopy left in the air beside floors that stick out
+- The tools take less room on a phone
+
 ## 3.4.0
 
 - River: a new tool. Drag to draw a river, click for a lake. It has 11 looks, flows down with the land, makes waterfalls, and gets banks with rocks, reeds, flowers, lily pads and ice. Right-click water to fill it in

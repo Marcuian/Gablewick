@@ -57,3 +57,8 @@
       for(const s of[-1,S]){const dd=d&1?(s<0?0:2):(s<0?3:1);if(q.f.j.has(dd)&&nb(q,dd)===0)for(let r=0;r<H-(top?1:0);r++){const[x,z]=at(q,d,s,1);add(x,Y+r,z,m.castle?B('stone_bricks'):beam(m),o)}} // the corner where two of them meet
       (q.built=q.built||new Set()).add(d)}
   }
+
+  // a bit of canopy that lost the rest of itself to an upper floor that sticks out goes too
+  function strays(){
+    for(const r of rooms)if(r.f.j.size)for(let d=0;d<4;d++)for(let a=-2;a<r.S+2;a++)for(let k=1;k<5;k++){const[x,z]=at(r,d,a,k);if(!inR(x,z))continue;for(let y=r.Y;y<r.Y+r.H;y++){const v=get(x,y,z);if(!v||REG[v].kind!=='slab'||cellAt(x,y,z)&&cellAt(x,y,z)!==own[ix(x,y,z)])continue;let n=0;for(let i=-1;i<2&&!n;i++)for(let j=-1;j<2&&!n;j++)for(let q=-1;q<2;q++)if((i||j||q)&&get(x+i,y+q,z+j)){n=1;break}if(!n)set(x,y,z,0,own[ix(x,y,z)])}}
+  }

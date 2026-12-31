@@ -1,26 +1,27 @@
 {
- "version": "3.4.0",
+ "version": "3.5.0",
  "shell": 45,
  "notes": [
-  "River: a new tool. Drag to draw a river, click for a lake. It has 11 looks, flows down with the land, makes waterfalls, and gets banks with rocks, reeds, flowers, lily pads and ice. Right-click water to fill it in",
-  "New towns give their rivers and ponds natural banks or canal walls",
-  "Shape has four new tools: Curved roof, Half-hipped roof, Corner tower and Garden. A garden has a fence, a gate, a path and beds, a shed, a washing line, a pond or a terrace, different in every theme",
-  "Inside: attics with a ladder where the roof is high enough, open roof beams, fireplaces under chimneys, and cellars under some houses",
-  "Surprise me: one click builds a detailed house, and every one is different"
+  "Mountain: a new tool. Drag to draw a mountain range, click for a single mountain. Ten looks: Alpine, Rocky cliffs, Green hills, Snowy peaks, Mesa, Desert rock, Volcano, Jungle rocks, White cliffs and Dark spires. Houses, streets and water keep their place. Right-click a mountain to take it away",
+  "River has three helpers that find their own place at the water: Bridge across (the shortest way over), Water mill and Fishing dock. The Bridge tool does the same when you click water",
+  "Shape has a Mill wheel, for any house with a wall beside water",
+  "Landmarks has Surprise street and Surprise farm: a whole street of different houses, or a farmhouse with a barn, animals, fields and an orchard, with one click",
+  "Fixed: a roof beam that hung loose inside some long houses, and bits of canopy left in the air beside floors that stick out",
+  "The tools take less room on a phone"
  ],
  "files": {
   "icon.png": "6ea6003e07f9d553e139c561e95424cbad984bbc500707c67e0bad20dfa7c0f9",
   "main.js": "69ab61123f9bbd80c395165365dadfaf500d4652759a66e9576bea8e7713e505",
   "preload.js": "b2a9c71acfa39de1635a79d96ff7d74acc0b48a5040898e303556c10e8d347ec",
   "ui/LICENSE-three.txt": "852e0e8699169bf9f6fdc6bda3e682d078dcbc738b5d33e74df594721bff271d",
-  "ui/app.js": "7c9255b2dde85fdfbf7d6e763cbc5f911fb2161ffb74dccb6a20dccf192d42af",
-  "ui/core.js": "527bffb155b7b4321bca1d7117873771bd8e48d9940927f0d1eb143c754f2895",
+  "ui/app.js": "f0110320ba97fbc5e19446d3e1864cd4ef04e874b41db78c8d4270a959d9ab92",
+  "ui/core.js": "036a3894b5fad365759e6dee0ec8aeaee0c506d07e89493ed609309262472638",
   "ui/fonts/LICENSE-alegreya-sans.txt": "88e1533e966154efb4a5279bbbc919d94e85d2a0d864849ecd6e1506b74a38c2",
   "ui/fonts/LICENSE-grenze-gotisch.txt": "9cf7c9ed6ffce550b62663cf49e61869d288ccd218d4ff472a7b721c61c9456a",
   "ui/fonts/alegreya-sans-latin-500-normal.woff2": "55b61d22cc7afd0bca94d17a84f0e92963b8f5216dbfbde56b2f6cf530c9b2dd",
   "ui/fonts/alegreya-sans-latin-700-normal.woff2": "5acd19a588614d23e52b741a21dd8555178ab4932c3195c6d8fb4b296f84acae",
   "ui/fonts/grenze-gotisch-latin-600-normal.woff2": "e817800b464d038e053a047f8be94e3193a4523d97ca2fa8bb305d7a8fdb4d31",
-  "ui/index.html": "2a77f2f1fbfa09354f69fe41871da84f64bb49646acc99581da38fd7f8997a04",
+  "ui/index.html": "9efcbb34ee763c084c865ebb4eee4921c340da069f8721aa16a00a10267c45f1",
   "ui/three.min.js": "170c6789f43217c96b3170f4b42fafe135de7f7cd48497a4218f9757ee1d49fa",
   "updater.js": "1cae74172c7e87e64b734491fb4868fb7864b394d9e506cd8f28a46fad266ac9"
  }
