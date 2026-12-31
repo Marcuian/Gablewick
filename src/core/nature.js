@@ -2,7 +2,7 @@
   const wildTrees=new Map(); // leaves and trunks -> the tree they belong to, for the seasons
   function nature(){
     if(!town.wild.size&&!town.land)return;const [x0,z0,x1,z1]=[Math.max(0,rx0),Math.max(0,rz0),Math.min(WS-1,rx1),Math.min(WS-1,rz1)],GB=B('grass_block'),V=(x,z,s,k)=>{const a=Math.floor(x/s),b=Math.floor(z/s),u=x/s-a,v=z/s-b,f=t=>t*t*(3-2*t),A=f(u),C2=f(v);return(rnd(a,k,b,622)*(1-A)+rnd(a+1,k,b,622)*A)*(1-C2)+(rnd(a,k,b+1,622)*(1-A)+rnd(a+1,k,b+1,622)*A)*C2};
-    const open=(x,z)=>{if(!inWorld(x,z)||wet(x,z))return false;const k=x+','+z,h=ht(x,z);if(town.paths.has(k)||town.sea.has(k)||(town.rock.get(k)||0)>0||surf.has(k)||cellAt(x,h,z)||cellAt(x,h-1,z)||get(x,h,z))return false;const g=get(x,h-1,z);return!g||REG[g].name==='grass_block'};
+    const open=(x,z)=>{if(!inWorld(x,z)||wet(x,z))return false;const k=x+','+z,h=ht(x,z);if(town.paths.has(k)||town.banks.has(k)||town.sea.has(k)||(town.rock.get(k)||0)>0||surf.has(k)||cellAt(x,h,z)||cellAt(x,h-1,z)||get(x,h,z))return false;const g=get(x,h-1,z);return!g||REG[g].name==='grass_block'};
     const land=[];for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++){const k=wildOf(town,x,z);if(k&&open(x,z))land.push(x,z,k)}
     if(!land.length)return;
     const pool=(x,z,h)=>V(x,z,5,9)>.7&&DV.every(([a,b])=>inWorld(x+a,z+b)&&ht(x+a,z+b)>=h&&!wet(x+a,z+b)&&wildOf(town,x+a,z+b)===6);
@@ -35,4 +35,4 @@
       else if(k===8){if(r<.24)put(FERN);else if(r<.27&&V(x,z,7,30)>.55)for(let y=0,t=4+Math.floor(r*37);y<t;y++)add(x,h+y,z,B('bamboo',{age:'1',leaves:y>t-3?'large':'none',stage:'0'}),GR);else if(r<.29)put(F(kind))}else if(k===9){if(r<.1)put(FERN)}else if(k===10&&r<.05)put(r<.02?F(kind):FERN)}
   }
   // ground a tree can stand on, after the soil was laid
-  function open2(x,z){const h=ht(x,z),k=x+','+z;if(wet(x,z)||town.paths.has(k)||town.sea.has(k)||(town.rock.get(k)||0)>0||surf.has(k)||cellAt(x,h,z)||cellAt(x,h-1,z)||get(x,h,z))return false;return/^(air|grass_block|moss_block|coarse_dirt|sand|stone|andesite|gravel|cobblestone)$/.test(REG[get(x,h-1,z)].name)}
+  function open2(x,z){const h=ht(x,z),k=x+','+z;if(wet(x,z)||town.paths.has(k)||town.banks.has(k)||town.sea.has(k)||(town.rock.get(k)||0)>0||surf.has(k)||cellAt(x,h,z)||cellAt(x,h-1,z)||get(x,h,z))return false;return/^(air|grass_block|moss_block|coarse_dirt|sand|stone|andesite|gravel|cobblestone)$/.test(REG[get(x,h-1,z)].name)}

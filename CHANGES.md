@@ -2,6 +2,14 @@
 
 The app shows the top list when it offers an update.
 
+## 3.4.0
+
+- River: a new tool. Drag to draw a river, click for a lake. It has 11 looks, flows down with the land, makes waterfalls, and gets banks with rocks, reeds, flowers, lily pads and ice. Right-click water to fill it in
+- New towns give their rivers and ponds natural banks or canal walls
+- Shape has four new tools: Curved roof, Half-hipped roof, Corner tower and Garden. A garden has a fence, a gate, a path and beds, a shed, a washing line, a pond or a terrace, different in every theme
+- Inside: attics with a ladder where the roof is high enough, open roof beams, fireplaces under chimneys, and cellars under some houses
+- Surprise me: one click builds a detailed house, and every one is different
+
 ## 3.3.0
 
 - Shape has three new tools: Upper floor out (upper floors that stick out over the street), Side wing (a low wing with its own roof, open to the room behind it) and Passage (a way right through the ground floor)

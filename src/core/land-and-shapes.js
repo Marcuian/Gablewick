@@ -4,14 +4,14 @@ const WILDS=['','Forest','Birch wood','Flower meadow','Desert','Snowy forest','S
 function wildOf(town,x,z){const v=town.wild.get(x+','+z);if(v!==undefined)return v;const L=town.land;if(!L)return 0;const a=(x-L.x)/L.r,b=(z-L.z)/L.r,d=Math.hypot(a,b);return d<.86||d<1&&d+rnd(x>>2,3,z>>2,620)*.14<1?L.k:0}
 /* The shape of a room, as a few words: r round, h hipped roof, f flat roof, ax az which way the ridge runs,
    b0 to b3 a balcony on that side, w0 to w3 a bay window, c0 to c3 a chimney in that corner, p no chimney of its own,
-   j0 to j3 an upper floor that sticks out, g0 to g3 a wing against the ground floor, tx tz a passage right through, dp dr plain or rich detail */
-const FORMWORD=/^(r|h|f|ax|az|p|tx|tz|dp|dr|[bwcjg][0-3])$/, formMemo=new Map(), newForm=()=>({round:false,roof:'',b:new Set(),w:new Set(),c:new Set(),j:new Set(),g:new Set(),t:'',d:'',p:false}), PLAINFORM=newForm();
-function formOf(s){if(!s)return PLAINFORM;let f=formMemo.get(s);if(!f){f=newForm();for(const e of s.split(' ')){if(e==='r')f.round=true;else if(e==='p')f.p=true;else if(e==='h'||e==='f')f.roof=e;else if(e[0]==='a')f.roof=e[1];else if(e[0]==='t')f.t=e[1];else if(e[0]==='d')f.d=e[1];else f[e[0]].add(+e[1])}formMemo.set(s,f)}return f}
-const goodForm=s=>typeof s==='string'&&s.length>0&&s.length<90&&s.split(' ').every(e=>FORMWORD.test(e));
-const formText=f=>[f.round?'r':'',f.roof==='x'||f.roof==='z'?'a'+f.roof:f.roof,...['b','w','c','j','g'].flatMap(k=>[...f[k]].sort().map(n=>k+n)),f.t?'t'+f.t:'',f.d?'d'+f.d:'',f.p?'p':''].filter(Boolean).join(' ');
-const copyForm=f=>({round:f.round,roof:f.roof,b:new Set(f.b),w:new Set(f.w),c:new Set(f.c),j:new Set(f.j),g:new Set(f.g),t:f.t,d:f.d,p:f.p});
+   j0 to j3 an upper floor that sticks out, g0 to g3 a wing against the ground floor, tx tz a passage right through, u0 to u3 a small tower on a corner, y0 to y3 a garden, sc sk a curved or half-hipped roof, dp dr plain or rich detail */
+const FORMWORD=/^(r|h|f|ax|az|p|tx|tz|dp|dr|sc|sk|[bwcjguy][0-3])$/, formMemo=new Map(), newForm=()=>({round:false,roof:'',b:new Set(),w:new Set(),c:new Set(),j:new Set(),g:new Set(),u:new Set(),y:new Set(),t:'',d:'',s:'',p:false}), PLAINFORM=newForm();
+function formOf(s){if(!s)return PLAINFORM;let f=formMemo.get(s);if(!f){f=newForm();for(const e of s.split(' ')){if(e==='r')f.round=true;else if(e==='p')f.p=true;else if(e==='h'||e==='f')f.roof=e;else if(e[0]==='a')f.roof=e[1];else if(e[0]==='t')f.t=e[1];else if(e[0]==='d')f.d=e[1];else if(e[0]==='s')f.s=e[1];else f[e[0]].add(+e[1])}formMemo.set(s,f)}return f}
+const goodForm=s=>typeof s==='string'&&s.length>0&&s.length<120&&s.split(' ').every(e=>FORMWORD.test(e));
+const formText=f=>[f.round?'r':'',f.roof==='x'||f.roof==='z'?'a'+f.roof:f.roof,...['b','w','c','j','g','u','y'].flatMap(k=>[...f[k]].sort().map(n=>k+n)),f.t?'t'+f.t:'',f.d?'d'+f.d:'',f.s?'s'+f.s:'',f.p?'p':''].filter(Boolean).join(' ');
+const copyForm=f=>({round:f.round,roof:f.roof,b:new Set(f.b),w:new Set(f.w),c:new Set(f.c),j:new Set(f.j),g:new Set(f.g),u:new Set(f.u),y:new Set(f.y),s:f.s,t:f.t,d:f.d,p:f.p});
 function turnForm(s){ // a quarter turn, like the building it belongs to
-  if(!s)return s;const f=copyForm(formOf(s)),up=l=>new Set([...l].map(d=>(d+1)&3));f.b=up(f.b);f.w=up(f.w);f.j=up(f.j);f.g=up(f.g);f.t=f.t==='x'?'z':f.t==='z'?'x':'';f.roof=f.roof==='x'?'z':f.roof==='z'?'x':f.roof;f.c=new Set([...f.c].map(n=>[1,3,0,2][n]));return formText(f);
+  if(!s)return s;const f=copyForm(formOf(s)),up=l=>new Set([...l].map(d=>(d+1)&3));f.b=up(f.b);f.w=up(f.w);f.j=up(f.j);f.g=up(f.g);f.y=up(f.y);f.t=f.t==='x'?'z':f.t==='z'?'x':'';f.roof=f.roof==='x'?'z':f.roof==='z'?'x':f.roof;f.c=new Set([...f.c].map(n=>[1,3,0,2][n]));f.u=new Set([...f.u].map(n=>[1,3,0,2][n]));return formText(f);
 }
 const ROADSLAB=['cobblestone','polished_andesite','stone_brick','smooth_sandstone','stone_brick','polished_blackstone_brick','cobblestone','brick','polished_andesite','smooth_quartz','polished_blackstone_brick','end_stone_brick'];
 // names for streets, put together by where the sign stands
@@ -24,3 +24,16 @@ const CUT={5:[[0,0]],7:[[0,0],[1,0],[0,1]],9:[[0,0],[1,0],[0,1],[2,0],[0,2],[1,1
 const MARKLOOK={chapel:['stone_brick','stone_bricks',1,1],barn:['dark_oak','dark_oak_log',1],clockhall:['waxed_cut_copper','polished_andesite',0],factory:['waxed_cut_copper','bricks',0],stave:['dark_oak','dark_oak_log',1],teahouse:['dark_oak','dark_oak_log',1],
     station:['spruce','spruce_log',1],lighthouse:['stone_brick','stone_bricks',1],wizard:['stone_brick','cobblestone',1],abbey:['stone_brick','stone_bricks',1,1],granary:['spruce','spruce_log',1],belfry:['stone_brick','stone_bricks',1],windmill:['spruce','cobblestone',1],watermill:['spruce','cobblestone',1]};
 const DETAILS=['Plain','Normal','Rich'];
+// ---- looks for rivers and lakes. town.banks "x,z" -> look, for the water itself and for the ground beside it
+const RIVERS=[null,
+  {n:'Meadow',soil:[[.14,'sand'],[.24,'gravel'],[1,'grass_block']],bed:[[.5,'gravel'],[.8,'sand'],[1,'clay']],rock:['stone','andesite','cobblestone'],r:.3,lily:.05,weed:.13,cane:.16,fl:.17,fern:.12,bush:.12},
+  {n:'Forest',soil:[[.3,'coarse_dirt'],[.55,'moss_block'],[1,'grass_block']],bed:[[.4,'gravel'],[.7,'coarse_dirt'],[1,'clay']],rock:['mossy_cobblestone','cobblestone','stone'],r:.45,lily:.08,weed:.16,cane:.06,fl:.05,fern:.3,bush:.34,log:1},
+  {n:'Rocky brook',soil:[[.34,'gravel'],[.58,'stone'],[.74,'andesite'],[.84,'cobblestone'],[1,'grass_block']],bed:[[.45,'gravel'],[.7,'stone'],[.88,'cobblestone'],[1,'andesite']],rock:['stone','andesite','cobblestone','mossy_cobblestone'],r:.95,lily:0,weed:.05,cane:0,fl:.03,fern:.1,bush:.08,inRock:.8},
+  {n:'Sandy',soil:[[.82,'sand'],[.93,'gravel'],[1,'grass_block']],bed:[[.85,'sand'],[1,'gravel']],rock:['sandstone','smooth_sandstone'],r:.25,lily:0,weed:.1,cane:.4,fl:0,fern:.03,bush:.05,palm:1},
+  {n:'Swamp',soil:[[.36,'moss_block'],[.6,'coarse_dirt'],[.72,'clay'],[1,'grass_block']],bed:[[.6,'clay'],[1,'coarse_dirt']],rock:['mossy_cobblestone'],r:.2,lily:.2,weed:.35,cane:.22,fl:.02,fern:.3,bush:.22,log:1},
+  {n:'Snowy',soil:[[.5,'snow_block'],[.66,'gravel'],[.8,'stone'],[1,'snow_block']],bed:[[.6,'gravel'],[1,'stone']],rock:['stone','andesite','packed_ice'],r:.5,lily:0,weed:0,cane:0,fl:0,fern:0,bush:.05,leaf:'spruce',ice:.42},
+  {n:'Jungle',soil:[[.5,'moss_block'],[.65,'coarse_dirt'],[1,'grass_block']],bed:[[.5,'clay'],[.8,'gravel'],[1,'moss_block']],rock:['mossy_cobblestone','mossy_stone_bricks'],r:.35,lily:.22,weed:.3,cane:.12,fl:.08,fern:.4,bush:.4,leaf:'jungle',bamboo:.12},
+  {n:'Japanese garden',soil:[[.42,'moss_block'],[.62,'gravel'],[1,'grass_block']],bed:[[.7,'gravel'],[1,'stone']],rock:['stone','andesite','mossy_cobblestone'],r:.7,lily:.1,weed:.05,cane:0,fl:.08,fern:.12,bush:.2,leaf:'cherry',bamboo:.05,step:1},
+  {n:'Coral lagoon',soil:[[.9,'sand'],[1,'gravel']],bed:[[.6,'sand'],[.7,'prismarine'],[.78,'tube_coral_block'],[.86,'brain_coral_block'],[.94,'fire_coral_block'],[1,'horn_coral_block']],rock:['prismarine','sandstone'],r:.3,lily:0,weed:.4,cane:.05,fl:0,fern:.03,bush:.04,palm:1},
+  {n:'Canal',wall:['stone_bricks','stone_brick'],bed:[[.7,'stone_bricks'],[1,'andesite']],lamp:'lantern',lily:0,weed:0},
+  {n:'Old canal',wall:['mossy_stone_bricks','mossy_stone_brick'],mixed:1,bed:[[.4,'mossy_cobblestone'],[.8,'gravel'],[1,'clay']],lily:.12,weed:.22,fern:.2,bush:.12}];

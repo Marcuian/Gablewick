@@ -38,5 +38,5 @@
   function handChimneys(){
     for(const q of rooms){if(!q.f.c.size||q.up!==0)continue;const {S,o,m}=q,T=q.Y+q.H,stack=m.t===10?'polished_blackstone_bricks':m.metal||(m.wall==='bricks'?'cobblestone':m.t===1||m.t===5?'smooth_quartz':m.t===11?'end_stone_bricks':m.t===3?'smooth_sandstone':'bricks');let peak=T;
       for(let i=0;i<S;i++)for(let k=0;k<S;k++)for(let y=T+S*2+4;y>peak;y--)if(get(q.X+i,y,q.Z+k)&&REG[get(q.X+i,y,q.Z+k)].kind!=='fence'){peak=y;break}
-      for(const n of q.f.c){const e=S>7?2:1,x=q.X+(n&1?S-1-e:e),z=q.Z+(n&2?S-1-e:e);let y=T+S*2+4;while(y>=T-1&&!get(x,y,z))y--;if(y<T-1||cellAt(x,T,z))continue;const from=Math.max(T,y),hi=Math.max(from+2,Math.min(peak+1,from+4));let ok=true;for(let r=from;r<=hi+1;r++)if(cellAt(x,r,z))ok=false;if(!ok)continue;for(let r=from;r<=hi;r++)set(x,r,z,B(stack),o);set(x,hi+1,z,B('flower_pot'),o)}}
+      for(const n of q.f.c){const e=S>7?2:1,x=q.X+(n&1?S-1-e:e),z=q.Z+(n&2?S-1-e:e);let y=T+S*2+4;while(y>=T-1&&!get(x,y,z))y--;if(y<T-1||cellAt(x,T,z))continue;const from=Math.max(T,y),hi=Math.max(from+2,Math.min(peak+1,from+4));let ok=true;for(let r=from;r<=hi+1;r++)if(cellAt(x,r,z))ok=false;if(!ok)continue;(q.smoke=q.smoke||[]).push({x,z,y:from,id:stack});for(let r=from;r<=hi;r++)set(x,r,z,B(stack),o);set(x,hi+1,z,B('flower_pot'),o)}}
   }

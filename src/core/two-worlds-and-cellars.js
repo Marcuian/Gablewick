@@ -5,7 +5,7 @@
     for(const[i,k]of[[1,1],[E,E],[1,E],[E,1],[1,2],[E,E-1],[1,E-1],[E,2]])if(!busy.has(i+','+k)&&kindAt(X+i,Y+1,Z+k)==='air'&&isOp(get(X+i,Y,Z+k))){c=[i,k];break}if(!c)return false;
     for(let i=0;i<S;i++)for(let k=0;k<S;k++)for(let y=Y-5;y<Y;y++){const w=!i||!k||i===S-1||k===S-1||y===Y-5||y===Y-1;set(X+i,y,Z+k,w?mix(SB,X+i,y,Z+k):0,o)}
     const west=c[0]===1,f=west?1:3;for(let y=Y-4;y<Y;y++)set(X+c[0],y,Z+c[1],B('ladder',{facing:DIRN[f]}),o);set(X+c[0],Y,Z+c[1],B('spruce_trapdoor',{facing:DIRN[f],half:'top',open:'false'}),o);hatch.add((X+c[0])+','+Y+','+(Z+c[1]));
-    const put=(i,r,k,id)=>{if(i===c[0]&&Math.abs(k-c[1])<2||k===c[1]&&Math.abs(i-c[0])<2||i<1||k<1||i>E||k>E)return;set(X+i,Y-4+r,Z+k,id,o)};fill(put,E,S>>1);set(X+(S>>1),Y-2,Z+(S>>1),B('lantern',{hanging:'true'}),o);finds.add(name);return true;
+    const put=(i,r,k,id)=>{if(i===c[0]&&Math.abs(k-c[1])<2||k===c[1]&&Math.abs(i-c[0])<2||i<1||k<1||i>E||k>E)return;set(X+i,Y-4+r,Z+k,id,o)};fill(put,E,S>>1);set(X+(S>>1),Y-2,Z+(S>>1),B('lantern',{hanging:'true'}),o);q.cellar=true;if(name)finds.add(name);return true;
   }
   function twoWorlds(){
     for(const q of rooms){
@@ -39,5 +39,7 @@
       if(t===0&&!m.castle&&q.g&&[0,1,2,3].some(d=>side(d)?.t===9))cellar(q,'Alchemist’s cellar',(p,E,c)=>{for(let i=1;i<=E;i++){p(i,0,E,B('bookshelf'));p(i,1,E,B('bookshelf'))}p(c,0,E,B('amethyst_block'));p(c,1,E,LOW);p(c-1,0,1,B('cauldron'));p(c,0,1,B('cauldron'));p(c+1,0,1,B('crafting_table'));p(E,0,c,B('lectern',{facing:'west',has_book:'false',powered:'false'}));p(E,0,c+1,B('potted_allium'));p(c,0,c,B('purple_carpet'))});
       if(m.castle&&q.g&&q.up===q.c&&[0,1,2,3].every(d=>nb(q,d)===q.c))cellar(q,'Tomb of the lost king',(p,E,c)=>{for(let k=c-1;k<=c+1;k++)p(c,0,k,B('smooth_quartz'));p(c,1,c-1,B('gold_block'));p(c,1,c,slab('smooth_quartz'));p(c,1,c+1,slab('smooth_quartz'));for(const[i,k]of[[1,E],[E,1],[E,E],[1,1]])for(let r=0;r<3;r++)p(i,r,k,B('polished_andesite'));p(E,0,c,CHEST('west'));p(c,0,E,B('gold_block'));p(c+1,0,E,B('bone_block',{axis:'x'}))});
       if(t===5&&q.g&&[0,1,2,3].some(d=>side(d)?.t===1))cellar(q,'Robot workshop',(p,E,c)=>{p(c,0,E,B('gray_concrete'));p(c,1,E,B('light_gray_concrete'));p(c-1,1,E,B('lightning_rod',{facing:'west'}));p(c+1,1,E,B('lightning_rod',{facing:'east'}));p(c,2,E,B('redstone_lamp',{lit:'false'}));for(let k=1;k<=E;k++)p(E,0,k,k&1?B('smithing_table'):B('iron_block'));p(c-1,0,1,B('crafting_table'));p(c,0,1,CHEST('south'));p(c+1,0,1,B('redstone_block'))});
+      // and the ordinary ones, where the winter is kept
+      if(q.g&&!m.castle&&S>5&&!q.pass&&q.f.d!=='p'&&!q.cellar&&groups.find(l=>l.includes(q))?.find(e=>e.g)===q&&rnd(X,Y,Z,873)<(q.f.d==='r'?.5:.14)&&t!==1&&t!==5)cellar(q,'',(p,E,c)=>{const v=rnd(X,1,Z,874);for(let k=1;k<=E;k++){p(E,0,k,v<.4?KEG:B(k%2?'barrel':'hay_block',k%2?{facing:'west',open:'false'}:{axis:'y'}));if(k%2)p(E,1,k,KEG)}for(let i=1;i<E;i++)p(i,0,E,i%2?log('spruce_log','x'):B('bookshelf'));p(1,1,E,B('cobweb'));p(c,0,1,CHEST('south'));p(c-1,0,1,B('cauldron'))});
     }
   }

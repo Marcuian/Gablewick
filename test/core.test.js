@@ -3,7 +3,7 @@ const test=require('node:test'),assert=require('node:assert'),fs=require('fs'),p
 const src=fs.readFileSync(path.join(__dirname,'..','ui','core.js'),'utf8');
 const sandbox={console,TextEncoder,TextDecoder,Blob,Response,CompressionStream,DecompressionStream,Uint8Array,DataView,atob,btoa};
 vm.createContext(sandbox);
-vm.runInContext(src+'\n;globalThis.T={LAYOUTS,WILDS,formOf,goodForm,turnForm,gradeRoad,roundabout,zebra,wildOf,streetName,goodSign,isRoad,DIRN,DV,SHELVES,SHELF,ROOMKINDS,newKey,goodKey,goodRoom,turnKey,turnRoom,roomPieces,roomText,magicOf,packFiles,packAir,update,kindOf,JOBS,JOBKEYS,WORK,signOf,wallLine,WS,WALLH,generate,newTown,STYLES,VERSIONS,REG,THEMES,crop,toSchem,toLitematic,toSchematic,legacy,B,inVersion,city,PLACES,lightUp,lightMap,homeGround,darkSpots,census,hollowOut,shopping,inHand,addOwn,ownDef,ownCode,readCode,partsOf,canCopy,OWNLIST,readSchematic,landOf,landMaps,landSave,landOpen,cropLand,update,shiftTown,get BUF(){return BUF}}',sandbox);
+vm.runInContext(src+'\n;globalThis.T={RIVERS,carveRiver,digLake,dryOut,P,YB,LAYOUTS,WILDS,formOf,goodForm,turnForm,gradeRoad,roundabout,zebra,wildOf,streetName,goodSign,isRoad,DIRN,DV,SHELVES,SHELF,ROOMKINDS,newKey,goodKey,goodRoom,turnKey,turnRoom,roomPieces,roomText,magicOf,packFiles,packAir,update,kindOf,JOBS,JOBKEYS,WORK,signOf,wallLine,WS,WALLH,generate,newTown,STYLES,VERSIONS,REG,THEMES,crop,toSchem,toLitematic,toSchematic,legacy,B,inVersion,city,PLACES,lightUp,lightMap,homeGround,darkSpots,census,hollowOut,shopping,inHand,addOwn,ownDef,ownCode,readCode,partsOf,canCopy,OWNLIST,readSchematic,landOf,landMaps,landSave,landOpen,cropLand,update,shiftTown,get BUF(){return BUF}}',sandbox);
 const T=sandbox.T, opt={inside:true,furn:true,dv:T.VERSIONS[0].dv};
 const town=cells=>{const t=T.newTown();for(const[x,z,floors,style]of cells)for(let y=0;y<floors;y++)t.cells.set(`s1:${x},${y},${z}`,style);return t};
 const styleOf=t=>T.STYLES.findIndex(s=>s&&s.t===t);
@@ -343,4 +343,16 @@ test('wings, floors that stick out and passages work in every theme and size',()
 test('plain houses have less on them than normal ones, and rich ones more',()=>{
   const n=d=>{let k=0;for(const th of[0,2,6])for(let i=0;i<4;i++){const t=T.newTown();for(const[x,z,h]of[[20,20,3],[21,20,2],[21,21,1]])for(let y=0;y<h;y++){const key=`s1:${x+i*5},${y},${z}`;t.cells.set(key,styleOf(th));if(d)t.forms.set(key,d)}k+=T.generate(t,opt).touched.length}return k};
   const a=n('dp'),b=n(''),c=n('dr');assert.ok(a<b&&b<c,[a,b,c].join(' '));let s='j0 g1 tx dr';for(let i=0;i<4;i++)s=T.turnForm(s);assert.equal(s,'j0 g1 tx dr');assert.ok(!T.goodForm('j4')&&!T.goodForm('dq'));
+});
+test('rivers run downhill, never leak over their banks, and leave houses alone, in every look',()=>{
+  for(let v=1;v<T.RIVERS.length;v++){const t=T.newTown();for(let x=150;x<330;x++)for(let z=150;z<330;z++){const h=Math.round(22*Math.exp(-((x-200)**2+(z-240)**2)/1400));if(h)t.height.set(x+','+z,h)}
+    for(let y=0;y<2;y++)t.cells.set(`s1:36,${y},36`,1);const solid=(x,z)=>x>250&&x<261&&z>250&&z<261,r=T.carveRiver(t,[[200,240],[230,250],[262,248],[300,250]],4,v,solid),l=T.digLake(t,300,290,13,v,solid);assert.ok(r.n>300&&l.n>100&&r.falls>1,T.RIVERS[v].n);
+    const g=T.generate(t,opt),LY=g.DX*g.DZ;let water=0;for(const i of g.touched){if(T.REG[g.vox[i]]?.name!=='water')continue;water++;const x=i%g.DX-T.P,z=Math.floor(i/g.DX)%g.DZ-T.P,y=Math.floor(i/LY)-T.YB;for(const[a,b]of T.DV)assert.ok(g.get(x+a,y,z+b)||g.wet(x+a,z+b)||y<0,T.RIVERS[v].n+' leaks at '+[x,y,z])}assert.ok(water>400);
+    assert.ok(g.byKey.get('s1:36,0,36'));assert.ok(T.dryOut(t,300,290)>50)}
+});
+test('curved roofs, corner towers, gardens, attics and fires in every style',()=>{
+  let loft=0,fire=0,yard=0,tower=0;T.STYLES.forEach((s,c)=>{if(!s||s.mine)return;for(const f of['sc u0 y0','sk u1 y3','u0 y0 y3'])for(const S of[0,1,2]){const t=T.newTown();for(const[x,z,h]of[[20,20,2],[21,20,2],[21,21,1]])for(let y=0;y<h;y++){const k=`s${S}:${x},${y},${z}`;t.cells.set(k,c);t.forms.set(k,f)}const g=T.generate(t,opt),LY=g.DX*g.DZ;
+    for(const q of g.byKey.values()){loft+=!!q.loft;fire+=!!q.fire;yard+=!!q.yards;tower+=q.towers||0}
+    for(const i of g.touched){const b=T.REG[g.vox[i]];if(b.kind==='ladder'){const d={north:2,south:0,east:3,west:1}[b.p.facing],o=[-g.DX,1,g.DX,-1][d];assert.ok(g.vox[i+o],s.name+' '+f+' ladder without a wall')}if(b.kind==='lantern'){const u=T.REG[g.vox[i+(b.p.hanging==='true'?LY:-LY)]].name;assert.ok(u!=='air'&&!u.endsWith('_leaves'),s.name+' '+f+' loose lantern at '+u)}}}});
+  assert.ok(loft>50&&fire>50&&yard>200&&tower>100,[loft,fire,yard,tower].join());
 });

@@ -52,7 +52,7 @@ function copyBox(h){
 }
 
 /* ---------- Landmarks ---------- */
-function planCells(k){let l=PLANS[k][1].map(c=>[...c]);for(let n=0;n<turn;n++){const d=Math.max(...l.map(c=>c[1]));l=l.map(([x,z,f])=>[d-z,x,f])}return l}
+function planCells(k){let l=(k==='surprise'?dreamHouse().l:PLANS[k][1]).map(c=>[...c]);for(let n=0;n<turn;n++){const d=Math.max(...l.map(c=>c[1]));l=l.map(([x,z,f])=>[d-z,x,f])}return l}
 function markTarget(h,k=variant.landmark){
   if(!h)return null;
   if(PLANS[k]){const {S,H}=SIZES[size],l=planCells(k),w=Math.max(...l.map(c=>c[0]))+1,d=Math.max(...l.map(c=>c[1]))+1,X=Math.round((h.h[0]-w*S/2)/S)*S,Z=Math.round((h.h[2]-d*S/2)/S)*S,hs=[];let wet=0;
@@ -65,7 +65,7 @@ function markTarget(h,k=variant.landmark){
 function markAct(h){
   const t=markTarget(h);if(!t)return;if(!t.ok){notice('Not enough room there.');return}
   if(t.item){place(t);return}
-  mark();const {S,H}=SIZES[size],g=gridFor(size,t.X,t.Y,t.Z),ks=[];if(g.lat)town.lats[g.l]=g.lat;for(const[x,z,n]of t.l)for(let y=0;y<n;y++){const k=`${g.l}:${g.x+x},${g.y+y},${g.z+z}`;town.cells.set(k,paint);ks.push(k)}settleRooms(ks);rebuild();pop(...ks);plop(true);
+  mark();const {S,H}=SIZES[size],g=gridFor(size,t.X,t.Y,t.Z),ks=[];if(g.lat)town.lats[g.l]=g.lat;for(const[x,z,n]of t.l)for(let y=0;y<n;y++){const k=`${g.l}:${g.x+x},${g.y+y},${g.z+z}`;town.cells.set(k,variant.landmark==='surprise'?dreamHouse().c:paint);ks.push(k)}settleRooms(ks);if(variant.landmark==='surprise')dreamForms(g.l,g.x,g.y,g.z,t.l);rebuild();pop(...ks);plop(true);if(variant.landmark==='surprise'){dream=null;if(!justFound)notice('Click again for a different house. Undo takes this one away.')}
 }
 
 /* ---------- 13. Pictures and the block list ---------- */
@@ -138,7 +138,7 @@ function startWalk(){
     if(Math.abs(g-y)>2||G.wet(Math.floor(px),Math.floor(pz))||bump(px,g,pz))continue;const d=Math.hypot(px-tx,pz-tz);if(!best||d<best.d)best={d,x:px,y:g,z:pz,yaw:Math.atan2(-DV[f][0],-DV[f][1])}}
   for(let r=0;!best&&r<90;r++)for(let a=0;a<6.28;a+=.4){const x=Math.floor(tx+Math.cos(a)*r)+.5,z=Math.floor(tz+Math.sin(a)*r)+.5;if(!onMap(x|0,z|0)||G.wet(x|0,z|0))continue;const y=G.standAt(x|0,z|0);if(!bump(x,y,z)){best={x,y,z,yaw:view.t};break}}
   if(!best){notice('There is nowhere to stand.');return}
-  walker={...best,pitch:0,vy:0,on:true,t:0};held.clear();showBox(null);tell(null);grid.visible=false;deep=['Secret tunnel','Smuggler’s cellar','Alchemist’s cellar','Tomb of the lost king','Robot workshop'].some(n=>G.finds.has(n));if(cutY<1e9){$('cut').value=50;$('cut').oninput({target:$('cut')})}else if(deep)rebuild(true);
+  walker={...best,pitch:0,vy:0,on:true,t:0};held.clear();showBox(null);tell(null);grid.visible=false;deep=['Secret tunnel','Smuggler’s cellar','Alchemist’s cellar','Tomb of the lost king','Robot workshop'].some(n=>G.finds.has(n))||[...G.byKey.values()].some(q=>q.cellar);if(cutY<1e9){$('cut').value=50;$('cut').oninput({target:$('cut')})}else if(deep)rebuild(true);
   document.body.classList.add('walking');$('walkpad').hidden=false;$('walkpad').focus();cam.near=.05;cam.far=1600;cam.fov=innerWidth<innerHeight?85:70;cam.updateProjectionMatrix();dirty=true;
 }
 function stopWalk(){

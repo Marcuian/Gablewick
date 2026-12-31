@@ -52,6 +52,9 @@ function city(town,{R=Math.random,add,solid=()=>false,mine=false}){
       for(const q of l2){if(done.has(q))continue;const g=[q];done.add(q);for(const a of g)for(const b of l2)if(!done.has(b)&&b[3]===q[3]&&Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1])===1){done.add(b);g.push(b)}
         const u=n=>rnd(X+q[0],n+s,Z+q[1],646),th=STYLES[q[3]].t,wood=th===0||th===6||th===8;if(wood&&u(1)<.45){const d=Math.floor(u(2)*4),both=u(3)<.3;for(const[x,z,f]of g)for(let y=1;y<f;y++)form(`${id}:${x},${y},${z}`,o=>{o.j.add(d);if(both)o.j.add(d+2&3)})}
         if(th!==1&&th!==5&&u(4)<.4){const a=g[Math.floor(u(5)*g.length)],d=Math.floor(u(6)*4);form(`${id}:${a[0]},0,${a[1]}`,o=>o.g.add(d))}
+        const flatR=STYLES[q[3]].flat||th===2;if(!flatR&&!STYLES[q[3]].steep&&u(10)<.34){const w=u(11)<.5?'c':'k';for(const[x,z,f]of g)form(`${id}:${x},${f-1},${z}`,o=>{o.s=w})}
+        if(u(12)<.16){const a=[...g].sort((a,b)=>b[2]-a[2])[0];form(`${id}:${a[0]},${a[2]-1},${a[1]}`,o=>o.u.add(Math.floor(u(13)*4)))}
+        if(u(14)<.45){const S2=SIZES[s].S,open=(a,d)=>{let n=0,all=0;for(let e=0;e<S2;e+=2)for(let k=1;k<=S2+2;k+=2){const x=X+a[0]*S2+(d===1?S2-1+k:d===3?-k:e),z=Z+a[1]*S2+(d===2?S2-1+k:d===0?-k:e);all++;if(!on(x,z)||P2.has(x+','+z)||l2.some(b=>x>=X+b[0]*S2&&x<X+b[0]*S2+S2&&z>=Z+b[1]*S2&&z<Z+b[1]*S2+S2))n++}return n/all<.25};out:for(let n=0;n<4;n++){const d=(Math.floor(u(15)*4)+n)&3;for(const a of g)if(open(a,d)){for(const b of g)form(`${id}:${b[0]},0,${b[1]}`,o=>{if(!o.g.has(d))o.y.add(d)});break out}}}
         if(s&&g.length>2&&u(7)<.35){const a=g[1+Math.floor(u(8)*(g.length-1))],x=u(9)<.5;for(const b of g)if(x?b[1]===a[1]:b[0]===a[0])form(`${id}:${b[0]},0,${b[1]}`,o=>{o.t=x?'x':'z'})}}}
     // some of the houses are shops: a different trade each time, until all have had a turn
     if(s){const done=new Set(),l2=[...by.values()].filter(q=>!STYLES[q[3]].castle);for(const q of l2){if(done.has(q))continue;const g=[q];done.add(q);for(const a of g)for(const b of l2)if(!done.has(b)&&b[3]===q[3]&&Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1])===1){done.add(b);g.push(b)}if(rnd(X+q[0],s,Z+q[1],645)>.45||Math.max(...g.map(a=>a[2]))>5)continue;const j=JOBKEYS[(trades++*5)%JOBKEYS.length];for(const[x,z,f]of g)for(let y=0;y<f;y++){const k=`${id}:${x},${y},${z}`;if(town.cells.has(k))town.jobs.set(k,j)}}}
@@ -250,5 +253,7 @@ function city(town,{R=Math.random,add,solid=()=>false,mine=false}){
     for(let n=water==='island'?0:[70,110,90][size];n--;){const x=ri(6,WS-7),z=ri(6,WS-7);if(!inside(x,z)&&!at(x,z)&&Math.hypot(x-mid,z-mid)<span/2+95)thing(th,pick(TREES[th]),x,z,ri(0,2),0,4)}
     return zone.length;
   }
-  return{get layout(){return last},street,district,whole,place,block:BLOCK,rooms,taken};
+  // rivers and ponds of a new place get banks to suit it. Open sea keeps its own shore
+  const placeAll=(kind,themes,water,layout)=>{const n=place(kind,themes,water,layout),th=themes[0],size=OPEN.has(kind)?0:PLACES[kind][1];if(water!=='coast'&&water!=='island'&&kind!=='harbour'){let c=0;for(const t of P2.values())if(t===4)c++;if(c&&c<16000)dressBanks(town,size>150?[1,10,8,4,4,10,6,11,3,2,3,3][th]:[1,1,8,4,4,10,6,3,3,2,3,3][th])}return n};
+  return{get layout(){return last},street,district,whole,place:placeAll,block:BLOCK,rooms,taken};
 }
